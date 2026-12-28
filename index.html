@@ -246,14 +246,18 @@
           <h2 class="text-sm font-semibold">Head-to-Head MW4 Audited Telemetry Matrix</h2>
           <p class="text-xs text-[var(--muted-foreground)]">Exact multi-bracket hit-zone damages, wall-spray Climb/Drift/Spread, separated view-kick vs. gun-kick, attachments &amp; provenance</p>
         </div>
-        <span id="matrixConfigLabel" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
+        <div class="flex items-center gap-3 flex-wrap">
+          <span id="matrixConfigLabel" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
+          <div id="matrixViewToggle" class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs" role="group" aria-label="Matrix display mode"></div>
+        </div>
       </div>
-      <div class="overflow-x-auto">
+      <div id="matrixTableWrap" class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead id="matrixThead"></thead>
           <tbody id="matrixTbody"></tbody>
         </table>
       </div>
+      <div id="matrixBars" class="hidden p-4 space-y-6"></div>
     </section>
   </div>
 
@@ -447,6 +451,7 @@
     const state = {
       mode: 'mw4_mp',
       statView: 'build', // 'build' (Meta Loadout) | 'base' (Unmodified Factory Gun)
+      matrixView: 'bars', // 'bars' (bar charts) | 'table' (raw numbers)
       recoilTab: 'wall', // 'wall' (CODMunity % Screen) | 'gunsmith' (WZStats deg/s)
       recoilGhost: true,
       selectedIds: ['mw4-mp-axion', 'mw4-mp-iso-nightshade', 'mw4-mp-csg35', 'mw4-mp-finn-lmg'],
@@ -1587,6 +1592,83 @@
       });
 
       tbody.innerHTML = html;
+
+      // ---- Table / Bars toggle ----
+      const toggle = document.getElementById('matrixViewToggle');
+      const modes = [{ key: 'bars', label: 'Bar Charts' }, { key: 'table', label: 'Table' }];
+      toggle.innerHTML = modes.map(m => `<button type="button" data-mview="${m.key}" class="px-2.5 py-1 rounded-md font-medium transition ${
+        state.matrixView === m.key
+          ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+      }">${m.label}</button>`).join('');
+      toggle.querySelectorAll('button[data-mview]').forEach(btn => {
+        btn.addEventListener('click', () => { state.matrixView = btn.dataset.mview; renderStatMatrix(); });
+      });
+
+      const tableWrap = document.getElementById('matrixTableWrap');
+      const barsWrap = document.getElementById('matrixBars');
+      const showBars = state.matrixView === 'bars';
+      tableWrap.classList.toggle('hidden', showBars);
+      barsWrap.classList.toggle('hidden', !showBars);
+      if (!showBars) return;
+
+      // ---- Bar chart rendering (same rows/values as the table) ----
+      let bars = `
+        <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+          ${selected.map((w, i) => `<span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:${cssColor(CHART_VARS[i])}"></span>${escapeHtml(w.name)}</span>`).join('')}
+          <span class="text-[var(--muted-foreground)]">★ = best · bars scaled to the largest value in each metric</span>
+        </div>`;
+
+      groups.forEach(g => {
+        const numericRows = g.rows.filter(r => r.best !== 'none');
+        const textRows = g.rows.filter(r => r.best === 'none');
+        bars += `<div class="space-y-3">
+          <h3 class="text-xs font-semibold border-b border-[var(--card-border)] pb-1.5">${escapeHtml(g.title)}</h3>
+          <div class="grid gap-x-6 gap-y-4 md:grid-cols-2">`;
+
+        numericRows.forEach(row => {
+          const vals = selected.map(row.val);
+          const finiteVals = vals.filter(Number.isFinite);
+          const maxVal = finiteVals.length ? Math.max(...finiteVals.map(Math.abs)) : 0;
+          const hasWinner = finiteVals.length > 1;
+          const targetBest = hasWinner ? (row.best === 'min' ? Math.min(...finiteVals) : Math.max(...finiteVals)) : null;
+          const allEqual = finiteVals.every(v => v === finiteVals[0]);
+          bars += `<div>
+            <div class="flex items-baseline justify-between gap-2 mb-1">
+              <span class="text-xs font-medium">${escapeHtml(row.label)}</span>
+              <span class="text-[10px] uppercase tracking-wide text-[var(--muted-foreground)] whitespace-nowrap">${row.best === 'min' ? '↓ lower is better' : '↑ higher is better'}</span>
+            </div>
+            <div class="space-y-1">
+              ${selected.map((w, i) => {
+                const v = vals[i];
+                const finite = Number.isFinite(v);
+                const pct = finite && maxVal > 0 ? Math.max(2, (Math.abs(v) / maxVal) * 100) : 0;
+                const isWinner = hasWinner && !allEqual && finite && v === targetBest;
+                return `<div class="flex items-center gap-2" title="${escapeHtml(w.name)}">
+                  <div class="flex-1 h-4 rounded bg-[var(--secondary)] overflow-hidden">
+                    ${finite ? `<div class="h-full rounded" style="width:${pct.toFixed(1)}%;background:${cssColor(CHART_VARS[i])};${isWinner ? '' : 'opacity:0.75'}"></div>` : ''}
+                  </div>
+                  <span class="w-48 shrink-0 text-right font-mono tabular text-[11px] truncate ${isWinner ? 'font-bold text-[var(--success)]' : ''}">${finite ? row.fmt(v, w) : 'Not captured'}${isWinner ? ' ★' : ''}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        });
+        bars += `</div>`;
+
+        if (textRows.length) {
+          bars += `<div class="space-y-2">${textRows.map(row => `
+            <div class="text-xs">
+              <div class="font-medium text-[var(--muted-foreground)] mb-1">${escapeHtml(row.label)}</div>
+              <div class="grid gap-1">
+                ${selected.map((w, i) => `<div class="flex gap-2"><span class="w-2.5 h-2.5 mt-1 rounded-sm shrink-0" style="background:${cssColor(CHART_VARS[i])}"></span><span><span class="font-semibold">${escapeHtml(w.name)}:</span> ${row.fmt(row.val(w), w)}</span></div>`).join('')}
+              </div>
+            </div>`).join('')}</div>`;
+        }
+        bars += `</div>`;
+      });
+
+      barsWrap.innerHTML = bars;
     }
 
     function buildCsv(weaponsList) {
