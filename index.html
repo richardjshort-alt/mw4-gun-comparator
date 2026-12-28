@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern Warfare 4 Weapon Comparator — All ARs, SMGs &amp; LMGs</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0b0f14;
+      --card: #121821;
+      --card-border: #1e2836;
+      --border: #253142;
+      --foreground: #e6edf3;
+      --muted-foreground: #8b9bb0;
+      --code-foreground: #c9d1d9;
+      --primary: #d97706;
+      --primary-foreground: #ffffff;
+      --secondary: #1b2432;
+      --secondary-foreground: #dce4ee;
+      --link: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #f59e0b;
+      --chart-2: #38bdf8;
+      --chart-3: #22c55e;
+      --chart-4: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="checkbox"], input[type="range"] { accent-color: var(--primary); }
+    select, input {
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5">
+  <div class="max-w-7xl mx-auto space-y-4">
+
+    <!-- Header & Mode Switcher -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="space-y-0.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-semibold tracking-tight">MW4 Weapon Comparator — AR · SMG · LMG</h1>
+            <span id="patchBadge" class="text-xs px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-mono tabular">
+              Dec 27, 2026 · S1 Reloaded
+            </span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Complete Modern Warfare 4 roster: all 9 Assault Rifles, 6 SMGs, and 3 LMGs across Multiplayer &amp; Warzone BR.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnAddWeaponModal" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition font-medium">
+            + Custom Build
+          </button>
+          <button id="btnDataModal" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition font-medium">
+            Import / Export Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Tabs + Presets -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-2 border-t border-[var(--card-border)]">
+        <div id="modeTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap" role="tablist"></div>
+        <div id="presetBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap"></div>
+      </div>
+    </header>
+
+    <!-- Active Weapon Loadout Tray -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3" aria-label="Selected Weapons">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="text-xs font-medium text-[var(--muted-foreground)]">
+          Comparing <span id="selectedCount" class="text-[var(--foreground)] font-semibold tabular">0</span> / 4 MW4 weapons
+          <span class="ml-1.5 text-[var(--muted-foreground)]">(18 total: 9 AR · 6 SMG · 3 LMG)</span>
+        </div>
+
+        <!-- Add weapon selector -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="classFilterBar" class="flex items-center gap-1 text-xs"></div>
+          <select id="weaponPicker" aria-label="Add MW4 weapon to comparison" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] min-w-[215px]">
+          </select>
+        </div>
+      </div>
+
+      <div id="activeWeaponCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+    </section>
+
+    <!-- 4-Pillar Winners Strip -->
+    <section id="pillarWinners" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" aria-label="Category Leaders"></section>
+
+    <!-- Visual Analytics Grid: 4-Axis Radar + TTK Over Distance with Body-Zone Hit-Mix -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- 4-Axis Radar Chart -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">4-Pillar Balance Profile (0–100)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Normalized across all 18 MW4 weapons in mode</p>
+          </div>
+          <button id="btnFormulaInfo" type="button" class="text-xs text-[var(--link)] hover:underline">Scoring info</button>
+        </div>
+
+        <div id="formulaBanner" class="hidden text-xs p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] space-y-1">
+          <div><strong class="text-[var(--foreground)]">TTK Speed:</strong> Weighted close (45%), mid (35%), &amp; long (20%) TTK using active hit-zone mix.</div>
+          <div><strong class="text-[var(--foreground)]">Mobility:</strong> Sprint speed (30%), ADS strafe (30%), ADS time (25%), Sprint-to-Fire (15%).</div>
+          <div><strong class="text-[var(--foreground)]">Accuracy:</strong> Low horizontal/vertical recoil &amp; gun kick (70%) + bullet velocity (30%).</div>
+          <div><strong class="text-[var(--foreground)]">Damage/Clip:</strong> Max damage per mag (75%) + reload-adjusted sustained DPM (25%).</div>
+        </div>
+
+        <div id="radarContainer" class="w-full flex items-center justify-center py-1"></div>
+
+        <!-- Score Mini-Table -->
+        <div id="scoreSummaryRows" class="space-y-1.5 pt-2 border-t border-[var(--card-border)]"></div>
+      </div>
+
+      <!-- TTK Over Distance Chart + Body-Zone Hit-Mix Controls -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">Time-to-Kill Across Distance &amp; Hit Zones</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Adjust body-zone hit mix, target HP, ADS, and bullet travel</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 text-xs">
+            <label class="flex items-center gap-1.5">
+              <span class="text-[var(--muted-foreground)]">HP:</span>
+              <select id="hpSelect" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular font-mono text-xs"></select>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chkIncludeAds" type="checkbox" class="rounded" />
+              <span>+ ADS</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chkIncludeBv" type="checkbox" class="rounded" />
+              <span>+ Travel</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Body-Zone Hit-Mix Bar -->
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-medium text-[var(--muted-foreground)]">Body-Zone Hit Mix:</span>
+            <div id="hitMixPresets" class="flex flex-wrap items-center gap-1"></div>
+          </div>
+
+          <div id="hitMixSlidersWrap" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+            <label class="space-y-1">
+              <div class="flex justify-between tabular">
+                <span class="text-[var(--muted-foreground)]">Headshots</span>
+                <span id="lblHeadPct" class="font-mono font-semibold">0%</span>
+              </div>
+              <input id="sliderHead" type="range" min="0" max="100" value="0" class="w-full" />
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between tabular">
+                <span class="text-[var(--muted-foreground)]">Chest / Torso</span>
+                <span id="lblChestPct" class="font-mono font-semibold">100%</span>
+              </div>
+              <input id="sliderChest" type="range" min="0" max="100" value="100" class="w-full" />
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between tabular">
+                <span class="text-[var(--muted-foreground)]">Arms / Legs</span>
+                <span id="lblLimbPct" class="font-mono font-semibold">0%</span>
+              </div>
+              <input id="sliderLimb" type="range" min="0" max="100" value="0" class="w-full" />
+            </label>
+          </div>
+          <div id="oneHeadBanner" class="hidden text-xs text-[var(--muted-foreground)] pt-0.5">
+            Modeling <strong class="text-[var(--foreground)]">1st shot Headshot + remaining shots Chest</strong> — highlights weapons where a single headshot drops Shots-to-Kill by 1.
+          </div>
+        </div>
+
+        <div id="ttkChartContainer" class="w-full relative select-none"></div>
+
+        <div id="ttkHoverReadout" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs"></div>
+      </div>
+    </section>
+
+    <!-- Second Visual Row: Damage/Clip Sustain & Recoil Climb Simulation -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Damage / Clip & Kills-per-Mag Bar Breakdown -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">Damage / Clip &amp; Magazine Sustain</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Hit-zone adjusted damage per magazine &amp; kills/downs before reload</p>
+          </div>
+          <label class="flex items-center gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)]">Hit Accuracy:</span>
+            <select id="accuracyRateSelect" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-mono tabular text-xs">
+              <option value="1">100% (All Shots Land)</option>
+              <option value="0.65">65% (High Accuracy)</option>
+              <option value="0.5" selected>50% (Realistic Gunfight)</option>
+              <option value="0.35">35% (Long-Range Spray)</option>
+            </select>
+          </label>
+        </div>
+        <div id="magSustainContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- Simulated 1.5s Recoil Climb Plot -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 flex flex-col justify-between">
+        <div>
+          <h2 class="text-sm font-semibold">Accuracy &amp; Recoil Drift Vector (1.5s Burst)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Uncompensated vertical climb vs. horizontal drift (°/s + gun kick)</p>
+        </div>
+        <div id="recoilPlotContainer" class="w-full flex items-center justify-center"></div>
+        <div class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--card-border)]">
+          Lower vertical climb and tighter horizontal drift preserve chest/head hit percentage at mid-to-long range.
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Head-to-Head Stat Matrix -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <div class="p-4 border-b border-[var(--card-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold">Head-to-Head MW4 Telemetry Matrix</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Includes body-zone damage, 1-headshot TTK savings, mobility, recoil &amp; mag sustain</p>
+        </div>
+        <span class="text-xs text-[var(--muted-foreground)] font-mono">MW4 Season 1 Reloaded (Dec 27, 2026)</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead id="matrixThead"></thead>
+          <tbody id="matrixTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal: Add Custom Build -->
+  <div id="customGunModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-lg w-full p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2.5">
+        <h3 class="text-sm font-semibold">Add Custom MW4 Gunsmith Build</h3>
+        <button id="closeCustomGunModal" type="button" class="text-xs px-2 py-1 rounded border border-[var(--border)]">Close</button>
+      </div>
+      <form id="customGunForm" class="grid grid-cols-2 gap-2.5 text-xs">
+        <label class="col-span-2 sm:col-span-1 space-y-1">
+          <span class="text-[var(--muted-foreground)]">Build Name</span>
+          <input name="name" required placeholder="e.g. M4 (Apex Bullpup)" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)]" />
+        </label>
+        <label class="col-span-1 space-y-1">
+          <span class="text-[var(--muted-foreground)]">MW4 Class</span>
+          <select name="category" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)]">
+            <option value="AR">AR</option>
+            <option value="SMG">SMG</option>
+            <option value="LMG">LMG</option>
+          </select>
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Fire Rate (RPM)</span>
+          <input name="rpm" type="number" required value="830" min="30" max="1800" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Mag Size (Rounds)</span>
+          <input name="magSize" type="number" required value="45" min="1" max="250" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Chest Dmg (Close)</span>
+          <input name="dmgClose" type="number" required value="26" min="5" max="300" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Chest Dmg (Long)</span>
+          <input name="dmgLong" type="number" required value="20" min="5" max="300" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Head Multiplier (x)</span>
+          <input name="headMult" type="number" step="0.01" required value="1.30" min="1.0" max="2.5" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Limb Multiplier (x)</span>
+          <input name="limbMult" type="number" step="0.01" required value="0.92" min="0.5" max="1.2" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Effective Range (m)</span>
+          <input name="effectiveRangeM" type="number" step="0.1" required value="28.0" min="3" max="120" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Bullet Velocity (m/s)</span>
+          <input name="bulletVelocityMps" type="number" step="0.1" required value="720" min="200" max="2000" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">ADS Time (ms)</span>
+          <input name="adsMs" type="number" required value="235" min="80" max="900" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Sprint-to-Fire (ms)</span>
+          <input name="sprintToFireMs" type="number" required value="175" min="50" max="600" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Sprint Speed (m/s)</span>
+          <input name="sprintSpeedMps" type="number" step="0.01" required value="6.65" min="4.5" max="8.5" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">ADS Strafe (m/s)</span>
+          <input name="adsMoveSpeedMps" type="number" step="0.01" required value="2.65" min="1.0" max="5.0" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Vert Recoil (°/s)</span>
+          <input name="vertRecoilDegPerSec" type="number" step="0.1" required value="34.0" min="1" max="120" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[var(--muted-foreground)]">Horiz Recoil (°/s)</span>
+          <input name="horizRecoilDegPerSec" type="number" step="0.1" required value="9.0" min="0.5" max="80" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <label class="col-span-2 space-y-1">
+          <span class="text-[var(--muted-foreground)]">Reload Speed (ms)</span>
+          <input name="reloadMs" type="number" required value="2850" min="800" max="9000" class="w-full px-2.5 py-1.5 rounded border border-[var(--border)] tabular" />
+        </label>
+        <div class="col-span-2 flex justify-end gap-2 pt-2">
+          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">
+            Add &amp; Compare
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Import / Export JSON or CSV -->
+  <div id="dataModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-2xl w-full p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2.5">
+        <h3 class="text-sm font-semibold">Import / Export MW4 Telemetry (JSON or CSV)</h3>
+        <button id="closeDataModal" type="button" class="text-xs px-2 py-1 rounded border border-[var(--border)]">Close</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        Download all 18 Modern Warfare 4 AR, SMG &amp; LMG profiles as CSV/JSON, or paste updated patch JSON.
+      </p>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button id="btnDownloadCsv" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">
+          Download CSV (Current Mode)
+        </button>
+        <button id="btnDownloadJson" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium">
+          Download Full MW4 JSON
+        </button>
+        <button id="btnCopyCsv" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium">
+          Copy CSV to Clipboard
+        </button>
+      </div>
+      <textarea id="jsonTransferArea" rows="9" class="w-full p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--code-foreground)] font-mono text-xs" spellcheck="false"></textarea>
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span id="importFeedback" class="text-[var(--muted-foreground)]"></span>
+        <button id="btnImportJson" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">
+          Apply Pasted JSON
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHART_VARS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4'];
+
+    const HIT_MIX_PRESETS = [
+      { key: 'chest_100', label: '100% Chest', head: 0, chest: 100, limb: 0 },
+      { key: 'one_head', label: '1 Head + Chest', head: 0, chest: 100, limb: 0 },
+      { key: 'realistic', label: 'Realistic (15/55/30)', head: 15, chest: 55, limb: 30 },
+      { key: 'head_100', label: '100% Head', head: 100, chest: 0, limb: 0 },
+      { key: 'limb_100', label: '100% Limbs', head: 0, chest: 0, limb: 100 }
+    ];
+
+    const MODES = {
+      mw4_mp: {
+        label: 'MW4 Multiplayer (18 Guns)',
+        badge: 'MW4 MP · Dec 26, 2026 · S1 Reloaded',
+        defaultHp: 100,
+        hpOptions: [
+          { value: 100, label: '100 HP (Core MP)' },
+          { value: 130, label: '130 HP (Ranked Test)' },
+          { value: 150, label: '150 HP (Heavy)' },
+          { value: 30, label: '30 HP (Hardcore)' }
+        ],
+        maxRangeM: 55,
+        presets: [
+          { label: 'Meta AR vs SMG vs LMG', ids: ['mw4-mp-axion', 'mw4-mp-iso-nightshade', 'mw4-mp-csg35', 'mw4-mp-finn-lmg'] },
+          { label: 'Top 4 Assault Rifles', ids: ['mw4-mp-axion', 'mw4-mp-cronen-osprey', 'mw4-mp-m4', 'mw4-mp-patriot-xmr'] },
+          { label: 'Heavy Hitters (Headshot Kings)', ids: ['mw4-mp-oden', 'mw4-mp-kastov762', 'mw4-mp-cronen-squall', 'mw4-mp-apoc338'] },
+          { label: 'Close-Range SMGs', ids: ['mw4-mp-iso-nightshade', 'mw4-mp-vel46', 'mw4-mp-csg35', 'mw4-mp-x58-nyx'] },
+          { label: 'All 3 MW4 LMGs', ids: ['mw4-mp-finn-lmg', 'mw4-mp-apoc338', 'mw4-mp-type73'] }
+        ]
+      },
+      mw4_wz: {
+        label: 'MW4 in Warzone BR (18 Guns)',
+        badge: 'MW4 Warzone · Dec 27, 2026 · S1 Reloaded',
+        defaultHp: 300,
+        hpOptions: [
+          { value: 300, label: '300 HP (3 Plates)' },
+          { value: 250, label: '250 HP (2 Plates)' },
+          { value: 200, label: '200 HP (1 Plate)' },
+          { value: 150, label: '150 HP (Base Health)' }
+        ],
+        maxRangeM: 80,
+        presets: [
+          { label: 'WZ Meta AR vs SMG', ids: ['mw4-wz-axion', 'mw4-wz-han86', 'mw4-wz-csg35', 'mw4-wz-ppsh41'] },
+          { label: 'Long-Range AR Showdown', ids: ['mw4-wz-axion', 'mw4-wz-han86', 'mw4-wz-cronen-osprey', 'mw4-wz-kastov762'] },
+          { label: 'Close-Range SMGs', ids: ['mw4-wz-csg35', 'mw4-wz-ppsh41', 'mw4-wz-striga', 'mw4-wz-vel46'] },
+          { label: 'All 3 MW4 LMGs', ids: ['mw4-wz-finn-lmg', 'mw4-wz-apoc338', 'mw4-wz-type73'] }
+        ]
+      }
+    };
+
+    let WEAPONS = [
+      // ================= MW4 MULTIPLAYER (All 18: 9 AR, 6 SMG, 3 LMG) =================
+      { id: 'mw4-mp-axion', mode: 'mw4_mp', name: 'AXION', origin: 'MW4', category: 'AR', classRank: '#1 AR', tier: 'META', role: '#1 MP Assault Rifle', rpm: 706, preFireDelayMs: 0, magSize: 30, maxDamagePerMag: 720, chestDamage: [26, 24, 22], headMult: 1.23, limbMult: 0.92, rangeDropoffsM: [29.2, 40.1], ttkCloseMs: 255, ttkMidMs: 262, ttkLongMs: 289, bulletVelocityMps: 526.4, hitscanRangeM: 26.3, effectiveRangeM: 29.2, adsMs: 270, sprintToFireMs: 174, reloadMs: 3333, sprintSpeedMps: 6.11, adsMoveSpeedMps: 2.24, gunKickDegPerSec: 16.19, vertRecoilDegPerSec: 44.99, horizRecoilDegPerSec: 12.60, buildNote: 'Matuzek S5-Brace · Schlager Visiv-5' },
+      { id: 'mw4-mp-cronen-osprey', mode: 'mw4_mp', name: 'CRONEN OSPREY', origin: 'MW4', category: 'AR', classRank: '#2 AR', tier: 'META', role: '#2 MP Assault Rifle', rpm: 882, preFireDelayMs: 0, magSize: 30, maxDamagePerMag: 630, chestDamage: [21, 20, 18], headMult: 1.29, limbMult: 0.90, rangeDropoffsM: [29.3, 42.0], ttkCloseMs: 272, ttkMidMs: 279, ttkLongMs: 303, bulletVelocityMps: 684.4, hitscanRangeM: 34.2, effectiveRangeM: 29.3, adsMs: 274, sprintToFireMs: 218, reloadMs: 2933, sprintSpeedMps: 6.18, adsMoveSpeedMps: 2.38, gunKickDegPerSec: 14.87, vertRecoilDegPerSec: 37.49, horizRecoilDegPerSec: 11.00, buildNote: '882 RPM Fast-Handling Laser Rifle' },
+      { id: 'mw4-mp-m4', mode: 'mw4_mp', name: 'M4', origin: 'MW4', category: 'AR', classRank: '#3 AR', tier: 'META', role: '#3 MP Assault Rifle', rpm: 811, preFireDelayMs: 0, magSize: 30, maxDamagePerMag: 690, chestDamage: [23, 21, 19], headMult: 1.30, limbMult: 0.91, rangeDropoffsM: [29.0, 43.0], ttkCloseMs: 296, ttkMidMs: 298, ttkLongMs: 309, bulletVelocityMps: 684.4, hitscanRangeM: 34.2, effectiveRangeM: 29.0, adsMs: 271, sprintToFireMs: 210, reloadMs: 2600, sprintSpeedMps: 6.18, adsMoveSpeedMps: 2.28, gunKickDegPerSec: 15.89, vertRecoilDegPerSec: 38.16, horizRecoilDegPerSec: 16.07, buildNote: 'Fast 2.60s Reload Versatile Rifle' },
+      { id: 'mw4-mp-hyeon-burst', mode: 'mw4_mp', name: 'HYEON BURST', origin: 'MW4', category: 'AR', classRank: '#4 AR', tier: 'A-TIER', role: 'Precision Burst AR', rpm: 461.3, preFireDelayMs: 0, magSize: 30, maxDamagePerMag: 930, chestDamage: [31, 28, 24], headMult: 1.32, limbMult: 0.90, rangeDropoffsM: [21.0, 38.0], ttkCloseMs: 260, ttkMidMs: 273, ttkLongMs: 320, bulletVelocityMps: 775.0, hitscanRangeM: 38.8, effectiveRangeM: 21.0, adsMs: 245, sprintToFireMs: 210, reloadMs: 3400, sprintSpeedMps: 6.07, adsMoveSpeedMps: 2.36, gunKickDegPerSec: 15.37, vertRecoilDegPerSec: 48.26, horizRecoilDegPerSec: 9.18, buildNote: '775 m/s Velocity · 930 Dmg/Mag' },
+      { id: 'mw4-mp-kastov762', mode: 'mw4_mp', name: 'KASTOV 762', origin: 'MW4', category: 'AR', classRank: '#5 AR', tier: 'A-TIER', role: 'Zero Limb-Penalty AR', rpm: 600, preFireDelayMs: 0, magSize: 30, maxDamagePerMag: 900, chestDamage: [30, 24, 21], headMult: 1.35, limbMult: 1.00, rangeDropoffsM: [24.1, 40.1], ttkCloseMs: 300, ttkMidMs: 400, ttkLongMs: 400, bulletVelocityMps: 720.0, hitscanRangeM: 36.0, effectiveRangeM: 24.1, adsMs: 245, sprintToFireMs: 190, reloadMs: 3467, sprintSpeedMps: 6.70, adsMoveSpeedMps: 2.90, gunKickDegPerSec: 17.20, vertRecoilDegPerSec: 51.90, horizRecoilDegPerSec: 28.70, buildNote: 'No Limb Penalty (1.00x) · 1 Head = 200ms' },
+      { id: 'mw4-mp-patriot-xmr', mode: 'mw4_mp', name: 'PATRIOT XMR', origin: 'MW4', category: 'AR', classRank: '#6 AR', tier: 'A-TIER', role: '4-Shot Mid-Range AR', rpm: 645, preFireDelayMs: 0, magSize: 30, maxDamagePerMag: 900, chestDamage: [30, 24, 22], headMult: 1.30, limbMult: 0.92, rangeDropoffsM: [29.9, 50.0], ttkCloseMs: 279, ttkMidMs: 372, ttkLongMs: 372, bulletVelocityMps: 740.0, hitscanRangeM: 37.0, effectiveRangeM: 29.9, adsMs: 240, sprintToFireMs: 190, reloadMs: 3333, sprintSpeedMps: 6.70, adsMoveSpeedMps: 2.80, gunKickDegPerSec: 35.10, vertRecoilDegPerSec: 52.60, horizRecoilDegPerSec: 14.40, buildNote: '279ms 4-Shot Kill out to 30m' },
+      { id: 'mw4-mp-oden', mode: 'mw4_mp', name: 'ODEN', origin: 'MW4', category: 'AR', classRank: '#7 AR', tier: 'A-TIER', role: 'Heavy 12.7x55mm AR', rpm: 414, preFireDelayMs: 0, magSize: 20, maxDamagePerMag: 880, chestDamage: [44, 38, 34], headMult: 1.32, limbMult: 0.88, rangeDropoffsM: [33.0, 48.0], ttkCloseMs: 290, ttkMidMs: 290, ttkLongMs: 290, bulletVelocityMps: 760.0, hitscanRangeM: 38.0, effectiveRangeM: 33.0, adsMs: 255, sprintToFireMs: 210, reloadMs: 3300, sprintSpeedMps: 6.70, adsMoveSpeedMps: 2.80, gunKickDegPerSec: 59.40, vertRecoilDegPerSec: 49.40, horizRecoilDegPerSec: 15.20, buildNote: '3-Shot Chest · 2-Shot w/ 1 Head (145ms!)' },
+      { id: 'mw4-mp-han86', mode: 'mw4_mp', name: 'HAN 86', origin: 'MW4', category: 'AR', classRank: '#8 AR', tier: 'A-TIER', role: 'Long-Barrel Precision AR', rpm: 741, preFireDelayMs: 0, magSize: 30, maxDamagePerMag: 690, chestDamage: [23, 21, 19], headMult: 1.28, limbMult: 0.91, rangeDropoffsM: [28.4, 44.0], ttkCloseMs: 324, ttkMidMs: 324, ttkLongMs: 405, bulletVelocityMps: 730.0, hitscanRangeM: 36.5, effectiveRangeM: 28.4, adsMs: 240, sprintToFireMs: 185, reloadMs: 3133, sprintSpeedMps: 6.80, adsMoveSpeedMps: 2.90, gunKickDegPerSec: 19.30, vertRecoilDegPerSec: 41.90, horizRecoilDegPerSec: 11.20, buildNote: 'Smooth Recoil · S1 Reloaded Buff' },
+      { id: 'mw4-mp-cronen-squall', mode: 'mw4_mp', name: 'CRONEN SQUALL', origin: 'MW4', category: 'AR', classRank: '#9 AR', tier: 'B-TIER', role: '6.8 Wrath Battle AR', rpm: 674, preFireDelayMs: 45, magSize: 20, maxDamagePerMag: 580, chestDamage: [29, 26, 24], headMult: 1.45, limbMult: 0.93, rangeDropoffsM: [31.2, 47.2], ttkCloseMs: 312, ttkMidMs: 312, ttkLongMs: 401, bulletVelocityMps: 750.0, hitscanRangeM: 37.5, effectiveRangeM: 31.2, adsMs: 245, sprintToFireMs: 210, reloadMs: 3533, sprintSpeedMps: 6.80, adsMoveSpeedMps: 2.90, gunKickDegPerSec: 17.10, vertRecoilDegPerSec: 50.40, horizRecoilDegPerSec: 6.30, buildNote: '1.45x Head Mult · 1 Head = 3-Shot Kill' },
+
+      { id: 'mw4-mp-iso-nightshade', mode: 'mw4_mp', name: 'ISO NIGHTSHADE', origin: 'MW4', category: 'SMG', classRank: '#1 SMG', tier: 'META', role: '#1 MP SMG', rpm: 923, preFireDelayMs: 0, magSize: 40, maxDamagePerMag: 1020, chestDamage: [26, 21, 16], headMult: 1.20, limbMult: 0.90, rangeDropoffsM: [12.45, 22.99], ttkCloseMs: 260, ttkMidMs: 295, ttkLongMs: 358, bulletVelocityMps: 530.0, hitscanRangeM: 26.5, effectiveRangeM: 12.45, adsMs: 175, sprintToFireMs: 88, reloadMs: 3267, sprintSpeedMps: 7.20, adsMoveSpeedMps: 3.50, gunKickDegPerSec: 36.90, vertRecoilDegPerSec: 41.80, horizRecoilDegPerSec: 7.40, buildNote: '7.20 m/s Sprint · 88ms Sprint-to-Fire' },
+      { id: 'mw4-mp-vel46', mode: 'mw4_mp', name: 'VEL 46', origin: 'MW4', category: 'SMG', classRank: '#2 SMG', tier: 'A-TIER', role: '#2 MP SMG', rpm: 952, preFireDelayMs: 0, magSize: 40, maxDamagePerMag: 1280, chestDamage: [22, 18, 15], headMult: 1.25, limbMult: 0.78, rangeDropoffsM: [10.0, 21.5], ttkCloseMs: 252, ttkMidMs: 290, ttkLongMs: 360, bulletVelocityMps: 565.0, hitscanRangeM: 28.2, effectiveRangeM: 10.0, adsMs: 185, sprintToFireMs: 110, reloadMs: 2633, sprintSpeedMps: 7.10, adsMoveSpeedMps: 3.60, gunKickDegPerSec: 50.63, vertRecoilDegPerSec: 38.41, horizRecoilDegPerSec: 12.13, buildNote: '40-Rd Default Mag · 0.78x Limb Penalty' },
+      { id: 'mw4-mp-csg35', mode: 'mw4_mp', name: 'CSG-35', origin: 'MW4', category: 'SMG', classRank: '#3 SMG', tier: 'A-TIER', role: '1200 RPM CQC Melter', rpm: 1200, preFireDelayMs: 0, magSize: 28, maxDamagePerMag: 728, chestDamage: [18, 15, 13], headMult: 1.25, limbMult: 0.95, rangeDropoffsM: [8.89, 23.62], ttkCloseMs: 250, ttkMidMs: 285, ttkLongMs: 350, bulletVelocityMps: 540.0, hitscanRangeM: 27.0, effectiveRangeM: 8.9, adsMs: 150, sprintToFireMs: 100, reloadMs: 2700, sprintSpeedMps: 7.10, adsMoveSpeedMps: 3.50, gunKickDegPerSec: 48.60, vertRecoilDegPerSec: 35.64, horizRecoilDegPerSec: 11.25, buildNote: '150ms ADS · Fastest Close TTK (250ms)' },
+      { id: 'mw4-mp-ppsh41', mode: 'mw4_mp', name: 'PPSH-41', origin: 'MW4', category: 'SMG', classRank: '#4 SMG', tier: 'A-TIER', role: '71-Round Drum Hose', rpm: 1110, preFireDelayMs: 37, magSize: 71, maxDamagePerMag: 1278, chestDamage: [18, 15, 13], headMult: 1.22, limbMult: 0.90, rangeDropoffsM: [11.5, 22.0], ttkCloseMs: 307, ttkMidMs: 361, ttkLongMs: 415, bulletVelocityMps: 550.0, hitscanRangeM: 27.5, effectiveRangeM: 11.5, adsMs: 210, sprintToFireMs: 115, reloadMs: 3900, sprintSpeedMps: 6.80, adsMoveSpeedMps: 3.30, gunKickDegPerSec: 45.20, vertRecoilDegPerSec: 38.60, horizRecoilDegPerSec: 16.90, buildNote: '71-Rd Drum · 1,110 RPM Multi-Kill Hose' },
+      { id: 'mw4-mp-x58-nyx', mode: 'mw4_mp', name: 'X-58 NYX', origin: 'MW4', category: 'SMG', classRank: '#5 SMG', tier: 'A-TIER', role: 'Integrally Suppressed SMG', rpm: 800, preFireDelayMs: 0, magSize: 40, maxDamagePerMag: 880, chestDamage: [22, 16, 14], headMult: 1.30, limbMult: 1.00, rangeDropoffsM: [10.8, 27.9], ttkCloseMs: 300, ttkMidMs: 450, ttkLongMs: 525, bulletVelocityMps: 450.0, hitscanRangeM: 22.5, effectiveRangeM: 10.8, adsMs: 173, sprintToFireMs: 107, reloadMs: 2767, sprintSpeedMps: 7.20, adsMoveSpeedMps: 3.90, gunKickDegPerSec: 34.60, vertRecoilDegPerSec: 36.00, horizRecoilDegPerSec: 10.50, buildNote: '3.90 m/s ADS Strafe · 1.00x Limb Mult' },
+      { id: 'mw4-mp-striga', mode: 'mw4_mp', name: 'WZ.55 STRIGA', origin: 'MW4', category: 'SMG', classRank: '#6 SMG', tier: 'A-TIER', role: 'Heavy-Caliber CQC SMG', rpm: 651, preFireDelayMs: 64, magSize: 25, maxDamagePerMag: 675, chestDamage: [27, 22, 19], headMult: 1.26, limbMult: 0.95, rangeDropoffsM: [9.65, 20.32], ttkCloseMs: 340, ttkMidMs: 433, ttkLongMs: 525, bulletVelocityMps: 480.0, hitscanRangeM: 24.0, effectiveRangeM: 9.65, adsMs: 161, sprintToFireMs: 96, reloadMs: 3167, sprintSpeedMps: 7.20, adsMoveSpeedMps: 3.60, gunKickDegPerSec: 28.30, vertRecoilDegPerSec: 56.10, horizRecoilDegPerSec: 19.10, buildNote: '4-Shot CQC · 161ms ADS · 64ms Open-Bolt' },
+
+      { id: 'mw4-mp-finn-lmg', mode: 'mw4_mp', name: 'FINN LMG', origin: 'MW4', category: 'LMG', classRank: '#1 LMG', tier: 'A-TIER', role: '#1 MP LMG (4-Shot Any Range)', rpm: 588, preFireDelayMs: 50, magSize: 75, maxDamagePerMag: 1950, chestDamage: [26, 25, 25], headMult: 1.25, limbMult: 0.96, rangeDropoffsM: [25.9, 41.4], ttkCloseMs: 356, ttkMidMs: 356, ttkLongMs: 356, bulletVelocityMps: 920.0, hitscanRangeM: 46.0, effectiveRangeM: 41.4, adsMs: 270, sprintToFireMs: 220, reloadMs: 6270, sprintSpeedMps: 6.30, adsMoveSpeedMps: 2.60, gunKickDegPerSec: 13.20, vertRecoilDegPerSec: 49.00, horizRecoilDegPerSec: 17.30, buildNote: 'Guaranteed 4-Shot Kill Across Every Range' },
+      { id: 'mw4-mp-apoc338', mode: 'mw4_mp', name: 'APOC-338', origin: 'MW4', category: 'LMG', classRank: '#2 LMG', tier: 'B-TIER', role: '3-Shot .338 Magnum LMG', rpm: 555, preFireDelayMs: 75, magSize: 50, maxDamagePerMag: 1750, chestDamage: [35, 34, 34], headMult: 1.30, limbMult: 0.94, rangeDropoffsM: [32.0, 50.0], ttkCloseMs: 291, ttkMidMs: 291, ttkLongMs: 291, bulletVelocityMps: 940.0, hitscanRangeM: 47.0, effectiveRangeM: 50.0, adsMs: 290, sprintToFireMs: 237, reloadMs: 7100, sprintSpeedMps: 6.60, adsMoveSpeedMps: 2.70, gunKickDegPerSec: 13.30, vertRecoilDegPerSec: 57.60, horizRecoilDegPerSec: 31.30, buildNote: '291ms 3-Shot Kill All Ranges (75ms Delay)' },
+      { id: 'mw4-mp-type73', mode: 'mw4_mp', name: 'TYPE 73', origin: 'MW4', category: 'LMG', classRank: '#3 LMG', tier: 'B-TIER', role: '821 RPM High-ROF LMG', rpm: 821, preFireDelayMs: 57, magSize: 60, maxDamagePerMag: 1680, chestDamage: [28, 22, 19], headMult: 1.25, limbMult: 0.92, rangeDropoffsM: [26.0, 48.5], ttkCloseMs: 276, ttkMidMs: 349, ttkLongMs: 422, bulletVelocityMps: 900.0, hitscanRangeM: 45.0, effectiveRangeM: 26.0, adsMs: 260, sprintToFireMs: 205, reloadMs: 6767, sprintSpeedMps: 6.50, adsMoveSpeedMps: 2.70, gunKickDegPerSec: 18.00, vertRecoilDegPerSec: 42.10, horizRecoilDegPerSec: 10.50, buildNote: 'AR-Like 260ms ADS + 821 RPM Suppression' },
+
+      // ================= MW4 IN WARZONE BR (All 18: 9 AR, 6 SMG, 3 LMG) =================
+      { id: 'mw4-wz-axion', mode: 'mw4_wz', name: 'AXION', origin: 'MW4', category: 'AR', classRank: '#1 AR', tier: 'META', role: '#1 Long-Range Meta AR', rpm: 706, preFireDelayMs: 0, magSize: 100, maxDamagePerMag: 4000, chestDamage: [40, 34, 32], headMult: 1.25, limbMult: 0.90, rangeDropoffsM: [42.9, 67.8], ttkCloseMs: 595, ttkMidMs: 596, ttkLongMs: 658, bulletVelocityMps: 1064.4, hitscanRangeM: 53.2, effectiveRangeM: 42.9, adsMs: 394, sprintToFireMs: 210, reloadMs: 3800, sprintSpeedMps: 6.16, adsMoveSpeedMps: 2.09, gunKickDegPerSec: 7.39, vertRecoilDegPerSec: 25.43, horizRecoilDegPerSec: 7.12, buildNote: '100-Rd Drum · Cronen DC-Forge 40' },
+      { id: 'mw4-wz-han86', mode: 'mw4_wz', name: 'HAN 86', origin: 'MW4', category: 'AR', classRank: '#2 AR', tier: 'META', role: '#2 Long-Range Velocity AR', rpm: 741, preFireDelayMs: 0, magSize: 60, maxDamagePerMag: 2160, chestDamage: [36, 33, 30], headMult: 1.28, limbMult: 0.92, rangeDropoffsM: [49.3, 68.0], ttkCloseMs: 648, ttkMidMs: 648, ttkLongMs: 698, bulletVelocityMps: 1330.6, hitscanRangeM: 66.5, effectiveRangeM: 49.3, adsMs: 353, sprintToFireMs: 194, reloadMs: 3634, sprintSpeedMps: 6.43, adsMoveSpeedMps: 2.26, gunKickDegPerSec: 8.49, vertRecoilDegPerSec: 22.63, horizRecoilDegPerSec: 6.05, buildNote: '1,330.6 m/s Velocity · 66.5m Hitscan' },
+      { id: 'mw4-wz-cronen-osprey', mode: 'mw4_wz', name: 'CRONEN OSPREY', origin: 'MW4', category: 'AR', classRank: '#3 AR', tier: 'A-TIER', role: '#3 Long-Range Laser AR', rpm: 882, preFireDelayMs: 0, magSize: 60, maxDamagePerMag: 1860, chestDamage: [31, 29, 27], headMult: 1.26, limbMult: 0.90, rangeDropoffsM: [44.7, 65.0], ttkCloseMs: 680, ttkMidMs: 681, ttkLongMs: 728, bulletVelocityMps: 1159.2, hitscanRangeM: 58.0, effectiveRangeM: 44.7, adsMs: 338, sprintToFireMs: 211, reloadMs: 3402, sprintSpeedMps: 6.71, adsMoveSpeedMps: 2.42, gunKickDegPerSec: 7.45, vertRecoilDegPerSec: 24.14, horizRecoilDegPerSec: 4.70, buildNote: '4.70°/s Horiz Recoil · Fast AR Mobility' },
+      { id: 'mw4-wz-kastov762', mode: 'mw4_wz', name: 'KASTOV 762', origin: 'MW4', category: 'AR', classRank: '#4 AR', tier: 'A-TIER', role: '#4 Long-Range Heavy AR', rpm: 600, preFireDelayMs: 0, magSize: 45, maxDamagePerMag: 1890, chestDamage: [42, 38, 35], headMult: 1.35, limbMult: 1.00, rangeDropoffsM: [49.3, 68.5], ttkCloseMs: 600, ttkMidMs: 600, ttkLongMs: 655, bulletVelocityMps: 1112.8, hitscanRangeM: 55.6, effectiveRangeM: 49.3, adsMs: 363, sprintToFireMs: 190, reloadMs: 3744, sprintSpeedMps: 6.37, adsMoveSpeedMps: 2.26, gunKickDegPerSec: 5.50, vertRecoilDegPerSec: 21.80, horizRecoilDegPerSec: 12.05, buildNote: '45-Rd Mag · Zero Limb Penalty (1.00x)' },
+      { id: 'mw4-wz-m4', mode: 'mw4_wz', name: 'M4', origin: 'MW4', category: 'AR', classRank: '#5 AR', tier: 'A-TIER', role: '#5 Balanced All-Rounder', rpm: 811, preFireDelayMs: 0, magSize: 60, maxDamagePerMag: 2040, chestDamage: [34, 31, 28], headMult: 1.26, limbMult: 0.91, rangeDropoffsM: [44.8, 64.0], ttkCloseMs: 592, ttkMidMs: 593, ttkLongMs: 660, bulletVelocityMps: 1088.6, hitscanRangeM: 54.4, effectiveRangeM: 44.8, adsMs: 348, sprintToFireMs: 180, reloadMs: 3276, sprintSpeedMps: 6.57, adsMoveSpeedMps: 2.39, gunKickDegPerSec: 7.13, vertRecoilDegPerSec: 23.27, horizRecoilDegPerSec: 6.64, buildNote: 'Fastest Reload & StF of MW4 ARs' },
+      { id: 'mw4-wz-patriot-xmr', mode: 'mw4_wz', name: 'PATRIOT XMR', origin: 'MW4', category: 'AR', classRank: '#6 AR', tier: 'A-TIER', role: 'Fastest Close-TTK MW4 AR', rpm: 645, preFireDelayMs: 0, magSize: 50, maxDamagePerMag: 2150, chestDamage: [43, 38, 33], headMult: 1.30, limbMult: 0.92, rangeDropoffsM: [45.7, 60.0], ttkCloseMs: 558, ttkMidMs: 651, ttkLongMs: 744, bulletVelocityMps: 1133.0, hitscanRangeM: 56.6, effectiveRangeM: 45.7, adsMs: 353, sprintToFireMs: 200, reloadMs: 4066, sprintSpeedMps: 6.40, adsMoveSpeedMps: 2.20, gunKickDegPerSec: 15.44, vertRecoilDegPerSec: 28.40, horizRecoilDegPerSec: 7.78, buildNote: '558ms Close TTK · 50-Rd Sniper Support' },
+      { id: 'mw4-wz-hyeon-burst', mode: 'mw4_wz', name: 'HYEON BURST', origin: 'MW4', category: 'AR', classRank: '#7 AR', tier: 'A-TIER', role: '3,000 Dmg/Mag Burst Rifle', rpm: 375, preFireDelayMs: 0, magSize: 60, maxDamagePerMag: 3000, chestDamage: [50, 44, 38], headMult: 1.32, limbMult: 0.90, rangeDropoffsM: [48.0, 66.0], ttkCloseMs: 640, ttkMidMs: 720, ttkLongMs: 800, bulletVelocityMps: 1198.0, hitscanRangeM: 59.9, effectiveRangeM: 48.0, adsMs: 348, sprintToFireMs: 225, reloadMs: 3978, sprintSpeedMps: 6.60, adsMoveSpeedMps: 2.30, gunKickDegPerSec: 16.35, vertRecoilDegPerSec: 22.98, horizRecoilDegPerSec: 9.84, buildNote: '50 Chest Dmg · 3,000 Total Mag Damage' },
+      { id: 'mw4-wz-cronen-squall', mode: 'mw4_wz', name: 'CRONEN SQUALL', origin: 'MW4', category: 'AR', classRank: '#8 AR', tier: 'A-TIER', role: 'Ultra-Straight Horiz Beam', rpm: 674, preFireDelayMs: 45, magSize: 60, maxDamagePerMag: 2400, chestDamage: [40, 36, 33], headMult: 1.45, limbMult: 0.93, rangeDropoffsM: [44.0, 62.0], ttkCloseMs: 668, ttkMidMs: 757, ttkLongMs: 846, bulletVelocityMps: 1056.0, hitscanRangeM: 52.8, effectiveRangeM: 44.0, adsMs: 326, sprintToFireMs: 225, reloadMs: 4028, sprintSpeedMps: 6.60, adsMoveSpeedMps: 2.40, gunKickDegPerSec: 7.70, vertRecoilDegPerSec: 27.72, horizRecoilDegPerSec: 3.46, buildNote: '3.46°/s Horiz Recoil · 1.45x Headshot Mult' },
+      { id: 'mw4-wz-oden', mode: 'mw4_wz', name: 'ODEN', origin: 'MW4', category: 'AR', classRank: '#9 AR', tier: 'A-TIER', role: '1,441 m/s Heavy Rifle', rpm: 414, preFireDelayMs: 0, magSize: 30, maxDamagePerMag: 1800, chestDamage: [60, 50, 44], headMult: 1.32, limbMult: 0.88, rangeDropoffsM: [48.0, 70.0], ttkCloseMs: 580, ttkMidMs: 725, ttkLongMs: 870, bulletVelocityMps: 1441.0, hitscanRangeM: 72.0, effectiveRangeM: 48.0, adsMs: 311, sprintToFireMs: 229, reloadMs: 3597, sprintSpeedMps: 6.40, adsMoveSpeedMps: 2.50, gunKickDegPerSec: 49.90, vertRecoilDegPerSec: 41.50, horizRecoilDegPerSec: 12.77, buildNote: '60 Chest Dmg (5-Shot / 580ms) · 1,441 m/s' },
+
+      { id: 'mw4-wz-csg35', mode: 'mw4_wz', name: 'CSG-35', origin: 'MW4', category: 'SMG', classRank: '#1 SMG', tier: 'META', role: '#1 Close-Range Meta SMG', rpm: 1200, preFireDelayMs: 0, magSize: 40, maxDamagePerMag: 1040, chestDamage: [27, 23, 19], headMult: 1.25, limbMult: 0.95, rangeDropoffsM: [12.7, 25.4], ttkCloseMs: 550, ttkMidMs: 650, ttkLongMs: 800, bulletVelocityMps: 605.0, hitscanRangeM: 30.2, effectiveRangeM: 12.7, adsMs: 185, sprintToFireMs: 108, reloadMs: 3159, sprintSpeedMps: 7.00, adsMoveSpeedMps: 3.50, gunKickDegPerSec: 48.60, vertRecoilDegPerSec: 35.64, horizRecoilDegPerSec: 11.25, buildNote: '1200 RPM · 40-Rd Mag CQC Melter' },
+      { id: 'mw4-wz-ppsh41', mode: 'mw4_wz', name: 'PPSH-41', origin: 'MW4', category: 'SMG', classRank: '#2 SMG', tier: 'META', role: '#2 Close-Range Squad Wiper', rpm: 1110, preFireDelayMs: 37, magSize: 71, maxDamagePerMag: 1988, chestDamage: [28, 24, 20], headMult: 1.22, limbMult: 0.90, rangeDropoffsM: [14.5, 26.0], ttkCloseMs: 578, ttkMidMs: 632, ttkLongMs: 765, bulletVelocityMps: 616.0, hitscanRangeM: 30.8, effectiveRangeM: 14.5, adsMs: 216, sprintToFireMs: 95, reloadMs: 3900, sprintSpeedMps: 6.90, adsMoveSpeedMps: 3.60, gunKickDegPerSec: 41.58, vertRecoilDegPerSec: 36.28, horizRecoilDegPerSec: 15.89, buildNote: '71-Rd Drum · 1,988 Damage per Mag' },
+      { id: 'mw4-wz-striga', mode: 'mw4_wz', name: 'WZ.55 STRIGA', origin: 'MW4', category: 'SMG', classRank: '#3 SMG', tier: 'A-TIER', role: '#3 Close-Range Heavy SMG', rpm: 651, preFireDelayMs: 64, magSize: 50, maxDamagePerMag: 2250, chestDamage: [45, 38, 32], headMult: 1.26, limbMult: 0.95, rangeDropoffsM: [15.24, 25.15], ttkCloseMs: 584, ttkMidMs: 640, ttkLongMs: 748, bulletVelocityMps: 552.0, hitscanRangeM: 27.6, effectiveRangeM: 15.24, adsMs: 188, sprintToFireMs: 83, reloadMs: 4244, sprintSpeedMps: 6.80, adsMoveSpeedMps: 3.10, gunKickDegPerSec: 17.90, vertRecoilDegPerSec: 38.15, horizRecoilDegPerSec: 12.99, buildNote: '2,250 Dmg/Mag · 83ms Sprint-to-Fire' },
+      { id: 'mw4-wz-iso-nightshade', mode: 'mw4_wz', name: 'ISO NIGHTSHADE', origin: 'MW4', category: 'SMG', classRank: '#4 SMG', tier: 'A-TIER', role: '#4 Fast-Sprint CQC SMG', rpm: 923, preFireDelayMs: 0, magSize: 50, maxDamagePerMag: 1700, chestDamage: [34, 28, 24], headMult: 1.20, limbMult: 0.90, rangeDropoffsM: [12.45, 23.0], ttkCloseMs: 585, ttkMidMs: 650, ttkLongMs: 780, bulletVelocityMps: 530.0, hitscanRangeM: 26.5, effectiveRangeM: 12.45, adsMs: 184, sprintToFireMs: 88, reloadMs: 3430, sprintSpeedMps: 7.20, adsMoveSpeedMps: 3.50, gunKickDegPerSec: 38.74, vertRecoilDegPerSec: 43.89, horizRecoilDegPerSec: 7.77, buildNote: '7.20 m/s Sprint · 50-Rd Drum' },
+      { id: 'mw4-wz-vel46', mode: 'mw4_wz', name: 'VEL 46', origin: 'MW4', category: 'SMG', classRank: '#5 SMG', tier: 'A-TIER', role: '#5 High-Strafe CQC SMG', rpm: 952, preFireDelayMs: 0, magSize: 60, maxDamagePerMag: 1920, chestDamage: [32, 27, 23], headMult: 1.25, limbMult: 0.78, rangeDropoffsM: [10.0, 22.0], ttkCloseMs: 567, ttkMidMs: 645, ttkLongMs: 770, bulletVelocityMps: 565.0, hitscanRangeM: 28.2, effectiveRangeM: 10.0, adsMs: 191, sprintToFireMs: 110, reloadMs: 3212, sprintSpeedMps: 7.00, adsMoveSpeedMps: 3.70, gunKickDegPerSec: 50.63, vertRecoilDegPerSec: 38.41, horizRecoilDegPerSec: 12.13, buildNote: '567ms Chest TTK · 0.78x Limb Penalty' },
+      { id: 'mw4-wz-x58-nyx', mode: 'mw4_wz', name: 'X-58 NYX', origin: 'MW4', category: 'SMG', classRank: '#6 SMG', tier: 'A-TIER', role: '#6 Stealth Strafe SMG', rpm: 800, preFireDelayMs: 0, magSize: 60, maxDamagePerMag: 2040, chestDamage: [34, 29, 25], headMult: 1.30, limbMult: 1.00, rangeDropoffsM: [11.7, 24.5], ttkCloseMs: 600, ttkMidMs: 750, ttkLongMs: 825, bulletVelocityMps: 450.0, hitscanRangeM: 22.5, effectiveRangeM: 11.7, adsMs: 173, sprintToFireMs: 107, reloadMs: 3431, sprintSpeedMps: 7.20, adsMoveSpeedMps: 3.90, gunKickDegPerSec: 37.71, vertRecoilDegPerSec: 39.24, horizRecoilDegPerSec: 11.45, buildNote: '3.90 m/s ADS Strafe · 1.00x Limb Mult' },
+
+      { id: 'mw4-wz-finn-lmg', mode: 'mw4_wz', name: 'FINN LMG', origin: 'MW4', category: 'LMG', classRank: '#1 LMG', tier: 'A-TIER', role: '#1 Suppression LMG', rpm: 588, preFireDelayMs: 50, magSize: 100, maxDamagePerMag: 3900, chestDamage: [39, 36, 34], headMult: 1.25, limbMult: 0.96, rangeDropoffsM: [52.0, 74.0], ttkCloseMs: 662, ttkMidMs: 662, ttkLongMs: 715, bulletVelocityMps: 1248.0, hitscanRangeM: 62.4, effectiveRangeM: 52.0, adsMs: 356, sprintToFireMs: 246, reloadMs: 6270, sprintSpeedMps: 6.20, adsMoveSpeedMps: 2.30, gunKickDegPerSec: 8.32, vertRecoilDegPerSec: 40.67, horizRecoilDegPerSec: 14.36, buildNote: '100-Rd Belt · 3,900 Damage per Belt' },
+      { id: 'mw4-wz-apoc338', mode: 'mw4_wz', name: 'APOC-338', origin: 'MW4', category: 'LMG', classRank: '#2 LMG', tier: 'A-TIER', role: '#2 Heavy .338 LMG', rpm: 555, preFireDelayMs: 75, magSize: 50, maxDamagePerMag: 2300, chestDamage: [46, 41, 37], headMult: 1.30, limbMult: 0.94, rangeDropoffsM: [54.0, 62.0], ttkCloseMs: 724, ttkMidMs: 832, ttkLongMs: 940, bulletVelocityMps: 1090.0, hitscanRangeM: 54.5, effectiveRangeM: 54.0, adsMs: 319, sprintToFireMs: 244, reloadMs: 7100, sprintSpeedMps: 6.60, adsMoveSpeedMps: 2.60, gunKickDegPerSec: 11.70, vertRecoilDegPerSec: 50.69, horizRecoilDegPerSec: 27.54, buildNote: '46 Chest Dmg (7-Shot Kill out to 54m)' },
+      { id: 'mw4-wz-type73', mode: 'mw4_wz', name: 'TYPE 73', origin: 'MW4', category: 'LMG', classRank: '#3 LMG', tier: 'A-TIER', role: '#3 Fast-Fire LMG', rpm: 821, preFireDelayMs: 57, magSize: 60, maxDamagePerMag: 1860, chestDamage: [31, 28, 25], headMult: 1.25, limbMult: 0.92, rangeDropoffsM: [44.0, 62.0], ttkCloseMs: 715, ttkMidMs: 788, ttkLongMs: 861, bulletVelocityMps: 1089.0, hitscanRangeM: 54.4, effectiveRangeM: 44.0, adsMs: 367, sprintToFireMs: 213, reloadMs: 6767, sprintSpeedMps: 6.30, adsMoveSpeedMps: 2.30, gunKickDegPerSec: 8.46, vertRecoilDegPerSec: 28.21, horizRecoilDegPerSec: 7.03, buildNote: '821 RPM · Low 7.03°/s Horizontal Drift' }
+    ];
+
+    const state = {
+      mode: 'mw4_mp',
+      selectedIds: ['mw4-mp-axion', 'mw4-mp-iso-nightshade', 'mw4-mp-csg35', 'mw4-mp-finn-lmg'],
+      classFilter: 'ALL',
+      targetHp: 100,
+      includeAds: false,
+      includeBv: false,
+      hitMixKey: 'chest_100',
+      headPct: 0,
+      chestPct: 100,
+      limbPct: 0,
+      accuracyRate: 0.5,
+      hoverDistM: 18
+    };
+
+    function cssColor(varName) {
+      return `var(${varName})`;
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function normHigher(val, min, max) {
+      if (max === min) return 50;
+      return clamp(((val - min) / (max - min)) * 100, 8, 100);
+    }
+
+    function normLower(val, min, max) {
+      if (max === min) return 50;
+      return clamp(((max - val) / (max - min)) * 100, 8, 100);
+    }
+
+    function getModeWeapons() {
+      return WEAPONS.filter(w => w.mode === state.mode);
+    }
+
+    function getSelectedWeapons() {
+      return state.selectedIds
+        .map(id => WEAPONS.find(w => w.id === id))
+        .filter(Boolean);
+    }
+
+    function getHitMixMultiplier(w) {
+      if (state.hitMixKey === 'one_head') return 1.0;
+      const total = Math.max(1, state.headPct + state.chestPct + state.limbPct);
+      const pH = state.headPct / total;
+      const pC = state.chestPct / total;
+      const pL = state.limbPct / total;
+      return pH * (w.headMult || 1.25) + pC * 1.0 + pL * (w.limbMult || 0.9);
+    }
+
+    // Compute dynamic TTK (ms) at distance (m) factoring body-zone hit mix
+    function computeTtkAtDistance(w, distM, hp, includeAds, includeBv, overrideMixKey) {
+      const mixKey = overrideMixKey || state.hitMixKey;
+      const defaultHp = MODES[w.mode].defaultHp;
+      const d1 = w.rangeDropoffsM[0];
+      const d2 = w.rangeDropoffsM[1];
+      let rangeIdx = 0;
+      if (distM > d2) rangeIdx = 2;
+      else if (distM > d1) rangeIdx = 1;
+
+      const chestDmg = w.chestDamage[rangeIdx] || w.chestDamage[0];
+      const headDmg = Math.round(chestDmg * (w.headMult || 1.25));
+      const limbDmg = Math.round(chestDmg * (w.limbMult || 0.9));
+
+      let stk;
+      let baseTtk;
+      const isPureChest =
+        mixKey === 'chest_100' ||
+        (mixKey !== 'one_head' && state.headPct === 0 && state.limbPct === 0 && state.chestPct > 0);
+
+      if (mixKey === 'one_head') {
+        const rem = Math.max(0, hp - headDmg);
+        stk = 1 + (rem > 0 ? Math.ceil(rem / chestDmg) : 0);
+        baseTtk = Math.round((stk - 1) * (60000 / w.rpm) + (w.preFireDelayMs || 0));
+      } else if (isPureChest && hp === defaultHp) {
+        stk = Math.max(1, Math.ceil(hp / chestDmg));
+        baseTtk = rangeIdx === 0 ? w.ttkCloseMs : (rangeIdx === 1 ? w.ttkMidMs : w.ttkLongMs);
+      } else {
+        let effDmg;
+        if (mixKey === 'chest_100') {
+          effDmg = chestDmg;
+        } else {
+          const total = Math.max(1, state.headPct + state.chestPct + state.limbPct);
+          effDmg = (state.headPct / total) * headDmg + (state.chestPct / total) * chestDmg + (state.limbPct / total) * limbDmg;
+        }
+        stk = Math.max(1, Math.ceil(hp / Math.max(1, effDmg)));
+        baseTtk = Math.round((stk - 1) * (60000 / w.rpm) + (w.preFireDelayMs || 0));
+      }
+
+      let total = baseTtk;
+      if (includeAds) total += w.adsMs;
+      if (includeBv && distM > (w.hitscanRangeM || 0)) {
+        total += Math.round((distM / w.bulletVelocityMps) * 1000);
+      }
+      return { ttkMs: total, stk, chestDmg, headDmg, limbDmg };
+    }
+
+    function computeEffectiveMagDamage(w) {
+      return Math.round(w.maxDamagePerMag * getHitMixMultiplier(w));
+    }
+
+    function computeSustainedDpm(w) {
+      const magEmptySec = (w.magSize / w.rpm) * 60;
+      const cycleSec = magEmptySec + (w.reloadMs / 1000);
+      return Math.round((computeEffectiveMagDamage(w) / cycleSec) * 60);
+    }
+
+    function computePillarScores(w, pool) {
+      const maxM = MODES[w.mode].maxRangeM;
+      const weightedTtk = x => {
+        const c = computeTtkAtDistance(x, 8, state.targetHp, state.includeAds, state.includeBv).ttkMs;
+        const m = computeTtkAtDistance(x, Math.round(maxM * 0.45), state.targetHp, state.includeAds, state.includeBv).ttkMs;
+        const l = computeTtkAtDistance(x, Math.round(maxM * 0.85), state.targetHp, state.includeAds, state.includeBv).ttkMs;
+        return c * 0.45 + m * 0.35 + l * 0.20;
+      };
+      const recoilIndex = x => x.vertRecoilDegPerSec * 0.40 + x.horizRecoilDegPerSec * 1.35 + x.gunKickDegPerSec * 0.45;
+
+      const ttks = pool.map(weightedTtk);
+      const sprints = pool.map(x => x.sprintSpeedMps);
+      const strafes = pool.map(x => x.adsMoveSpeedMps);
+      const adsList = pool.map(x => x.adsMs);
+      const stfList = pool.map(x => x.sprintToFireMs);
+      const recoils = pool.map(recoilIndex);
+      const bvs = pool.map(x => x.bulletVelocityMps);
+      const dmgMags = pool.map(computeEffectiveMagDamage);
+      const dpms = pool.map(computeSustainedDpm);
+
+      const ttkScore = Math.round(normLower(weightedTtk(w), Math.min(...ttks), Math.max(...ttks)));
+
+      const mobilityScore = Math.round(
+        normHigher(w.sprintSpeedMps, Math.min(...sprints), Math.max(...sprints)) * 0.30 +
+        normHigher(w.adsMoveSpeedMps, Math.min(...strafes), Math.max(...strafes)) * 0.30 +
+        normLower(w.adsMs, Math.min(...adsList), Math.max(...adsList)) * 0.25 +
+        normLower(w.sprintToFireMs, Math.min(...stfList), Math.max(...stfList)) * 0.15
+      );
+
+      const accuracyScore = Math.round(
+        normLower(recoilIndex(w), Math.min(...recoils), Math.max(...recoils)) * 0.70 +
+        normHigher(w.bulletVelocityMps, Math.min(...bvs), Math.max(...bvs)) * 0.30
+      );
+
+      const clipScore = Math.round(
+        normHigher(computeEffectiveMagDamage(w), Math.min(...dmgMags), Math.max(...dmgMags)) * 0.75 +
+        normHigher(computeSustainedDpm(w), Math.min(...dpms), Math.max(...dpms)) * 0.25
+      );
+
+      const overall = Math.round((ttkScore + mobilityScore + accuracyScore + clipScore) / 4);
+      return { ttkScore, mobilityScore, accuracyScore, clipScore, overall };
+    }
+
+    function setMode(modeKey) {
+      state.mode = modeKey;
+      const cfg = MODES[modeKey];
+      state.targetHp = cfg.defaultHp;
+      state.hoverDistM = Math.round(cfg.maxRangeM * 0.3);
+      state.selectedIds = [...cfg.presets[0].ids];
+      renderAll();
+    }
+
+    function setHitMixPreset(presetKey) {
+      state.hitMixKey = presetKey;
+      const p = HIT_MIX_PRESETS.find(x => x.key === presetKey);
+      if (p && presetKey !== 'one_head') {
+        state.headPct = p.head;
+        state.chestPct = p.chest;
+        state.limbPct = p.limb;
+      }
+      renderAll();
+    }
+
+    // Auto-balance the other 2 sliders so Head + Chest + Limb always equals 100%
+    function rebalanceHitSliders(changedKey, newVal) {
+      state.hitMixKey = 'custom';
+      const v = clamp(Math.round(newVal), 0, 100);
+      const rem = 100 - v;
+      if (changedKey === 'head') {
+        state.headPct = v;
+        const otherSum = state.chestPct + state.limbPct;
+        if (otherSum === 0) {
+          state.chestPct = rem;
+          state.limbPct = 0;
+        } else {
+          state.chestPct = Math.round((state.chestPct / otherSum) * rem);
+          state.limbPct = rem - state.chestPct;
+        }
+      } else if (changedKey === 'chest') {
+        state.chestPct = v;
+        const otherSum = state.headPct + state.limbPct;
+        if (otherSum === 0) {
+          state.limbPct = rem;
+          state.headPct = 0;
+        } else {
+          state.headPct = Math.round((state.headPct / otherSum) * rem);
+          state.limbPct = rem - state.headPct;
+        }
+      } else {
+        state.limbPct = v;
+        const otherSum = state.headPct + state.chestPct;
+        if (otherSum === 0) {
+          state.chestPct = rem;
+          state.headPct = 0;
+        } else {
+          state.chestPct = Math.round((state.chestPct / otherSum) * rem);
+          state.headPct = rem - state.chestPct;
+        }
+      }
+      renderHitMixControls();
+      renderPillarWinners();
+      renderRadarChart();
+      renderTtkChart();
+      renderMagSustain();
+      renderStatMatrix();
+    }
+
+    function renderHitMixControls() {
+      const presetsEl = document.getElementById('hitMixPresets');
+      presetsEl.innerHTML = HIT_MIX_PRESETS.map(p => {
+        const active = state.hitMixKey === p.key;
+        return `<button type="button" data-mix="${p.key}" class="px-2 py-0.5 rounded border text-xs transition ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium'
+            : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+        }">${p.label}</button>`;
+      }).join('');
+      presetsEl.querySelectorAll('button[data-mix]').forEach(btn => {
+        btn.addEventListener('click', () => setHitMixPreset(btn.dataset.mix));
+      });
+
+      const slidersWrap = document.getElementById('hitMixSlidersWrap');
+      const oneHeadBanner = document.getElementById('oneHeadBanner');
+      if (state.hitMixKey === 'one_head') {
+        slidersWrap.classList.add('hidden');
+        oneHeadBanner.classList.remove('hidden');
+      } else {
+        slidersWrap.classList.remove('hidden');
+        oneHeadBanner.classList.add('hidden');
+      }
+
+      document.getElementById('sliderHead').value = state.headPct;
+      document.getElementById('sliderChest').value = state.chestPct;
+      document.getElementById('sliderLimb').value = state.limbPct;
+      document.getElementById('lblHeadPct').textContent = `${state.headPct}%`;
+      document.getElementById('lblChestPct').textContent = `${state.chestPct}%`;
+      document.getElementById('lblLimbPct').textContent = `${state.limbPct}%`;
+    }
+
+    function renderHeaderControls() {
+      const cfg = MODES[state.mode];
+      document.getElementById('patchBadge').textContent = cfg.badge;
+
+      const tabsEl = document.getElementById('modeTabs');
+      tabsEl.innerHTML = Object.entries(MODES).map(([key, m]) => {
+        const active = key === state.mode;
+        return `<button type="button" data-mode="${key}" role="tab" aria-selected="${active}"
+          class="text-xs px-3 py-1.5 rounded-lg font-medium transition border ${
+            active
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+              : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+          }">${m.label}</button>`;
+      }).join('');
+      tabsEl.querySelectorAll('button[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      const presetEl = document.getElementById('presetBar');
+      presetEl.innerHTML = `<span class="text-xs text-[var(--muted-foreground)] mr-1">Presets:</span>` +
+        cfg.presets.map((p, idx) =>
+          `<button type="button" data-preset="${idx}" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition">${p.label}</button>`
+        ).join('');
+      presetEl.querySelectorAll('button[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = cfg.presets[Number(btn.dataset.preset)];
+          state.selectedIds = [...p.ids];
+          renderAll();
+        });
+      });
+
+      const hpEl = document.getElementById('hpSelect');
+      hpEl.innerHTML = cfg.hpOptions.map(opt =>
+        `<option value="${opt.value}" ${opt.value === state.targetHp ? 'selected' : ''}>${opt.label}</option>`
+      ).join('');
+    }
+
+    function renderWeaponTray() {
+      const pool = getModeWeapons();
+      const selected = getSelectedWeapons();
+      document.getElementById('selectedCount').textContent = String(selected.length);
+
+      const classes = [
+        { key: 'ALL', label: 'All (18)' },
+        { key: 'AR', label: 'AR (9)' },
+        { key: 'SMG', label: 'SMG (6)' },
+        { key: 'LMG', label: 'LMG (3)' }
+      ];
+      const filterEl = document.getElementById('classFilterBar');
+      filterEl.innerHTML = classes.map(c => {
+        const active = state.classFilter === c.key;
+        return `<button type="button" data-cls="${c.key}" class="px-2 py-1 rounded border text-xs transition ${
+          active
+            ? 'bg-[var(--secondary)] text-[var(--foreground)] border-[var(--foreground)] font-medium'
+            : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
+        }">${c.label}</button>`;
+      }).join('');
+      filterEl.querySelectorAll('button[data-cls]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.classFilter = btn.dataset.cls;
+          renderWeaponTray();
+        });
+      });
+
+      const available = pool.filter(w =>
+        !state.selectedIds.includes(w.id) &&
+        (state.classFilter === 'ALL' || w.category === state.classFilter)
+      );
+      const picker = document.getElementById('weaponPicker');
+      if (selected.length >= 4) {
+        picker.disabled = true;
+        picker.innerHTML = `<option value="">Max 4 weapons selected</option>`;
+      } else if (available.length === 0) {
+        picker.disabled = true;
+        picker.innerHTML = `<option value="">All ${state.classFilter} weapons selected</option>`;
+      } else {
+        picker.disabled = false;
+        picker.innerHTML = `<option value="">+ Add MW4 weapon...</option>` +
+          available.map(w => `<option value="${w.id}">${w.name} (${w.classRank} · ${w.tier})</option>`).join('');
+      }
+
+      const cardsEl = document.getElementById('activeWeaponCards');
+      cardsEl.innerHTML = selected.map((w, idx) => {
+        const color = cssColor(CHART_VARS[idx]);
+        const scores = computePillarScores(w, pool);
+        return `
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="inline-block w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>
+                  <span class="font-semibold text-sm truncate">${w.name}</span>
+                  <span class="text-xs px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono shrink-0">${w.classRank}</span>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">
+                  Head ${w.headMult.toFixed(2)}x · Limb ${w.limbMult.toFixed(2)}x · ${w.tier}
+                </div>
+              </div>
+              <button type="button" data-remove="${w.id}" aria-label="Remove ${w.name}"
+                class="text-xs px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                ✕
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1.5 border-t border-[var(--card-border)]">
+              <span class="text-[var(--muted-foreground)] truncate" title="${w.buildNote}">${w.buildNote}</span>
+              <span class="font-mono font-semibold tabular ml-2 shrink-0">${scores.overall}/100</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      cardsEl.querySelectorAll('button[data-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.selectedIds.length <= 1) return;
+          state.selectedIds = state.selectedIds.filter(id => id !== btn.dataset.remove);
+          renderAll();
+        });
+      });
+    }
+
+    function renderPillarWinners() {
+      const pool = getModeWeapons();
+      const selected = getSelectedWeapons();
+      const el = document.getElementById('pillarWinners');
+      if (!selected.length) return;
+
+      const withIdx = selected.map((w, idx) => ({
+        w,
+        color: cssColor(CHART_VARS[idx]),
+        scores: computePillarScores(w, pool),
+        closeRes: computeTtkAtDistance(w, 8, state.targetHp, state.includeAds, state.includeBv),
+        effClip: computeEffectiveMagDamage(w)
+      }));
+
+      const bestTtk = [...withIdx].sort((a, b) => a.closeRes.ttkMs - b.closeRes.ttkMs)[0];
+      const bestMob = [...withIdx].sort((a, b) => b.scores.mobilityScore - a.scores.mobilityScore)[0];
+      const bestAcc = [...withIdx].sort((a, b) => b.scores.accuracyScore - a.scores.accuracyScore)[0];
+      const bestClip = [...withIdx].sort((a, b) => b.effClip - a.effClip)[0];
+
+      const mixTag = state.hitMixKey === 'one_head'
+        ? '1 Head + Chest'
+        : `${state.headPct}H/${state.chestPct}C/${state.limbPct}L`;
+
+      const cards = [
+        {
+          pillar: `Fastest Close TTK (${mixTag})`,
+          winner: bestTtk.w.name,
+          color: bestTtk.color,
+          stat: `${bestTtk.closeRes.ttkMs} ms`,
+          sub: `${bestTtk.closeRes.stk} shots @ ${bestTtk.w.rpm} RPM`
+        },
+        {
+          pillar: 'Top Mobility',
+          winner: bestMob.w.name,
+          color: bestMob.color,
+          stat: `${bestMob.scores.mobilityScore} / 100`,
+          sub: `${bestMob.w.sprintSpeedMps.toFixed(2)} m/s sprint · ${bestMob.w.adsMs}ms ADS`
+        },
+        {
+          pillar: 'Best Accuracy',
+          winner: bestAcc.w.name,
+          color: bestAcc.color,
+          stat: `${bestAcc.scores.accuracyScore} / 100`,
+          sub: `${bestAcc.w.horizRecoilDegPerSec.toFixed(1)}°/s horiz · ${Math.round(bestAcc.w.bulletVelocityMps)} m/s`
+        },
+        {
+          pillar: 'Most Damage / Clip',
+          winner: bestClip.w.name,
+          color: bestClip.color,
+          stat: `${bestClip.effClip.toLocaleString()} dmg`,
+          sub: `${(bestClip.effClip / state.targetHp).toFixed(1)} max kills · ${bestClip.w.magSize} rds`
+        }
+      ];
+
+      el.innerHTML = cards.map(c => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)] truncate">${c.pillar}</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color}"></span>
+              <span class="font-semibold text-sm truncate">${c.winner}</span>
+            </div>
+            <span class="font-mono font-semibold text-sm tabular shrink-0">${c.stat}</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate tabular">${c.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderRadarChart() {
+      const pool = getModeWeapons();
+      const selected = getSelectedWeapons();
+      const container = document.getElementById('radarContainer');
+      const rowsEl = document.getElementById('scoreSummaryRows');
+
+      const size = 290;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = 92;
+      const axes = [
+        { key: 'ttkScore', label: 'TTK Speed', angle: -Math.PI / 2 },
+        { key: 'mobilityScore', label: 'Mobility', angle: 0 },
+        { key: 'clipScore', label: 'Damage/Clip', angle: Math.PI / 2 },
+        { key: 'accuracyScore', label: 'Accuracy', angle: Math.PI }
+      ];
+
+      const rings = [25, 50, 75, 100];
+      const gridSvg = rings.map(r => {
+        const rr = (r / 100) * radius;
+        const pts = axes.map(a => `${(cx + Math.cos(a.angle) * rr).toFixed(1)},${(cy + Math.sin(a.angle) * rr).toFixed(1)}`).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1" />`;
+      }).join('');
+
+      const axisSvg = axes.map(a => {
+        const x2 = cx + Math.cos(a.angle) * radius;
+        const y2 = cy + Math.sin(a.angle) * radius;
+        const lx = cx + Math.cos(a.angle) * (radius + 24);
+        const ly = cy + Math.sin(a.angle) * (radius + 18);
+        const anchor = Math.abs(Math.cos(a.angle)) < 0.1 ? 'middle' : (Math.cos(a.angle) > 0 ? 'start' : 'end');
+        return `
+          <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border)" stroke-width="1" />
+          <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="var(--foreground)" font-size="12" font-weight="600">${a.label}</text>
+        `;
+      }).join('');
+
+      const polySvg = selected.map((w, idx) => {
+        const scores = computePillarScores(w, pool);
+        const color = cssColor(CHART_VARS[idx]);
+        const pts = axes.map(a => {
+          const val = (scores[a.key] / 100) * radius;
+          return `${(cx + Math.cos(a.angle) * val).toFixed(1)},${(cy + Math.sin(a.angle) * val).toFixed(1)}`;
+        }).join(' ');
+        const dots = axes.map(a => {
+          const val = (scores[a.key] / 100) * radius;
+          return `<circle cx="${(cx + Math.cos(a.angle) * val).toFixed(1)}" cy="${(cy + Math.sin(a.angle) * val).toFixed(1)}" r="3.5" fill="${color}" />`;
+        }).join('');
+        return `
+          <polygon points="${pts}" fill="${color}" fill-opacity="0.14" stroke="${color}" stroke-width="2.2" />
+          ${dots}
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${size + 70} ${size}" class="w-full max-w-[360px] h-auto overflow-visible" role="img" aria-label="4-axis radar chart">
+          <g transform="translate(35, 0)">
+            ${gridSvg}
+            ${axisSvg}
+            ${polySvg}
+          </g>
+        </svg>
+      `;
+
+      rowsEl.innerHTML = `
+        <div class="grid grid-cols-5 gap-1 text-xs text-[var(--muted-foreground)] pb-1">
+          <span>Weapon</span>
+          <span class="text-right">TTK</span>
+          <span class="text-right">Mob</span>
+          <span class="text-right">Acc</span>
+          <span class="text-right">Clip</span>
+        </div>
+      ` + selected.map((w, idx) => {
+        const s = computePillarScores(w, pool);
+        const color = cssColor(CHART_VARS[idx]);
+        return `
+          <div class="grid grid-cols-5 gap-1 text-xs items-center tabular">
+            <span class="flex items-center gap-1.5 truncate font-medium">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${color}"></span>
+              <span class="truncate">${w.name}</span>
+            </span>
+            <span class="text-right font-mono">${s.ttkScore}</span>
+            <span class="text-right font-mono">${s.mobilityScore}</span>
+            <span class="text-right font-mono">${s.accuracyScore}</span>
+            <span class="text-right font-mono">${s.clipScore}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTtkChart() {
+      const selected = getSelectedWeapons();
+      const container = document.getElementById('ttkChartContainer');
+      const readoutEl = document.getElementById('ttkHoverReadout');
+      if (!selected.length) return;
+
+      const maxM = MODES[state.mode].maxRangeM;
+      const distances = [];
+      for (let d = 0; d <= maxM; d += 1) distances.push(d);
+
+      const series = selected.map((w, idx) => {
+        const points = distances.map(d => ({
+          d,
+          ...computeTtkAtDistance(w, d, state.targetHp, state.includeAds, state.includeBv)
+        }));
+        return { w, color: cssColor(CHART_VARS[idx]), points };
+      });
+
+      const allTtks = series.flatMap(s => s.points.map(p => p.ttkMs));
+      const minY = Math.max(0, Math.floor((Math.min(...allTtks) - 40) / 50) * 50);
+      const maxY = Math.ceil((Math.max(...allTtks) + 40) / 50) * 50;
+
+      const W = 620;
+      const H = 240;
+      const padL = 48;
+      const padR = 16;
+      const padT = 14;
+      const padB = 32;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xPos = d => padL + (d / maxM) * plotW;
+      const yPos = ms => padT + plotH - ((ms - minY) / Math.max(1, maxY - minY)) * plotH;
+
+      const yTicks = 5;
+      let yGrid = '';
+      for (let i = 0; i <= yTicks; i++) {
+        const val = Math.round(minY + ((maxY - minY) * i) / yTicks);
+        const y = yPos(val);
+        yGrid += `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3" />
+          <text x="${padL - 7}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="12" class="tabular">${val}</text>
+        `;
+      }
+
+      const xStep = maxM > 60 ? 10 : 5;
+      let xGrid = '';
+      for (let d = 0; d <= maxM; d += xStep) {
+        const x = xPos(d);
+        xGrid += `
+          <text x="${x.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" class="tabular">${d}m</text>
+        `;
+      }
+
+      const pathsSvg = series.map(s => {
+        const dAttr = s.points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xPos(p.d).toFixed(1)},${yPos(p.ttkMs).toFixed(1)}`).join(' ');
+        return `<path d="${dAttr}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" />`;
+      }).join('');
+
+      const hoverD = clamp(state.hoverDistM, 0, maxM);
+      const hx = xPos(hoverD);
+      const hoverDots = series.map(s => {
+        const pt = s.points[hoverD] || s.points[s.points.length - 1];
+        return `<circle cx="${hx.toFixed(1)}" cy="${yPos(pt.ttkMs).toFixed(1)}" r="4.2" fill="${s.color}" stroke="var(--card)" stroke-width="1.5" />`;
+      }).join('');
+
+      container.innerHTML = `
+        <svg id="ttkSvg" viewBox="0 0 ${W} ${H}" class="w-full h-auto cursor-crosshair touch-none" role="img" aria-label="Time to kill over distance chart">
+          ${yGrid}
+          ${xGrid}
+          ${pathsSvg}
+          <line x1="${hx.toFixed(1)}" y1="${padT}" x2="${hx.toFixed(1)}" y2="${padT + plotH}" stroke="var(--foreground)" stroke-opacity="0.4" stroke-width="1.2" />
+          ${hoverDots}
+        </svg>
+      `;
+
+      const svgEl = document.getElementById('ttkSvg');
+      const updateFromPointer = clientX => {
+        const rect = svgEl.getBoundingClientRect();
+        const relX = ((clientX - rect.left) / rect.width) * W;
+        const dist = Math.round(clamp(((relX - padL) / plotW) * maxM, 0, maxM));
+        if (dist !== state.hoverDistM) {
+          state.hoverDistM = dist;
+          renderTtkChart();
+        }
+      };
+      svgEl.addEventListener('mousemove', e => updateFromPointer(e.clientX));
+      svgEl.addEventListener('touchmove', e => {
+        if (e.touches[0]) updateFromPointer(e.touches[0].clientX);
+      }, { passive: true });
+      svgEl.addEventListener('click', e => updateFromPointer(e.clientX));
+
+      const atDist = series
+        .map(s => ({ w: s.w, color: s.color, ...(s.points[hoverD] || s.points[0]) }))
+        .sort((a, b) => a.ttkMs - b.ttkMs);
+
+      readoutEl.innerHTML = `
+        <span class="font-semibold font-mono tabular">@ ${hoverD}m (${state.targetHp} HP):</span>
+        <div class="flex flex-wrap items-center gap-3">
+          ${atDist.map((item, i) => `
+            <span class="flex items-center gap-1.5 tabular">
+              <span class="w-2 h-2 rounded-full" style="background:${item.color}"></span>
+              <span class="font-medium">${item.w.name}:</span>
+              <span class="font-mono ${i === 0 ? 'font-bold text-[var(--success)]' : ''}">${item.ttkMs}ms</span>
+              <span class="text-[var(--muted-foreground)]">(${item.stk} stk)</span>
+            </span>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderMagSustain() {
+      const selected = getSelectedWeapons();
+      const container = document.getElementById('magSustainContainer');
+      if (!selected.length) return;
+
+      const maxDmg = Math.max(...selected.map(computeEffectiveMagDamage), 1);
+
+      container.innerHTML = selected.map((w, idx) => {
+        const color = cssColor(CHART_VARS[idx]);
+        const zoneClipDmg = computeEffectiveMagDamage(w);
+        const landedDmg = Math.round(zoneClipDmg * state.accuracyRate);
+        const killsExact = landedDmg / state.targetHp;
+        const fullKills = Math.floor(killsExact);
+        const pctWidth = clamp((zoneClipDmg / maxDmg) * 100, 6, 100);
+        const dpm = computeSustainedDpm(w);
+
+        return `
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 font-medium">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${color}"></span>
+                <span>${w.name}</span>
+                <span class="text-[var(--muted-foreground)] font-normal">(${w.magSize} rds · ${(w.reloadMs / 1000).toFixed(2)}s reload)</span>
+              </div>
+              <div class="font-mono tabular flex items-center gap-3">
+                <span><strong>${zoneClipDmg.toLocaleString()}</strong> zone dmg/clip</span>
+                <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">
+                  ${fullKills} ${state.targetHp >= 250 ? 'downs' : 'kills'} (${killsExact.toFixed(1)}x)
+                </span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${pctWidth.toFixed(1)}%; background:${color}"></div>
+            </div>
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)] tabular">
+              <span>Landed dmg @ ${Math.round(state.accuracyRate * 100)}% hit rate: ${landedDmg.toLocaleString()}</span>
+              <span>Sustained DPM (w/ reload): ${dpm.toLocaleString()}/min</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRecoilPlot() {
+      const selected = getSelectedWeapons();
+      const container = document.getElementById('recoilPlotContainer');
+      if (!selected.length) return;
+
+      const W = 310;
+      const H = 225;
+      const originX = 70;
+      const originY = H - 28;
+      const plotW = W - originX - 20;
+      const plotH = originY - 20;
+      const maxVert = 105;
+      const maxHoriz = 48;
+
+      let grid = '';
+      [25, 50, 75, 100].forEach(v => {
+        const y = originY - (v / maxVert) * plotH;
+        grid += `
+          <line x1="${originX - 25}" y1="${y.toFixed(1)}" x2="${W - 16}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="2 3" />
+          <text x="${originX - 30}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="12" class="tabular">${v}°</text>
+        `;
+      });
+
+      const seriesSvg = selected.map((w, idx) => {
+        const color = cssColor(CHART_VARS[idx]);
+        const steps = 12;
+        const pts = [];
+        for (let s = 0; s <= steps; s++) {
+          const t = (s / steps) * 1.5;
+          const vertDeg = clamp((w.vertRecoilDegPerSec + w.gunKickDegPerSec * 0.35) * t, 0, maxVert);
+          const wobble = Math.sin(s * 0.85) * (w.gunKickDegPerSec * 0.06);
+          const horizDeg = clamp(w.horizRecoilDegPerSec * t + wobble, -10, maxHoriz);
+          const x = originX + (horizDeg / maxHoriz) * plotW;
+          const y = originY - (vertDeg / maxVert) * plotH;
+          pts.push({ x, y });
+        }
+        const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const circles = pts.filter((_, i) => i > 0 && i % 2 === 0).map(p =>
+          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.8" fill="${color}" />`
+        ).join('');
+        return `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="2" opacity="0.9" />${circles}`;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full max-w-[330px] h-auto" role="img" aria-label="Recoil climb trajectory plot">
+          ${grid}
+          <line x1="${originX}" y1="14" x2="${originX}" y2="${originY}" stroke="var(--border)" stroke-width="1.2" />
+          <line x1="${originX - 25}" y1="${originY}" x2="${W - 16}" y2="${originY}" stroke="var(--border)" stroke-width="1.2" />
+          <circle cx="${originX}" cy="${originY}" r="4" fill="var(--foreground)" />
+          ${seriesSvg}
+          <text x="${originX + 45}" y="${H - 8}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Target Center → Horiz Drift</text>
+        </svg>
+      `;
+    }
+
+    function renderStatMatrix() {
+      const pool = getModeWeapons();
+      const selected = getSelectedWeapons();
+      const thead = document.getElementById('matrixThead');
+      const tbody = document.getElementById('matrixTbody');
+      if (!selected.length) return;
+
+      thead.innerHTML = `
+        <tr class="bg-[var(--background)] border-b border-[var(--border)] text-left">
+          <th class="p-3 font-semibold text-[var(--muted-foreground)]">Metric</th>
+          ${selected.map((w, idx) => `
+            <th class="p-3 font-semibold">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cssColor(CHART_VARS[idx])}"></span>
+                <span>${w.name}</span>
+                <span class="text-xs font-normal text-[var(--muted-foreground)]">(${w.classRank})</span>
+              </div>
+            </th>
+          `).join('')}
+        </tr>
+      `;
+
+      const oneHeadSavedMs = w => {
+        const chestOnly = computeTtkAtDistance(w, 8, state.targetHp, false, false, 'chest_100').ttkMs;
+        const oneHead = computeTtkAtDistance(w, 8, state.targetHp, false, false, 'one_head').ttkMs;
+        return Math.max(0, chestOnly - oneHead);
+      };
+
+      const groups = [
+        {
+          title: '1. Time-to-Kill & Body-Zone Multipliers',
+          rows: [
+            { label: `Close TTK (Active Hit Mix · ${state.targetHp} HP)`, val: w => computeTtkAtDistance(w, 8, state.targetHp, state.includeAds, state.includeBv).ttkMs, fmt: v => `${v} ms`, best: 'min' },
+            { label: `Mid TTK (Active Hit Mix · ${state.targetHp} HP)`, val: w => computeTtkAtDistance(w, Math.round(MODES[state.mode].maxRangeM * 0.45), state.targetHp, state.includeAds, state.includeBv).ttkMs, fmt: v => `${v} ms`, best: 'min' },
+            { label: `Long TTK (Active Hit Mix · ${state.targetHp} HP)`, val: w => computeTtkAtDistance(w, Math.round(MODES[state.mode].maxRangeM * 0.85), state.targetHp, state.includeAds, state.includeBv).ttkMs, fmt: v => `${v} ms`, best: 'min' },
+            { label: '1-Headshot Breakpoint Savings (Close)', val: oneHeadSavedMs, fmt: v => v > 0 ? `-${v} ms (-1 shot)` : '0 ms (same STK)', best: 'max' },
+            { label: 'Close Damage (Head / Chest / Limb)', val: w => w.chestDamage[0], fmt: (_, w) => `${Math.round(w.chestDamage[0] * w.headMult)} / ${w.chestDamage[0]} / ${Math.round(w.chestDamage[0] * w.limbMult)}`, best: 'max' },
+            { label: 'Headshot Multiplier', val: w => w.headMult, fmt: v => `${v.toFixed(2)}x`, best: 'max' },
+            { label: 'Limb Damage Multiplier', val: w => w.limbMult, fmt: v => `${v.toFixed(2)}x`, best: 'max' },
+            { label: 'Fire Rate', val: w => w.rpm, fmt: v => `${v} RPM`, best: 'max' },
+            { label: 'Open-Bolt / Pre-Fire Delay', val: w => w.preFireDelayMs || 0, fmt: v => `${v} ms`, best: 'min' }
+          ]
+        },
+        {
+          title: '2. Damage / Clip & Magazine Sustain',
+          rows: [
+            { label: 'Hit-Zone Adjusted Damage / Clip', val: computeEffectiveMagDamage, fmt: v => v.toLocaleString(), best: 'max' },
+            { label: 'Base Chest Max Damage / Clip', val: w => w.maxDamagePerMag, fmt: v => v.toLocaleString(), best: 'max' },
+            { label: `Realistic Kills/Clip (${Math.round(state.accuracyRate * 100)}% Hit Rate)`, val: w => Number(((computeEffectiveMagDamage(w) * state.accuracyRate) / state.targetHp).toFixed(2)), fmt: v => `${v.toFixed(1)}x`, best: 'max' },
+            { label: 'Magazine Capacity', val: w => w.magSize, fmt: v => `${v} rds`, best: 'max' },
+            { label: 'Reload Speed', val: w => w.reloadMs, fmt: v => `${(v / 1000).toFixed(2)} s (${v} ms)`, best: 'min' },
+            { label: 'Sustained DPM (incl. Reload)', val: computeSustainedDpm, fmt: v => `${v.toLocaleString()} /min`, best: 'max' }
+          ]
+        },
+        {
+          title: '3. Mobility & Handling',
+          rows: [
+            { label: 'Mobility Pillar Score', val: w => computePillarScores(w, pool).mobilityScore, fmt: v => `${v} / 100`, best: 'max' },
+            { label: 'Sprint Speed', val: w => w.sprintSpeedMps, fmt: v => `${v.toFixed(2)} m/s`, best: 'max' },
+            { label: 'ADS Movement (Strafe) Speed', val: w => w.adsMoveSpeedMps, fmt: v => `${v.toFixed(2)} m/s`, best: 'max' },
+            { label: 'Aim Down Sight (ADS) Speed', val: w => w.adsMs, fmt: v => `${v} ms`, best: 'min' },
+            { label: 'Sprint-to-Fire Speed', val: w => w.sprintToFireMs, fmt: v => `${v} ms`, best: 'min' }
+          ]
+        },
+        {
+          title: '4. Accuracy, Recoil & Range',
+          rows: [
+            { label: 'Accuracy Pillar Score', val: w => computePillarScores(w, pool).accuracyScore, fmt: v => `${v} / 100`, best: 'max' },
+            { label: 'Vertical Recoil', val: w => w.vertRecoilDegPerSec, fmt: v => `${v.toFixed(2)} °/s`, best: 'min' },
+            { label: 'Horizontal Recoil', val: w => w.horizRecoilDegPerSec, fmt: v => `${v.toFixed(2)} °/s`, best: 'min' },
+            { label: 'Gun Kick', val: w => w.gunKickDegPerSec, fmt: v => `${v.toFixed(2)} °/s`, best: 'min' },
+            { label: 'Bullet Velocity', val: w => w.bulletVelocityMps, fmt: v => `${v.toFixed(1)} m/s`, best: 'max' },
+            { label: 'Max Damage Effective Range', val: w => w.effectiveRangeM, fmt: v => `${v.toFixed(1)} m`, best: 'max' }
+          ]
+        }
+      ];
+
+      let html = '';
+      groups.forEach(g => {
+        html += `
+          <tr class="bg-[var(--secondary)]/60 border-y border-[var(--border)]">
+            <td colspan="${selected.length + 1}" class="px-3 py-2 font-semibold text-xs">${g.title}</td>
+          </tr>
+        `;
+        g.rows.forEach(row => {
+          const vals = selected.map(row.val);
+          const targetBest = row.best === 'min' ? Math.min(...vals) : Math.max(...vals);
+          const allEqual = vals.every(v => v === vals[0]);
+
+          html += `
+            <tr class="border-b border-[var(--card-border)] hover:bg-[var(--background)]/60">
+              <td class="p-3 text-[var(--muted-foreground)] font-medium">${row.label}</td>
+              ${selected.map((w, i) => {
+                const v = vals[i];
+                const isWinner = !allEqual && v === targetBest;
+                return `
+                  <td class="p-3 font-mono tabular ${isWinner ? 'font-bold text-[var(--success)]' : ''}">
+                    ${row.fmt(v, w)}${isWinner ? ' ★' : ''}
+                  </td>
+                `;
+              }).join('')}
+            </tr>
+          `;
+        });
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function buildCsv(weaponsList) {
+      const headers = [
+        'id','mode','name','origin','category','classRank','tier','rpm','magSize','maxDamagePerMag',
+        'headMult','limbMult','ttkCloseMs','ttkMidMs','ttkLongMs','adsMs','sprintToFireMs','reloadMs',
+        'sprintSpeedMps','adsMoveSpeedMps','vertRecoilDegPerSec','horizRecoilDegPerSec',
+        'gunKickDegPerSec','bulletVelocityMps','effectiveRangeM'
+      ];
+      const rows = weaponsList.map(w =>
+        headers.map(h => JSON.stringify(w[h] ?? '')).join(',')
+      );
+      return [headers.join(','), ...rows].join('\n');
+    }
+
+    function downloadBlob(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      renderHeaderControls();
+      renderHitMixControls();
+      renderWeaponTray();
+      renderPillarWinners();
+      renderRadarChart();
+      renderTtkChart();
+      renderMagSustain();
+      renderRecoilPlot();
+      renderStatMatrix();
+    }
+
+    // Events
+    document.getElementById('weaponPicker').addEventListener('change', e => {
+      const id = e.target.value;
+      if (id && !state.selectedIds.includes(id) && state.selectedIds.length < 4) {
+        state.selectedIds.push(id);
+        renderAll();
+      }
+    });
+
+    document.getElementById('hpSelect').addEventListener('change', e => {
+      state.targetHp = Number(e.target.value);
+      renderPillarWinners();
+      renderRadarChart();
+      renderTtkChart();
+      renderMagSustain();
+      renderStatMatrix();
+    });
+
+    document.getElementById('chkIncludeAds').addEventListener('change', e => {
+      state.includeAds = e.target.checked;
+      renderPillarWinners();
+      renderRadarChart();
+      renderTtkChart();
+      renderStatMatrix();
+    });
+
+    document.getElementById('chkIncludeBv').addEventListener('change', e => {
+      state.includeBv = e.target.checked;
+      renderPillarWinners();
+      renderRadarChart();
+      renderTtkChart();
+      renderStatMatrix();
+    });
+
+    document.getElementById('sliderHead').addEventListener('input', e => rebalanceHitSliders('head', Number(e.target.value)));
+    document.getElementById('sliderChest').addEventListener('input', e => rebalanceHitSliders('chest', Number(e.target.value)));
+    document.getElementById('sliderLimb').addEventListener('input', e => rebalanceHitSliders('limb', Number(e.target.value)));
+
+    document.getElementById('accuracyRateSelect').addEventListener('change', e => {
+      state.accuracyRate = Number(e.target.value);
+      renderMagSustain();
+      renderStatMatrix();
+    });
+
+    document.getElementById('btnFormulaInfo').addEventListener('click', () => {
+      document.getElementById('formulaBanner').classList.toggle('hidden');
+    });
+
+    const customModal = document.getElementById('customGunModal');
+    document.getElementById('btnAddWeaponModal').addEventListener('click', () => customModal.classList.remove('hidden'));
+    document.getElementById('closeCustomGunModal').addEventListener('click', () => customModal.classList.add('hidden'));
+
+    document.getElementById('customGunForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const rpm = Number(fd.get('rpm'));
+      const magSize = Number(fd.get('magSize'));
+      const dmgClose = Number(fd.get('dmgClose'));
+      const dmgLong = Number(fd.get('dmgLong'));
+      const dmgMid = Math.round((dmgClose + dmgLong) / 2);
+      const effRange = Number(fd.get('effectiveRangeM'));
+      const defHp = MODES[state.mode].defaultHp;
+      const calcTtk = d => Math.round((Math.max(1, Math.ceil(defHp / d)) - 1) * (60000 / rpm));
+
+      const id = 'mw4-custom-' + Date.now();
+      const newGun = {
+        id,
+        mode: state.mode,
+        name: String(fd.get('name')).trim().toUpperCase(),
+        origin: 'MW4',
+        category: String(fd.get('category')),
+        classRank: 'CUSTOM',
+        tier: 'CUSTOM',
+        role: 'Custom Gunsmith Build',
+        rpm,
+        preFireDelayMs: 0,
+        magSize,
+        maxDamagePerMag: dmgClose * magSize,
+        chestDamage: [dmgClose, dmgMid, dmgLong],
+        headMult: Number(fd.get('headMult')),
+        limbMult: Number(fd.get('limbMult')),
+        rangeDropoffsM: [effRange, Math.round(effRange * 1.55)],
+        ttkCloseMs: calcTtk(dmgClose),
+        ttkMidMs: calcTtk(dmgMid),
+        ttkLongMs: calcTtk(dmgLong),
+        bulletVelocityMps: Number(fd.get('bulletVelocityMps')),
+        hitscanRangeM: Number((Number(fd.get('bulletVelocityMps')) * 0.05).toFixed(1)),
+        effectiveRangeM: effRange,
+        adsMs: Number(fd.get('adsMs')),
+        sprintToFireMs: Number(fd.get('sprintToFireMs')),
+        reloadMs: Number(fd.get('reloadMs')),
+        sprintSpeedMps: Number(fd.get('sprintSpeedMps')),
+        adsMoveSpeedMps: Number(fd.get('adsMoveSpeedMps')),
+        gunKickDegPerSec: 14.0,
+        vertRecoilDegPerSec: Number(fd.get('vertRecoilDegPerSec')),
+        horizRecoilDegPerSec: Number(fd.get('horizRecoilDegPerSec')),
+        buildNote: 'Custom MW4 Build'
+      };
+      WEAPONS.unshift(newGun);
+      if (state.selectedIds.length >= 4) state.selectedIds.pop();
+      state.selectedIds.push(id);
+      customModal.classList.add('hidden');
+      renderAll();
+    });
+
+    const dataModal = document.getElementById('dataModal');
+    const jsonArea = document.getElementById('jsonTransferArea');
+    const feedback = document.getElementById('importFeedback');
+
+    document.getElementById('btnDataModal').addEventListener('click', () => {
+      jsonArea.value = JSON.stringify(getModeWeapons(), null, 2);
+      feedback.textContent = `Showing ${getModeWeapons().length} MW4 weapons in ${MODES[state.mode].label}.`;
+      dataModal.classList.remove('hidden');
+    });
+    document.getElementById('closeDataModal').addEventListener('click', () => dataModal.classList.add('hidden'));
+
+    document.getElementById('btnDownloadCsv').addEventListener('click', () => {
+      downloadBlob(`mw4_weapons_${state.mode}_dec2026.csv`, buildCsv(getModeWeapons()), 'text/csv');
+    });
+    document.getElementById('btnDownloadJson').addEventListener('click', () => {
+      downloadBlob('mw4_weapons_dec2026.json', JSON.stringify(WEAPONS, null, 2), 'application/json');
+    });
+    document.getElementById('btnCopyCsv').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(buildCsv(getModeWeapons()));
+        feedback.textContent = 'Copied CSV to clipboard.';
+      } catch {
+        jsonArea.value = buildCsv(getModeWeapons());
+        feedback.textContent = 'CSV placed in text box below—copy manually.';
+      }
+    });
+    document.getElementById('btnImportJson').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(jsonArea.value);
+        const arr = Array.isArray(parsed) ? parsed : parsed.weapons;
+        if (!Array.isArray(arr) || !arr.length || !arr[0].name) {
+          throw new Error('Expected a non-empty array of MW4 weapon objects.');
+        }
+        const incomingIds = new Set(arr.map(x => x.id));
+        WEAPONS = [...WEAPONS.filter(w => !incomingIds.has(w.id)), ...arr];
+        state.selectedIds = getModeWeapons().slice(0, 4).map(w => w.id);
+        feedback.textContent = `Imported ${arr.length} MW4 weapon entries.`;
+        renderAll();
+      } catch (err) {
+        feedback.textContent = `Import error: ${err.message}`;
+      }
+    });
+
+    window.addEventListener('themechange', renderAll);
+    renderAll();
+  </script>
+</body>
+</html>
