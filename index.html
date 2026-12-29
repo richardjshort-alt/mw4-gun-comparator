@@ -261,9 +261,9 @@
         </summary>
         <div class="pt-1.5 leading-relaxed space-y-1">
           <p><strong>Each gun's own aim</strong> gives every shot two kinds of error. <strong>Spread</strong> is random, set by the gun's kick and sway. The weights come from fitting the 28 measured wall spreads in the dataset. That fit is weak, so treat spread differences between guns as rough. <strong>Recoil path</strong> follows your wall trace, or a straight line to CODMunity's end point where you have none.</p>
-          <p><strong>Your recoil control does three jobs.</strong> First, a steady hold: you pull opposite the gun's average recoil direction from the first shot. The Recoil control slider sets how close you are to the exact rate, and each fight your direction is off by up to 15° either way. Second, reactions: whatever error you can still see gets steered back to the aim point, late by your reaction time. You also follow which way the gun is drifting, and Precision sets how much of that drift you judge correctly, so better aim tightens side-to-side swings too. The Precision slider sets how much the stick strays from what you intended, and harder pulls stray more. Third, adjusting: if the gun keeps drifting the same way, you gradually change the hold itself, so long sprays settle down.</p>
+          <p><strong>Your recoil control does three jobs.</strong> First, a steady hold: you pull opposite the gun's average recoil direction from the first shot. The Recoil control slider sets how close you are to the exact rate, and each fight your direction is off by up to 15° either way. Second, reactions: whatever error you can still see gets steered back to the aim point, late by your reaction time. You also follow which way the gun is drifting, and Precision sets how much of that drift you judge correctly, so better aim tightens side-to-side swings too. When the gun changes direction, it takes about one more reaction to believe it, so big swings throw you off. Sideways error smaller than the gun's own random spread gets ignored, so a gun that mostly climbs is easier to hold. The Precision slider sets how much the stick strays from what you intended, and harder pulls stray more. Third, adjusting: if the gun keeps drifting the same way, you gradually change the hold itself, so long sprays settle down.</p>
           <p>That means 100% recoil control still leaves some error, and a winding path costs more than a straight one. Error grows with distance. Shots that leave the body are misses, and an empty magazine means a reload, up to three magazines.</p>
-          <p><strong>Assumptions, not measurements:</strong> the starting slider values, the Average, Good and Pro settings, how fast you adjust your hold, a 100 ms stick movement on top of reaction time, no aim assist, a target that stands still, body size, a 110° horizontal field of view with no scope zoom, and evenly timed shots along your traces. CODMunity guns have no wobble data and the 3 LMGs have no path at all, so they look better than they should beside your traced guns.</p>
+          <p><strong>Assumptions, not measurements:</strong> the starting slider values, the Average, Good and Pro settings, how fast you adjust your hold, a 100 ms stick movement on top of reaction time, no aim assist, a target that stands still, body size, a 110° horizontal field of view with no scope zoom, and evenly timed shots along your traces. Your traces stop at 25 or 30 shots, so longer sprays repeat the swing. CODMunity guns only have an end point, so their swing (marked ~) is borrowed from your traced guns and sized by horizontal recoil. Checked against your five traced guns, that estimate ranged from about half to twice the real size. The 3 LMGs have no path at all, so they look better than they should.</p>
           <p><strong>Same aim for all</strong> is the earlier version. Every gun gets identical shots inside the aiming circle at every range, so only damage and fire rate separate them. Shots outside the circle are redrawn. The main TTK chart assumes every shot hits, so it is faster than both.</p>
         </div>
       </details>
@@ -2301,6 +2301,7 @@
       holdErrorDeg: 15, // each fight, the steady pull points up to this far either side of the exact opposite direction
       correctionMs: 100, // assumed time constant of a corrective stick movement, after the reaction time
       driftMs: 60, // assumed: how long the player watches the gun drift to judge its direction and speed
+      trustReactions: 1, // assumed: how many reaction times it takes to believe the gun has changed direction
       adaptReactions: 4, // assumed: the hold closes most of its remaining rate and direction error in this many reaction times
       stepMs: 10
     };
@@ -2312,11 +2313,30 @@
       return (0.786 + 0.0121 * Math.min(60, kick) + 0.739 * Math.max(0, s.idleSwayDeg ?? 0.4)) / 1.425;
     }
 
+    // The swing a traced pattern makes around the straight line to its end, in slats. Meta magazines are longer than the
+    // traces, so past the last traced shot the swing carries on, turned around so that it joins smoothly (assumed).
+    function getSwing(knots, bullets) {
+      const last = knots.length - 1;
+      const span = Math.max(1, bullets - 1);
+      const [ex, ey] = knots[last];
+      const traced = k => {
+        const f = (k / span) * last;
+        const i = Math.min(last - 1, Math.floor(f));
+        const g = f - i;
+        return [knots[i][0] + (knots[i + 1][0] - knots[i][0]) * g - (ex * k) / span, knots[i][1] + (knots[i + 1][1] - knots[i][1]) * g - (ey * k) / span];
+      };
+      return k => {
+        const c = Math.max(0, k) % (2 * span);
+        return c <= span ? traced(c) : traced(2 * span - c).map(v => -v);
+      };
+    }
+
     // Where the gun points at shot k (0 = first), in slats [right, up], with nobody countering it: a straight "pull"
     // towards the end of the pattern plus the "wobble" that the pattern makes around that line.
-    function getRecoilPath(w) {
+    // With swing off, the same gun climbs in a straight line, which shows what its direction changes cost.
+    function getRecoilPath(w, swing = true) {
       const wall = getWallRecoil(w);
-      if (!wall) return { source: 'none', pull: () => [0, 0], wobble: () => [0, 0] };
+      if (!wall) return { source: 'none', pull: () => [0, 0], wobbles: [() => [0, 0]] };
       let bullets, knots;
       if (wall.source === 'user') {
         const wt = getWallTraceForWeapon(w);
@@ -2327,19 +2347,23 @@
         bullets = w.recoilPattern.bulletsCompared || wall.node.bullets;
         knots = [[0, 0], [wall.driftSlats, wall.climbSlats]]; // CODMunity gives the end point only
       }
-      const last = knots.length - 1;
-      const [ex, ey] = knots[last];
+      const [ex, ey] = knots[knots.length - 1];
       const span = Math.max(1, bullets - 1);
       const pull = k => [(ex * k) / span, (ey * k) / span]; // carries on at the same rate past the captured shots
-      const wobble = k => {
-        if (k <= 0 || k >= span) return [0, 0];
-        const f = (k / span) * last;
-        const i = Math.floor(f);
-        const g = f - i;
-        const p = pull(k);
-        return [0, 1].map(n => knots[i][n] + (knots[i + 1][n] - knots[i][n]) * g - p[n]);
-      };
-      return { source: wall.source, label: wall.label, pull, wobble };
+      if (!swing) return { source: wall.source, label: wall.label, pull, wobbles: [() => [0, 0]], swing };
+      if (wall.source === 'user') return { source: 'user', label: wall.label, pull, wobbles: [getSwing(knots, bullets)], swing };
+
+      // No shape is known, so each fight borrows the swing of one of the owner's traced guns, sized by horizontal recoil
+      const horiz = activeStats(w).horizRecoilDegPerSec || 0;
+      const donors = WEAPONS.filter(x => x.mode === w.mode && !x.savedBuildId && x.recoilPattern?.wallTrace?.base?.knots?.length &&
+        !x.recoilPattern.wallTrace.donorBase && x.base?.horizRecoilDegPerSec > 0);
+      const wobbles = donors.map(x => {
+        const tr = x.recoilPattern.wallTrace.base;
+        const swing = getSwing(tr.knots, tr.bullets);
+        const size = horiz / x.base.horizRecoilDegPerSec;
+        return k => [swing(k)[0] * size, 0];
+      });
+      return { source: wall.source, label: wall.label, pull, wobbles: wobbles.length ? wobbles : [() => [0, 0]], estimated: wobbles.length > 0, swing };
     }
 
     // How the player fights recoil, in slats at each shot, for every fight. Two jobs run at once:
@@ -2353,7 +2377,9 @@
     const _aimPathCache = new Map();
     function simulateAimPaths(w, s, path, fights = FIGHTS) {
       const { mcControl: control, mcReactionMs: reaction, mcPrecision: precision, mcSeed: seed } = state;
-      const key = [w.id, state.statView, path.source, control, reaction, precision, seed, fights].join('|');
+      // Sideways error smaller than the gun's own random scatter can't be told apart from it, so players pull through it
+      const unseen = (state.mcSigma * relativeSpread(s) * AIM_MODEL.bodyRadiusM) / (AIM_MODEL.spreadRefM * AIM_MODEL.metresPerSlat);
+      const key = [w.id, state.statView, path.source, path.swing, control, reaction, precision, seed, fights, unseen].join('|');
       if (_aimPathCache.has(key)) return _aimPathCache.get(key);
       const n = s.magSize;
       const dt = AIM_MODEL.stepMs;
@@ -2365,13 +2391,13 @@
 
       // Recoil position on the time grid, straight part and wobble apart
       const pullX = new Float64Array(steps + 1), pullY = new Float64Array(steps + 1);
-      const wobX = new Float64Array(steps + 1), wobY = new Float64Array(steps + 1);
+      const swings = path.wobbles.map(() => ({ x: new Float64Array(steps + 1), y: new Float64Array(steps + 1) }));
       for (let j = 0, k = 0; j <= steps; j++) {
         const time = Math.min(j * dt, shotAt[n - 1]);
         while (k < n - 2 && shotAt[k + 1] <= time) k++;
         const at = n > 1 ? k + (time - shotAt[k]) / (shotAt[k + 1] - shotAt[k]) : 0;
         [pullX[j], pullY[j]] = path.pull(at);
-        [wobX[j], wobY[j]] = path.wobble(at);
+        path.wobbles.forEach((wobble, v) => { [swings[v].x[j], swings[v].y[j]] = wobble(at); });
       }
       const duration = Math.max(dt, shotAt[n - 1]);
       const rate = path.pull(n - 1).map(v => (v / duration) * dt); // average recoil per step
@@ -2382,16 +2408,19 @@
       const watch = Math.round(AIM_MODEL.driftMs / dt);
       // Players don't chase where the gun was one reaction ago: they follow its drift. Precision is how much of the
       // drift they judge correctly, so a better player also stays closer to side-to-side swings.
+      const trust = Math.min(1, dt / (AIM_MODEL.trustReactions * reaction));
       const run = (rx, ry, hx, hy, noise, at, fuzz) => {
+        let driftX = 0, driftY = 0; // where the player believes the gun is heading
         const block = Math.round(AIM_MODEL.correctionMs / dt);
         for (let j = 0; j < steps; j++) {
           let cx = 0, cy = 0;
           if (j >= lag) {
             const seen = j - lag, was = Math.max(0, seen - watch);
             const ahead = seen > was ? (precision * lag) / (seen - was) : 0;
-            const driftX = (ex[seen] - ix[seen] - ex[was] + ix[was]) * ahead;
-            const driftY = (ey[seen] - iy[seen] - ey[was] + iy[was]) * ahead;
-            cx = -(ex[seen] + driftX + ix[j] - ix[seen]) * gain;
+            driftX += ((ex[seen] - ix[seen] - ex[was] + ix[was]) * ahead - driftX) * trust;
+            driftY += ((ey[seen] - iy[seen] - ey[was] + iy[was]) * ahead - driftY) * trust;
+            const offX = ex[seen] + driftX + ix[j] - ix[seen];
+            cx = -Math.sign(offX) * Math.max(0, Math.abs(offX) - unseen) * gain;
             cy = -(ey[seen] + driftY + iy[j] - iy[seen]) * gain;
           }
           ix[j + 1] = ix[j] + cx;
@@ -2411,24 +2440,27 @@
         }
       };
 
-      // Wobble alone, to show what the shape of the path costs
-      run(wobX, wobY, 0, 0, null, 0, 0);
-      const wobble = Array.from(shotStep, j => [ex[j], ey[j]]);
+      // Swing alone, to show what the shape of the path costs
+      const wobbles = swings.map(({ x, y }) => {
+        run(x, y, 0, 0, null, 0, 0);
+        return Array.from(shotStep, j => [ex[j], ey[j]]);
+      });
 
-      const rawX = pullX.map((v, j) => v + wobX[j]), rawY = pullY.map((v, j) => v + wobY[j]);
+      const raws = swings.map(({ x, y }) => ({ x: pullX.map((v, j) => v + x[j]), y: pullY.map((v, j) => v + y[j]) }));
       const noise = getAimNoise(seed + 1);
       const rng = mulberry32(seed + 2);
       const errors = new Float32Array(fights * n * 2);
       for (let i = 0; i < fights; i++) {
         const off = ((2 * rng() - 1) * AIM_MODEL.holdErrorDeg * Math.PI) / 180;
         const c = Math.cos(off) * control, d = Math.sin(off) * control;
-        run(rawX, rawY, -(rate[0] * c - rate[1] * d), -(rate[0] * d + rate[1] * c), noise, i * 128, 1 - precision);
+        const raw = raws[i % raws.length];
+        run(raw.x, raw.y, -(rate[0] * c - rate[1] * d), -(rate[0] * d + rate[1] * c), noise, i * 128, 1 - precision);
         for (let k = 0, o = i * n * 2; k < n; k++, o += 2) {
           errors[o] = ex[shotStep[k]];
           errors[o + 1] = ey[shotStep[k]];
         }
       }
-      const res = { errors, wobble };
+      const res = { errors, wobbles };
       if (_aimPathCache.size >= 40) _aimPathCache.clear();
       _aimPathCache.set(key, res);
       return res;
@@ -2467,8 +2499,8 @@
     function simulateGun(w, withPath, dist = state.mcDistM, trials = FIGHTS) {
       const s = activeStats(w);
       const hp = Math.max(1, Math.round(state.targetHp));
-      const path = withPath ? getRecoilPath(w) : { source: 'none', pull: () => [0, 0], wobble: () => [0, 0] };
-      const key = [w.id, state.statView, trials, dist, hp, state.mcSigma, withPath ? [state.mcControl, state.mcReactionMs, state.mcPrecision, path.source] : 'nopath',
+      const path = withPath ? getRecoilPath(w, withPath !== 'noSwing') : { source: 'none', pull: () => [0, 0], wobbles: [() => [0, 0]] };
+      const key = [w.id, state.statView, trials, dist, hp, state.mcSigma, withPath ? [withPath, state.mcControl, state.mcReactionMs, state.mcPrecision, path.source] : 'nopath',
         state.mcSeed, state.includeAds, state.includeBv].join('|');
       if (_gunSimCache.has(key)) return _gunSimCache.get(key);
 
@@ -2524,9 +2556,9 @@
       let pullSum = 0, wobbleSum = 0;
       const line = Array.from({ length: typicalShots }, () => [0, 0]);
       for (let k = 0; aim && k < typicalShots; k++) {
-        const [wx, wy] = aim.wobble[k];
-        wobbleSum += Math.hypot(wx, wy);
         for (let i = 0; i < trials; i++) {
+          const [wx, wy] = aim.wobbles[i % aim.wobbles.length][k];
+          wobbleSum += Math.hypot(wx, wy) / trials;
           const x = aim.errors[(i * s.magSize + k) * 2], y = aim.errors[(i * s.magSize + k) * 2 + 1];
           pullSum += Math.hypot(x - wx, y - wy) / trials;
           line[k][0] += (x * toCircle) / trials;
@@ -2623,6 +2655,17 @@
       return deg === 0 ? 'straight down' : `down and ${deg}° ${x > 0 ? 'left' : 'right'}`;
     }
 
+    // How often a traced gun reverses sideways in its first 30 shots, ignoring turns under 0.15 slats
+    function countTurns(path) {
+      let turns = 0, dir = 0, far = 0;
+      for (let k = 1; k < 30; k += 0.5) {
+        const x = path.pull(k)[0] + path.wobbles[0](k)[0];
+        if (dir === 0 ? Math.abs(x) > 0.15 : (far - x) * dir > 0.15) { if (dir) turns++; dir = dir ? -dir : Math.sign(x); far = x; }
+        else if ((x - far) * dir > 0) far = x;
+      }
+      return `changes direction <strong class="text-[var(--foreground)]">${turns}×</strong> in 30 shots`;
+    }
+
     // Why this gun's shots leave the aim point, in cm at the chosen range, and what its recoil path costs in time
     function gunAimDetailHtml(r) {
       const { sim } = r;
@@ -2630,7 +2673,7 @@
       const src = sim.path.source === 'user' ? `★ ${escapeHtml(sim.path.label)}` : (sim.path.source === 'codmunity' ? escapeHtml(sim.path.label) : 'none');
       const costText = sim.path.source === 'none' ? '' : (cost >= 0 ? ` · costs <strong class="text-[var(--foreground)]">${cost} ms</strong>` : ` · saves <strong class="text-[var(--foreground)]">${-cost} ms</strong>`);
       const caution = sim.path.source === 'codmunity'
-        ? 'Only the end point is known, so wobble is missing and this gun may look better than it is.'
+        ? (sim.path.estimated ? 'Only the end point is known. The swing is estimated from your traced guns, so this gun could be better or worse than shown.' : 'Only the end point is known, so swing is missing and this gun may look better than it is.')
         : (sim.path.source === 'none' ? 'No path data, so this is spread only and the gun looks better than it is.' : '');
       const cell = (label, v) => `<span class="rounded bg-[var(--card)] border border-[var(--card-border)] px-2 py-1"><span class="block text-[11px] text-[var(--muted-foreground)]">${label}</span><strong class="tabular">${v}</strong></span>`;
       return `
@@ -2638,9 +2681,9 @@
           ${cell('Hits', `${Math.round(sim.hitPct)}%`)}
           ${cell('Spread', `±${Math.round(sim.spreadCm)} cm`)}
           ${cell('Pull', sim.path.source === 'none' ? '?' : `${Math.round(sim.pullCm)} cm`)}
-          ${cell('Wobble', sim.path.source === 'user' ? `${Math.round(sim.wobbleCm)} cm` : '?')}
+          ${cell('Swing', sim.path.source === 'user' ? `${Math.round(sim.wobbleCm)} cm` : sim.path.estimated ? `~${Math.round(sim.wobbleCm)} cm` : '?')}
         </div>
-        <p class="text-xs text-[var(--muted-foreground)]">Recoil path: ${src}${costText}${holdHint(sim.path) ? ` · hold <strong class="text-[var(--foreground)]">${holdHint(sim.path)}</strong>` : ''}${sim.reloadPct >= 0.5 ? ` · ${Math.round(sim.reloadPct)}% of fights need a reload` : ''}</p>
+        <p class="text-xs text-[var(--muted-foreground)]">Recoil path: ${src}${costText}${holdHint(sim.path) ? ` · hold <strong class="text-[var(--foreground)]">${holdHint(sim.path)}</strong>` : ''}${sim.path.source === 'user' ? ` · ${countTurns(sim.path)}` : ''}${sim.reloadPct >= 0.5 ? ` · ${Math.round(sim.reloadPct)}% of fights need a reload` : ''}</p>
         ${caution ? `<p class="text-xs text-[var(--warning)]">${caution}</p>` : ''}
       `;
     }
@@ -2702,15 +2745,15 @@
     function renderRangeTable(results) {
       const ranges = [10, 20, 30, 40, 50];
       const rows = results.map(r => ({ r, cells: ranges.map(d => {
-        const hit = simulateGun(r.w, true, d).hitPct;
-        return { hit: Math.round(hit), lost: Math.round(simulateGun(r.w, false, d).hitPct) - Math.round(hit) };
+        const hit = Math.round(simulateGun(r.w, true, d).hitPct);
+        return { hit, lost: Math.round(simulateGun(r.w, false, d).hitPct) - hit, swing: Math.round(simulateGun(r.w, 'noSwing', d).hitPct) - hit };
       }) }));
       document.getElementById('mcRangeContainer').innerHTML = `
         <h4 class="text-sm font-semibold">How well can you hold each gun on target?</h4>
-        <p class="text-xs text-[var(--muted-foreground)]">Shots that hit the body at each range with your settings. Small number = share of shots lost to recoil. The rest of the misses are random spread.</p>
+        <p class="text-xs text-[var(--muted-foreground)]">Shots that hit the body at each range with your settings. Grey: points lost to recoil. <span class="text-[var(--warning)]">Amber: the part of that lost to side-to-side swing.</span> The rest of the misses are random spread.${rows.some(({ r }) => r.sim.path.estimated) ? ' ~ = swing estimated from your traced guns.' : ''}</p>
         <table class="w-full text-xs tabular">
           <thead><tr class="text-[var(--muted-foreground)]"><th class="text-left font-medium py-1">Gun</th>${ranges.map(d => `<th class="text-right font-medium py-1">${d}m</th>`).join('')}</tr></thead>
-          <tbody>${rows.map(({ r, cells }) => `<tr class="border-t border-[var(--border)]"><th scope="row" class="text-left font-medium py-1.5"><span style="color:${r.color}">●</span> ${escapeHtml(r.w.name)}${r.sim.path.source === 'none' ? ' <span class="text-[var(--warning)]">no path</span>' : ''}</th>${cells.map(c => `<td class="text-right py-1.5"><strong>${c.hit}%</strong><span class="block text-[11px] text-[var(--muted-foreground)]">${r.sim.path.source === 'none' ? '?' : c.lost > 0 ? `−${c.lost}` : '0'}</span></td>`).join('')}</tr>`).join('')}</tbody>
+          <tbody>${rows.map(({ r, cells }) => `<tr class="border-t border-[var(--border)]"><th scope="row" class="text-left font-medium py-1.5"><span style="color:${r.color}">●</span> ${escapeHtml(r.w.name)}${r.sim.path.source === 'none' ? ' <span class="text-[var(--warning)]">no path</span>' : ''}</th>${cells.map(c => `<td class="text-right py-1.5"><strong>${c.hit}%</strong><span class="block text-[11px] text-[var(--muted-foreground)]">${r.sim.path.source === 'none' ? '?' : c.lost > 0 ? `−${c.lost}` : '0'}</span>${r.sim.path.source === 'none' ? '' : `<span class="block text-[11px] text-[var(--warning)] whitespace-nowrap">${r.sim.path.estimated ? '~' : ''}${c.swing > 0 ? `−${c.swing}` : '0'}</span>`}</td>`).join('')}</tr>`).join('')}</tbody>
         </table>`;
     }
 
@@ -2930,7 +2973,7 @@
           <h3 class="font-semibold text-sm">How long does a kill take?</h3>
           <p class="text-[var(--muted-foreground)]">2,500 simulated fights per gun at ${state.mcDistM}m vs ${hpTarget} HP, fastest average first. Taller bar = happens more often. The number under a bar is the shots fired, misses included.</p>
           <p class="text-[var(--muted-foreground)]">Bright bars = typical fights (middle 80%) · White line = average</p>
-          ${perGun ? `<p class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Spread</strong> = random scatter (about two in three shots land within it, side to side). <strong class="text-[var(--foreground)]">Pull</strong> = climb and drift left over after your steady hold and corrections. <strong class="text-[var(--foreground)]">Wobble</strong> = direction changes in the recoil path that you react to late. Pull and wobble are average distances off target at this range. Kill times include reloads.</p>` : ''}
+          ${perGun ? `<p class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Spread</strong> = random scatter (about two in three shots land within it, side to side). <strong class="text-[var(--foreground)]">Pull</strong> = climb and drift left over after your steady hold and corrections. <strong class="text-[var(--foreground)]">Swing</strong> = direction changes in the recoil path that you react to late. Pull and swing are average distances off target at this range. Kill times include reloads.</p>` : ''}
         </div>
 
         <div class="divide-y divide-[var(--card-border)]">
