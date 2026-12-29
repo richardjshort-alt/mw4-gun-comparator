@@ -261,9 +261,9 @@
         </summary>
         <div class="pt-1.5 leading-relaxed space-y-1">
           <p><strong>Each gun's own aim</strong> follows three things. <strong>Recoil path</strong> is your wall trace, or a straight line to CODMunity's end point plus an estimated swing. <strong>Spread</strong> is how much one spray strays from that usual path. It comes from the width of the band that several sprays left on the wall, so it is almost zero on the first shot, and attachments that cut recoil, kick or sway shrink it. It wanders smoothly, so you can fight it. Bullets go exactly where the sights point: there is no extra scatter per bullet. <strong>First-shot aim</strong> is how far off you are when you start firing.</p>
-          <p><strong>Your recoil control does three jobs.</strong> First, a steady hold: you pull straight down from the first shot. The Recoil control slider sets how close you are to the gun's exact climb rate, and each fight your direction is off by up to 15° either way. You don't know the sideways drift in advance, so guns that climb straight need less fixing. Second, reactions: error you can see gets steered back to the aim point, late by your reaction time. Up and down, you also follow the climb, and Precision sets how much of it you judge correctly. Sideways, you go by where the gun has been on average over about two reaction times, and only act once that leaves the chest. So you ignore a wobble that swings back on its own, like the M4's, but have to work against a gun that keeps drifting one way. The Precision slider sets how much the stick strays from what you intended, and harder pulls stray more. Third, adjusting: if the gun keeps drifting the same way, you gradually change the hold itself, so long sprays settle down.</p>
+          <p><strong>Your recoil control does three jobs.</strong> First, a hold: you pull straight down from the first shot. Guns climb fastest at the start of a spray and then slow down, so the pull starts hard and eases off. The Recoil control slider sets how close you are to the gun's exact climb rate, and each fight your direction is off by up to 15° either way. You don't know the sideways drift in advance, so guns that climb straight need less fixing. Second, reactions: error you can see gets steered back to the aim point, late by your reaction time. Up and down, you also follow the climb, and Precision sets how much of it you judge correctly. Sideways, you go by where the gun has been on average over about two reaction times, and only act once that leaves the chest. So you ignore a wobble that swings back on its own, like the M4's, but have to work against a gun that keeps drifting one way. The Precision slider sets how much the stick strays from what you intended, and harder pulls stray more. Third, adjusting: if the gun keeps drifting the same way, you gradually change the hold itself, so long sprays settle down.</p>
           <p>That means 100% recoil control still leaves some error, and a winding path costs more than a straight one. Error grows with distance. Shots that leave the body are misses, and an empty magazine means a reload, up to three magazines.</p>
-          <p><strong>Assumptions, not measurements:</strong> the starting slider values, the Average, Good and Pro settings, how fast you adjust your hold, a 100 ms stick movement on top of reaction time, no aim assist, a target that stands still, body size, an 80° horizontal field of view while aiming (what guides give for the Independent ADS setting with iron sights or a 1x optic), a spray that wanders one way for about 5 shots, and evenly timed shots along your traces. Your traces stop at 25 or 30 shots, so longer sprays repeat the swing. CODMunity guns only have an end point, so their swing (marked ~) is borrowed from your traced guns and sized by horizontal recoil. Checked against your five traced guns, that estimate ranged from about half to twice the real size. The 3 LMGs have no path at all, so they look better than they should.</p>
+          <p><strong>Assumptions, not measurements:</strong> how much guns slow down as they spray (estimated from CODMunity's captures, the same for every gun), the starting slider values, the Average, Good and Pro settings, how fast you adjust your hold, a 100 ms stick movement on top of reaction time, no aim assist, a target that stands still, body size, an 80° horizontal field of view while aiming (what guides give for the Independent ADS setting with iron sights or a 1x optic), a spray that wanders one way for about 5 shots, and evenly timed shots along your traces. Your traces stop at 25 or 30 shots, so longer sprays repeat the swing. CODMunity guns only have an end point, so their swing (marked ~) is borrowed from your traced guns and sized by horizontal recoil. Checked against your five traced guns, that estimate ranged from about half to twice the real size. The 3 LMGs have no path at all, so they look better than they should.</p>
           <p><strong>Same aim for all</strong> is the earlier version. Every gun gets identical shots inside the aiming circle at every range, so only damage and fire rate separate them. Shots outside the circle are redrawn. The main TTK chart assumes every shot hits, so it is faster than both.</p>
         </div>
       </details>
@@ -2295,6 +2295,10 @@
       // this many metres sideways per metre of range. CODMunity's percentages match the owner's traces, so both use it.
       metresPerSlat: 2 * (SLAT_TO_PCT / 100) * Math.tan((40 * Math.PI) / 180) * (9 / 16),
       bodyRadiusM: 0.45, // assumed real size of the aiming circle (mid-upper chest to top of head)
+      // Guns climb fastest at the start of a spray: height grows with shots to this power (1 would be a steady climb).
+      // From CODMunity's captures: 0.83 across 13 guns with different magazine lengths (range 0.68-0.93), 0.74 from the
+      // turns in the AXION's curves. The same value is assumed for every gun.
+      climbPower: 0.8,
       firstShotRefM: 50, // the "First-shot aim" setting is how far off the first shot is at this range
       bandToSigma: 1.1, // a wall band covers 4–5 sprays, and its half-width is about 1.1 standard deviations
       wanderShots: 5, // assumed: a spray wanders one way for about this many shots before it turns
@@ -2380,10 +2384,13 @@
         return [knots[i][0] + (knots[i + 1][0] - knots[i][0]) * g - (ex * k) / span, knots[i][1] + (knots[i + 1][1] - knots[i][1]) * g - (ey * k) / span];
       };
       return k => {
-        const c = Math.max(0, k) % (2 * span);
+        const c = alongPattern(k, span) % (2 * span);
         return c <= span ? traced(c) : traced(2 * span - c).map(v => -v);
       };
     }
+
+    // How far along its pattern a gun is at shot k, counted in evenly spaced shots. It moves fastest at the start.
+    const alongPattern = (k, span) => span * Math.pow(Math.max(0, k) / span, AIM_MODEL.climbPower);
 
     // Where the gun points at shot k (0 = first), in slats [right, up], with nobody countering it: a straight "pull"
     // towards the end of the pattern plus the "wobble" that the pattern makes around that line.
@@ -2403,7 +2410,10 @@
       }
       const [ex, ey] = knots[knots.length - 1];
       const span = Math.max(1, bullets - 1);
-      const pull = k => [(ex * k) / span, (ey * k) / span]; // carries on at the same rate past the captured shots
+      const pull = k => { // carries on, still slowing, past the captured shots
+        const a = alongPattern(k, span);
+        return [(ex * a) / span, (ey * a) / span];
+      };
       if (!swing) return { source: wall.source, label: wall.label, pull, wobbles: [() => [0, 0]], swing };
       if (wall.source === 'user') return { source: 'user', label: wall.label, pull, wobbles: [getSwing(knots, bullets)], swing };
 
@@ -2421,7 +2431,7 @@
     }
 
     // How the player fights recoil, in slats at each shot, for every fight. Two jobs run at once:
-    // 1. Hold: from the first shot, a constant pull straight down, at `mcControl` of the gun's climb rate and up to 15°
+    // 1. Hold: from the first shot, a pull straight down, at `mcControl` of the gun's climb rate as it changes, up to 15°
     //    off line (a new error each fight). Sideways drift isn't known in advance: it has to be seen first.
     // 2. React: whatever error is still visible is steered back to the aim point, one reaction time late. The player
     //    remembers corrections they have already made, so they don't correct the same error twice.
@@ -2459,8 +2469,8 @@
         size[j] = wander(at);
         path.wobbles.forEach((wobble, v) => { [swings[v].x[j], swings[v].y[j]] = wobble(at); });
       }
-      const duration = Math.max(dt, shotAt[n - 1]);
-      const climb = (path.pull(n - 1)[1] / duration) * dt; // average climb per step
+      // The hold opposes the gun's climb as it changes: a harder pull at the start, easing off with the gun
+      const climb = Float64Array.from({ length: steps }, (_, j) => pullY[j + 1] - pullY[j]);
       const shotStep = Int32Array.from(shotAt, v => Math.round(v / dt));
 
       const ex = new Float64Array(steps + 1), ey = new Float64Array(steps + 1); // true error
@@ -2473,7 +2483,8 @@
       const still = new Float32Array(steps + 1);
       const block = Math.round(AIM_MODEL.correctionMs / dt);
       const noise = getAimNoise(seed + 1), noiseLength = noise.length;
-      const run = (rx, ry, gx, gy, hx, hy, at, fuzz) => {
+      const run = (rx, ry, gx, gy, holdX, holdY, at, fuzz) => {
+        let hx = 0, hy = 0; // what the player has learned to add to the hold
         let fixing = false;
         let sideways = ex[0]; // average sideways offset the player has noticed, before their own corrections
         let driftY = 0; // how far the player believes the gun climbs before they can react
@@ -2495,7 +2506,7 @@
           iy[j + 1] = iy[j] + cy;
           hx += cx * learn;
           hy += cy * learn;
-          const sx = hx + cx, sy = hy + cy;
+          const sx = holdX * climb[j] + hx + cx, sy = holdY * climb[j] + hy + cy;
           let nx = 0, ny = 0;
           if (fuzz > 0) {
             const size = Math.sqrt(sx * sx + sy * sy) * fuzz;
@@ -2540,7 +2551,7 @@
         const g = wanders[i % wanders.length];
         ex[0] = normal() * firstShot;
         ey[0] = normal() * firstShot;
-        run(raw.x, raw.y, g[0], g[1], climb * d, -climb * c, i * 128, 1 - precision);
+        run(raw.x, raw.y, g[0], g[1], d, -c, i * 128, 1 - precision);
         for (let k = 0, o = i * n * 2; k < n; k++, o += 2) {
           errors[o] = ex[shotStep[k]];
           errors[o + 1] = ey[shotStep[k]];

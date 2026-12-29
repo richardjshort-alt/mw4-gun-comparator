@@ -65,3 +65,13 @@ CD={'no change':(lambda d,p:1,[0]),'listed horizontal':(lambda d,p:d['H'],[0]),'
 print('SPREAD',[(d['n'],round(100*d['V']),round(100*d['S'])) for d in L],'corr %.2f'%corr([d['V'] for d in L],[d['S'] for d in L]))
 CS={'no change':(lambda d,p:1,[0]),'listed recoil':(lambda d,p:d['V'],[0]),'partial':(lambda d,p:1-p+p*d['V'],F(0,2)),'power':(lambda d,p:d['V']**p,F(0,2.5)),'average':(lambda d,p:p,F(.5,1.4))};score(L,'S',CS)
 AR=[d for d in L if d['n'] in('AXION','HAN 86','OSPREY','KASTOV','PATRIOT','SQUALL','ODEN')];print('ARs only: climb');score(AR,'R',C);print('ARs spread');score(AR,'S',CS)
+
+# CODMunity's "at 30 bullets" figure for a build is its full-magazine climb split evenly (full climb x 30 / magazine). This
+# reproduces its printed number for HAN 86, KASTOV, CSG-35, STRIGA and AXION. If guns slow down as they spray, builds with
+# longer magazines than the bare gun look steadier than they are. Climb ~ shots ^ power recovers how much they slow.
+MAGS={'AXION':100/30,'HAN 86':45/30,'OSPREY':2,'KASTOV':1.5,'PATRIOT':2,'SQUALL':1.5,'ODEN':1.5,'CSG-35':40/28,'STRIGA':2,'ISO':40/30,'VEL 46':1,'X-58':1.5,'PPSH':53/71}
+for d in L:d['m']=MAGS[d['n']]
+slow=lambda T:1+sum(math.log(d['m'])*math.log(d['R']/d['V']) for d in T)/sum(math.log(d['m'])**2 for d in T)
+random.seed(3);b=sorted(slow([random.choice(L) for _ in L]) for _ in range(8000))
+print('CLIMB ~ SHOTS ^ %.2f (95%% %.2f..%.2f); the AXION curves alone give 0.74; the page uses 0.8'%(slow(L),b[200],b[7800]))
+score(L,'R',{'ADD listed %':(lambda d,p:d['V'],[0]),'ADD, slowing climb':(lambda d,p:d['V']*d['m']**(p-1),F(.5,1.1))})
