@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Call of Duty: Modern Warfare 4 — Source-Audited AR, SMG & LMG Telemetry",
-    "updated": "2026-12-28",
+    "updated": "2026-12-29",
     "patch": "Season 1 Reloaded (Dec 2026)",
     "rosterScope": "MW4 Only — All 9 Assault Rifles, 6 SMGs, and 3 LMGs (18 Weapons x 2 Modes = 36 Profiles, Base + Meta Loadout)",
     "sources": [
@@ -26,13 +26,13 @@
         "label": "MW4 Multiplayer (S1 Reloaded)",
         "defaultHp": 100,
         "maxChartRangeM": 55,
-        "patchDate": "2026-12-28"
+        "patchDate": "2026-12-29"
       },
       "mw4_wz": {
         "label": "MW4 in Warzone BR (S1 Reloaded)",
         "defaultHp": 300,
         "maxChartRangeM": 80,
-        "patchDate": "2026-12-28"
+        "patchDate": "2026-12-29"
       }
     }
   },
