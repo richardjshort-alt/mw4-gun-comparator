@@ -3,31 +3,30 @@
 Interactive **Call of Duty: Modern Warfare 4** weapon comparison tool and December 2026 Season 1 Reloaded telemetry dataset covering **all 18 MW4 Assault Rifles (9), SMGs (6), and LMGs (3)** across **MW4 Multiplayer (`100 HP`)** and **Warzone Battle Royale (`300 HP`)**.
 
 ## Core Comparison Pillars
-1. **Time-to-Kill (TTK) & Body-Zone Hit-Mix**:
+1. **Time-to-Kill (TTK) & In-Game 8-Zone Mannequin**:
    - Range drop-off TTK curves (`0–55m` Multiplayer / `0–80m` Warzone BR), defaulting to **`100% Upper Chest`** (matching published CODMunity & WZStats baselines).
-   - Interactive **Body-Zone Hit-Mix** presets (`100% Upper Chest`, `Estimated 8-Zone Mix` [clearly labeled as an illustrative estimate], `1 Head + Chest`, `100% Head`, `100% Limbs`) plus linked percentage sliders (`Head %`, `Chest %`, `Limbs %`).
-   - Exact **per-shot probability distribution (`P(K = k)`)** expected TTK & Shots-to-Kill (including exact multi-round burst timing `836 RPM` intra-burst + `207 ms` burst delay on base `HYEON BURST`), avoiding false breakpoint cliffs from naive damage averaging.
+   - Interactive **Body-Zone Hit-Mix** presets (`100% Upper Chest`, `100% Stomach`, `Estimated 8-Zone Mix`, `1 Head + Chest`, `100% Head`, `100% Limbs`) plus linked percentage sliders (`Head %`, `Torso %`, `Limbs %`).
+   - Exact **per-shot probability distribution (`P(K = k)`)** expected TTK & Shots-to-Kill across all 8 mannequin zones (`Head`, `Neck`, `Upper Chest`, `Lower Body`, `Upper/Lower Arms`, `Upper/Lower Legs`), `Open-Bolt / Pre-Fire Delay` (`45 ms` on `CRONEN SQUALL`, `57 ms` on `TYPE 73`, `60 ms` on `APOC-338`), and 3-round burst timing (`836 RPM` intra-burst + `207 ms` burst delay on base `HYEON BURST`).
    - Automatic **1-Headshot Breakpoint** savings calculation and optional `+ ADS Time` and `+ Bullet Travel Time` toggles.
-2. **Mobility & Handling**:
-   - Normalized `0–100` Mobility score combining Sprint Speed (`m/s`), ADS Strafe Speed (`m/s`), ADS Speed (`ms`), and Sprint-to-Fire (`ms`).
-3. **Accuracy & Recoil (no synthetic paths)**:
-   - **Wall-spray summary**: CODMunity's captured net end-of-mag displacement (Climb %, Left/Right Drift %) plus a Spread % scatter circle, for both Base Weapon and Meta Loadout. This is a *summary vector, not a per-shot path*: no public source publishes per-bullet `(x, y)` pattern coordinates, so none are drawn.
-   - **Gunsmith tab**: learnable view-kick (`ADS Vertical/Horizontal Recoil Control`, `°/s`) vs. random per-shot deviation (`ADS Gun Kick`, `°/s`, and Idle Sway `°`).
-   - Bullet Velocity (`m/s`) with hitscan range = velocity / 20 (first 50 ms tick); travel delay is only added beyond that range.
-4. **Damage / Clip & Sustain**:
-   - Hit-zone adjusted Damage per Magazine, realistic Kills/Downs per Clip at configurable hit accuracy (`35%–100%`), Reload Time (`s`), and Sustained DPM.
+2. **Full Gunsmith Mobility (7 Speeds) & Handling (5 Timings)**:
+   - Normalized `0–100` score incorporating `Sprint Speed`, `Tactical Sprint Speed (+ Duration)`, `Base Move Speed`, `ADS Move Speed`, `Firing Move Speed`, `Hip Strafe Speed`, `Crouch Speed`, `ADS In Speed`, `ADS Out Speed`, `Sprint-to-Fire`, and `Raise + Drop Swap Speed`.
+3. **Accuracy, Ballistics & Wall-Spray Recoil (no synthetic paths)**:
+   - **Wall-spray summary**: CODMunity's captured net end-of-mag displacement (Climb %, Left/Right Drift %) plus a Spread % scatter circle, for both Base Weapon and Meta Loadout.
+   - **Full Gunsmith ADS & Hip Accuracy**: `ADS Vertical/Horizontal Recoil Control` (`°/s`), `ADS Vertical/Horizontal Gun Kick` (`°/s`), `ADS Idle Sway` (`°/s`), `ADS Gun Bob` (`°`), `Hip Recoil & Gun Kick` (`°/s`), `Flinch Received` (`x`), `Muzzle Velocity` (`m/s`, hitscan = `velocity / 20`), and `Bullet Penetration` (`in`).
+4. **Damage / Clip, Reserves & Loadout Sustain**:
+   - Hit-zone adjusted Damage per Magazine, `Reserves` & **Total Loadout Damage (`Mag + Reserves`)**, realistic Kills/Downs per Clip (`35%–100%` hit rate), `Reload Speed` (`s`), `Sustained DPM`, and `Flinch Infliction` (`x`).
 5. **Base vs. Meta Loadout & Bar Charts / Table Matrix**:
-   - Every profile has two full stat snapshots: `base` (no attachments) and `build` (the current 5–6 attachment meta loadout, with slot, attachment name, unlock level, Apex flag and CODMunity build code).
+   - Every profile has two full 36-stat snapshots: `base` (verified in-game 0-attachment Gunsmith) and `build` (attachment-recomputed 5–6 attachment meta loadout).
    - The Head-to-Head Telemetry Matrix toggles between **Bar Charts** (default visual comparison) and **Table** (raw numbers).
 
-## Data Sources & Audit (Dec 2026, Season 1 Reloaded)
+## Data Sources & Audit (Dec 28, 2026, Season 1 Reloaded)
 | Data | Source |
 |---|---|
-| Damage profiles (8 zones, 2–4 range brackets), RPM, velocity, ADS/StF, movement, recoil/gun kick `°/s`, mag, reload | WZStats Gunsmith API (`app.wzstats.gg/wz2/loadout-builder/context`), recomputed with WZStats' own attachment-modifier engine and cross-checked against CODMunity |
+| Base Gunsmith 36-field telemetry & 8-zone mannequin | Direct in-game Season 1 Reloaded Gunsmith screenshots (`HAN 86`, `M4`, `KASTOV 762`, `PATRIOT XMR`, `AXION`, `CRONEN SQUALL`) + WZStats Gunsmith API (`app.wzstats.gg/wz2/loadout-builder/context`) & CODMunity live mirror |
 | Wall-spray Climb / Drift / Spread & 3-rd Burst timing | CODMunity weapon pages (`codmunity.gg/weapon/mw4/<slug>`) |
-| Recoil & hitscan mechanics | Sym.gg + WZStats engine |
+| Attachment modifiers, recoil & hitscan mechanics | WZStats `Calc` Gunsmith modifier engine + Sym.gg |
 
-**Main fixes from the audit:** MP ADS speeds for LMGs and SMGs had been copied from Warzone and were too fast (LMGs are actually 368–469 ms with the build); PATRIOT XMR is a 4-shot MP kill (`279 ms`) at every range and a 7-shot Warzone chest kill (`558 ms`); KASTOV 762's 2nd MP range bracket is still a 4-shot kill; VEL 46 and X-58 NYX have 4 MP range brackets; ODEN headshot multiplier is now 1.48×; base `HYEON BURST` uses real 3-round burst timing (`836 RPM` intra-burst, `207 ms` burst delay, `513` effective RPM → `144 ms` MP / `701 ms` WZ) rather than WZStats' `375 RPM` placeholder; and WZStats' Warzone `HYEON AUTO` conversion was patched with its missing +23% fire-rate modifier (`649 ms` WZ / `260 ms` MP, flagged `verified_cross_patched`).
+**Main fixes from the audit:** In-game AR screenshots caught post-Dec-3 Season 1 Reloaded updates missed by WZStats (`AXION` Warzone velocity `880 → 900 m/s`, ADS recoil `13.7/48.9 → 9.6/45.3 °/s`, gun kick `2.8/17.6 → 1.0/16.8 °/s`; `PATRIOT XMR` ADS recoil `14.4/52.6 → 7.8/51.2 °/s`, horiz gun kick `2.7 → 1.8 °/s`, and `SO 898F 19"` `-18%` recoil buff; `CRONEN SQUALL` Warzone mid/long base brackets `34` @ `38–62m` & `29` @ `62+m`; Warzone AR `Flinch Infliction` `0.71x` / `0.77x` & `Flinch Received` `0.21x`), plus Dec 14–15 `CRONEN OSPREY` MP range buff (`30.2m / 44.8m`) and `HAN 86` MP `1.35×` headshot buff, real MP LMG/SMG ADS speeds, and base `HYEON BURST` 3-round burst timing (`144 ms` MP / `701 ms` WZ).
 
 ### Provenance flags (`provenance.recoilStatus`)
 - `wall_captured` — 14 guns (8 ARs + all 6 SMGs): Base + Meta Loadout wall sprays.
