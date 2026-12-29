@@ -300,7 +300,7 @@
               <span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]">Wall Slats · Multi-Clip Traced</span>
             </div>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              4–5 clip firing-range wall curves (horizontal slats &amp; vertical seam) scaled by Gunsmith attachment modifiers
+              4–5 clip firing-range wall curves (horizontal slats &amp; vertical seam), changed by each build's recoil stats
             </p>
           </div>
           <div id="recoilTabBar" class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs shrink-0"></div>
@@ -327,7 +327,7 @@
             Primary recoil rule &amp; wall-slat calibration (tap to expand)
           </summary>
           <div class="pt-1.5 leading-relaxed">
-            Recoil trajectories are built directly from <strong>your base firing-range wall patterns</strong> (1 slat = 1 horizontal wall groove; 0 = vertical wall seam) and dynamically scaled by each build's Gunsmith attachment Vertical/Horizontal Recoil &amp; Gun-Kick modifiers. Guns without one use <strong>CODMunity's</strong> bare end-of-mag capture, changed by the same recoil stats, drawn as a dashed line and labelled <em>CODMunity</em>. Guns with neither show Gunsmith °/s only.
+            Recoil trajectories are built directly from <strong>your base firing-range wall patterns</strong> (1 slat = 1 horizontal wall groove; 0 = vertical wall seam) and multiplied by the vertical and horizontal recoil each build keeps. Checked against <strong>CODMunity's</strong> bare and meta recordings of 13 guns, this lands within about <strong>8 points</strong> of the recorded change in climb on average (sideways drift: about 17). The spread band shrinks less than recoil does, as it does in those recordings. Guns without one use <strong>CODMunity's</strong> bare end-of-mag capture, changed by the same recoil stats, drawn as a dashed line and labelled <em>CODMunity</em>. Guns with neither show Gunsmith °/s only.
           </div>
         </details>
       </div>
@@ -635,9 +635,7 @@
       const m = w.build || w;
       const scaleX = b.horizRecoilDegPerSec > 0 ? (m.horizRecoilDegPerSec / b.horizRecoilDegPerSec) : 1;
       const scaleY = b.vertRecoilDegPerSec > 0 ? (m.vertRecoilDegPerSec / b.vertRecoilDegPerSec) : 1;
-      const kickIdx = s => Math.hypot(s.horizGunKickDegPerSec || 0, (s.vertGunKickDegPerSec || 0) * 0.35) + (s.idleSwayDeg || 0) * 4.0;
-      const bKI = kickIdx(b);
-      const scaleSpread = bKI > 0 ? (kickIdx(m) / bKI) : 1;
+      const scaleSpread = wanderScale(m, b);
       const loadoutKnots = wt.base.knots.map(([kx, ky, kr]) => [
         +(kx * scaleX).toFixed(3),
         +(ky * scaleY).toFixed(3),
@@ -2312,17 +2310,19 @@
     };
 
     // Wall spread (% of screen height, full width) predicted from random gun kick (°/s) and idle sway. The weights are a
-    // least-squares fit to the 28 spread captures in the dataset. The fit is weak (R² 0.18). Used for guns with no
-    // capture, and to scale a capture to a different build.
+    // least-squares fit to the 28 spread captures in the dataset. The fit is weak (R² 0.18). Only used for guns with no
+    // capture.
     function predictedSpreadPct(s) {
       const kick = Math.hypot(s.vertGunKickDegPerSec ?? s.gunKickDegPerSec ?? 0, s.horizGunKickDegPerSec ?? 0);
       return 0.786 + 0.0121 * Math.min(60, kick) + 0.739 * Math.max(0, s.idleSwayDeg ?? 0.4);
     }
 
-    // Sprays differ because recoil does, so attachments that cut recoil, kick or sway shrink the difference too
-    function wanderScale(s, ref) {
+    // How much of the bare gun's spray-to-spray difference a build keeps. Fitted to CODMunity's bare and meta captures of 13
+    // guns (validate_recoil_method.py): halving recoil only narrows the spread by about a quarter. `bare` must be the bare gun.
+    const SPREAD_FOLLOWS_RECOIL = 0.45;
+    function wanderScale(s, bare) {
       const recoil = x => Math.hypot(x.vertRecoilDegPerSec, x.horizRecoilDegPerSec);
-      return (recoil(s) / recoil(ref)) * (predictedSpreadPct(s) / predictedSpreadPct(ref));
+      return 1 - SPREAD_FOLLOWS_RECOIL + SPREAD_FOLLOWS_RECOIL * (recoil(s) / recoil(bare));
     }
 
     // One rule for every gun and mode: a build's pattern is the bare gun's pattern changed by the build's own recoil stats.
@@ -3269,7 +3269,7 @@
         if (node) rp.loadout = {
           ...node,
           climbPct: roundTo(node.climbPct * (stats.vertRecoilDegPerSec / ref.vertRecoilDegPerSec), 1),
-          spreadPct: roundTo(node.spreadPct * wanderScale(stats, ref), 2),
+          spreadPct: roundTo(node.spreadPct * (wanderScale(stats, w.base) / wanderScale(ref, w.base)), 2),
           driftPct: roundTo(node.driftPct * (stats.horizRecoilDegPerSec / ref.horizRecoilDegPerSec), 1),
           scaled: true
         };
