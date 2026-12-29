@@ -3,11 +3,10 @@
 Interactive **Call of Duty: Modern Warfare 4** weapon comparison tool and December 2026 Season 1 Reloaded telemetry dataset covering **all 18 MW4 Assault Rifles (9), SMGs (6), and LMGs (3)** across **MW4 Multiplayer (`100 HP`)** and **Warzone Battle Royale (`300 HP`)**.
 
 ## Core Comparison Pillars
-1. **Time-to-Kill (TTK) & In-Game 8-Zone Mannequin**:
-   - Range drop-off TTK curves (`0–55m` Multiplayer / `0–80m` Warzone BR), defaulting to **`100% Upper Chest`** (matching published CODMunity & WZStats baselines).
-   - Interactive **Body-Zone Hit-Mix** presets (`100% Upper Chest`, `100% Stomach`, `Estimated 8-Zone Mix`, `1 Head + Chest`, `100% Head`, `100% Limbs`) plus linked percentage sliders (`Head %`, `Torso %`, `Limbs %`).
-   - Exact **per-shot probability distribution (`P(K = k)`)** expected TTK & Shots-to-Kill across all 8 mannequin zones (`Head`, `Neck`, `Upper Chest`, `Lower Body`, `Upper/Lower Arms`, `Upper/Lower Legs`), `Open-Bolt / Pre-Fire Delay` (`45 ms` on `CRONEN SQUALL`, `57 ms` on `TYPE 73`, `60 ms` on `APOC-338`), and 3-round burst timing (`836 RPM` intra-burst + `207 ms` burst delay on base `HYEON BURST`).
-   - Automatic **1-Headshot Breakpoint** savings calculation and optional `+ ADS Time` and `+ Bullet Travel Time` toggles.
+1. **Time-to-Kill (TTK), 8-Zone Mix Default & Monte Carlo Aiming-Circle Variability**:
+   - Range drop-off TTK curves (`0–55m` Multiplayer / `0–80m` Warzone BR), defaulting to **`8-Zone Mix`** across exact per-zone integer damages (`P(K = k)` exact expected shots-to-kill, with explanations tucked into compact tap-to-open dropdowns).
+   - **Monte Carlo Center-Mass Aiming-Circle Simulator (`2,500` fights/gun)**: Models an aiming circle centered on the **Mid-Upper Chest** (spanning up to the **Head**, across **Shoulders & Arms**, and down to the **Waist**) with 2D radial Gaussian probability decay (`(x, y) ~ Normal(0, σ²)`), plotting each weapon's discrete kill-shot probability bars, `+ms/shot` RPM step cost, Mean TTK, and `P10–P90` consistency band (Stage 1 standard spread, ready for Stage 2 weapon-accuracy coupling).
+   - **User-Provided Data Priority (noted per gun)**: Whenever direct user in-game Gunsmith data is available (`HAN 86`, `M4`, `KASTOV 762`, `PATRIOT XMR`, `AXION`, `CRONEN SQUALL`), its shots/min (`RPM`), range brackets, and 8-zone area damages take strict precedence and are explicitly badged on every gun card and matrix row.
 2. **Full Gunsmith Mobility (7 Speeds) & Handling (5 Timings)**:
    - Normalized `0–100` score incorporating `Sprint Speed`, `Tactical Sprint Speed (+ Duration)`, `Base Move Speed`, `ADS Move Speed`, `Firing Move Speed`, `Hip Strafe Speed`, `Crouch Speed`, `ADS In Speed`, `ADS Out Speed`, `Sprint-to-Fire`, and `Raise + Drop Swap Speed`.
 3. **Accuracy, Ballistics & User-Pattern-Primary Wall-Grid Recoil**:

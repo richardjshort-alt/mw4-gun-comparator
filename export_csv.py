@@ -112,7 +112,7 @@ def export_and_validate() -> None:
             assert nested in w, f"Missing nested object {nested} on {w.get('id')}"
         assert len(w["damageProfile"]) >= 2, f"Expected >=2 damage brackets on {w['id']}"
         assert len(w["loadout"]["attachments"]) >= 5, f"Expected >=5 real attachments on {w['id']}"
-        assert w["provenance"]["status"] in {"verified", "verified_cross_patched"}, (
+        assert w["provenance"]["status"] in {"user_ingame_primary", "verified", "verified_cross_patched"}, (
             f"Unexpected provenance status on {w['id']}: {w['provenance']['status']}"
         )
         assert w["origin"] == "MW4", f"Non-MW4 weapon found: {w['id']} ({w['origin']})"

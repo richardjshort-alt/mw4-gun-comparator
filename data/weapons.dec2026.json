@@ -609,6 +609,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "user_partial_mp",
+        "dataSourceSummary": "User In-Game RPM & Recoil + WZStats MP 100-HP Ranges/Damages",
         "recoilStatus": "user_wall_traced",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/axion-mw4",
@@ -1007,6 +1009,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/cronen-osprey-mw4",
@@ -1544,6 +1548,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "user_partial_mp",
+        "dataSourceSummary": "User In-Game RPM & Recoil + WZStats MP 100-HP Ranges/Damages",
         "recoilStatus": "user_wall_traced",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/m4-mw4",
@@ -1916,6 +1922,8 @@
       },
       "provenance": {
         "status": "verified_cross_patched",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "loadout_captured_only",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/hyeon-burst-mw4",
@@ -2498,6 +2506,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "user_partial_mp",
+        "dataSourceSummary": "User In-Game RPM & Recoil + WZStats MP 100-HP Ranges/Damages",
         "recoilStatus": "user_wall_traced",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/kastov-762-mw4",
@@ -3035,6 +3045,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "user_partial_mp",
+        "dataSourceSummary": "User In-Game RPM & Recoil + WZStats MP 100-HP Ranges/Damages",
         "recoilStatus": "user_wall_traced",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/patriot-xmr-mw4",
@@ -3433,6 +3445,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/oden-mw4",
@@ -3970,6 +3984,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "user_partial_mp",
+        "dataSourceSummary": "User In-Game RPM & Recoil + WZStats MP 100-HP Ranges/Damages",
         "recoilStatus": "user_wall_traced",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/han-86-mw4",
@@ -4368,6 +4384,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "user_partial_mp",
+        "dataSourceSummary": "User In-Game RPM & Recoil + WZStats MP 100-HP Ranges/Damages",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/cronen-squall-mw4",
@@ -4766,6 +4784,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/iso-nightshade-mw4",
@@ -5209,6 +5229,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/vel-46-mw4",
@@ -5607,6 +5629,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/csg-35-mw4",
@@ -6005,6 +6029,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/ppsh-41-mw4",
@@ -6448,6 +6474,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/x-58-nyx-mw4",
@@ -6846,6 +6874,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/wz55-striga-mw4",
@@ -7231,6 +7261,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "gunsmith_only",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/finn-lmg-mw4",
@@ -7616,6 +7648,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "gunsmith_only",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/apoc-338-mw4",
@@ -8001,6 +8035,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "gunsmith_only",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/type-73-mw4",
@@ -8582,7 +8618,9 @@
         "note": "Multi-magazine (4–5 clips) firing-range wall-grid trace (horizontal wall slats & vertical seam) scaled by exact Gunsmith attachment recoil & gun-kick modifiers."
       },
       "provenance": {
-        "status": "verified",
+        "status": "user_ingame_primary",
+        "dataTier": "user_ingame_primary",
+        "dataSourceSummary": "User In-Game Gunsmith (RPM, Ranges & 8-Zone Area Damages)",
         "recoilStatus": "user_wall_traced",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/axion-mw4",
@@ -9164,7 +9202,9 @@
         "note": "Multi-magazine (4–5 clips) firing-range wall-grid trace (horizontal wall slats & vertical seam) scaled by exact Gunsmith attachment recoil & gun-kick modifiers."
       },
       "provenance": {
-        "status": "verified",
+        "status": "user_ingame_primary",
+        "dataTier": "user_ingame_primary",
+        "dataSourceSummary": "User In-Game Gunsmith (RPM, Ranges & 8-Zone Area Damages)",
         "recoilStatus": "user_wall_traced",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/han-86-mw4",
@@ -9563,6 +9603,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/cronen-osprey-mw4",
@@ -10144,7 +10186,9 @@
         "note": "Multi-magazine (4–5 clips) firing-range wall-grid trace (horizontal wall slats & vertical seam) scaled by exact Gunsmith attachment recoil & gun-kick modifiers."
       },
       "provenance": {
-        "status": "verified",
+        "status": "user_ingame_primary",
+        "dataTier": "user_ingame_primary",
+        "dataSourceSummary": "User In-Game Gunsmith (RPM, Ranges & 8-Zone Area Damages)",
         "recoilStatus": "user_wall_traced",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/kastov-762-mw4",
@@ -10726,7 +10770,9 @@
         "note": "Multi-magazine (4–5 clips) firing-range wall-grid trace (horizontal wall slats & vertical seam) scaled by exact Gunsmith attachment recoil & gun-kick modifiers."
       },
       "provenance": {
-        "status": "verified",
+        "status": "user_ingame_primary",
+        "dataTier": "user_ingame_primary",
+        "dataSourceSummary": "User In-Game Gunsmith (RPM, Ranges & 8-Zone Area Damages)",
         "recoilStatus": "user_wall_traced",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/m4-mw4",
@@ -11308,7 +11354,9 @@
         "note": "Multi-magazine (4–5 clips) firing-range wall-grid trace (horizontal wall slats & vertical seam) scaled by exact Gunsmith attachment recoil & gun-kick modifiers."
       },
       "provenance": {
-        "status": "verified",
+        "status": "user_ingame_primary",
+        "dataTier": "user_ingame_primary",
+        "dataSourceSummary": "User In-Game Gunsmith (RPM, Ranges & 8-Zone Area Damages)",
         "recoilStatus": "user_wall_traced",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/patriot-xmr-mw4",
@@ -11711,6 +11759,8 @@
       },
       "provenance": {
         "status": "verified_cross_patched",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "loadout_captured_only",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/hyeon-burst-mw4",
@@ -12108,7 +12158,9 @@
         "note": "End-of-magazine screen-height displacement summary; per-shot coordinates are not publicly exposed."
       },
       "provenance": {
-        "status": "verified_cross_patched",
+        "status": "user_ingame_primary",
+        "dataTier": "user_ingame_primary",
+        "dataSourceSummary": "User In-Game Gunsmith (RPM, Ranges & 8-Zone Area Damages)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/cronen-squall-mw4",
@@ -12507,6 +12559,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/oden-mw4",
@@ -12905,6 +12959,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/csg-35-mw4",
@@ -13303,6 +13359,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/ppsh-41-mw4",
@@ -13701,6 +13759,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/wz55-striga-mw4",
@@ -14099,6 +14159,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/iso-nightshade-mw4",
@@ -14497,6 +14559,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/vel-46-mw4",
@@ -14895,6 +14959,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "wall_captured",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/x-58-nyx-mw4",
@@ -15280,6 +15346,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "gunsmith_only",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/finn-lmg-mw4",
@@ -15665,6 +15733,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "gunsmith_only",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/apoc-338-mw4",
@@ -16005,6 +16075,8 @@
       },
       "provenance": {
         "status": "verified",
+        "dataTier": "external_fallback",
+        "dataSourceSummary": "External Fallback (WZStats / CODMunity — Awaiting User Gunsmith Data)",
         "recoilStatus": "gunsmith_only",
         "statsSource": "In-Game Gunsmith Screenshots + WZStats Gunsmith Telemetry API",
         "statsSourceUrl": "https://wzstats.gg/best-loadouts/type-73-mw4",
