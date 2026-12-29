@@ -5,7 +5,9 @@ Each method is scored on guns it wasn't fitted to (leave one out). The best rule
 Climb, drift and spread are CODMunity's bare and meta captures. The attachment percentages are for the build CODMunity
 listed for each gun, read from search summaries of its pages on 2026-12-29. Its pages can't be opened automatically, so a
 build may have changed since its capture. The M4 is left out: its captured build is unclear (recorded 74%; listed 54% with
-the Locus optic, 84% with a holo). PATRIOT's barrel is taken at 10%, its value before a patch raised it to 18%. The SQUALL's
+the Locus optic, 84% with a holo). PATRIOT and AXION come from the owner's
+screenshots. PATRIOT was captured on 2 Dec, the day a patch raised its barrel from 10% to 18%, so its cut may have been 46%
+(leaving 54%), not 54% (leaving 46%). The SQUALL's
 barrel (1%) is worked out from our own build's total. X-58, VEL and PPSH may be missing an attachment.
 """
 import math,random
@@ -15,7 +17,7 @@ G={
 'HAN 86':([-10,-6,-10],None,9.1,5.4,2.4,.8,1.2,1.0,741,41.9,19.3),
 'OSPREY':([-30,-8,-8,-6],None,15,7.5,5.4,2.8,1.1,1.0,882,42.5,16.8),
 'KASTOV':([-10,-6,-4,-7],None,32,25.7,11.9,8.8,1.4,1.2,600,51.9,17.2),
-'PATRIOT':([-10,-6,-10],None,16.8,9.1,-3.5,-2.1,1.0,.9,645,51.2,35.1),
+'PATRIOT':([-30,-6,-18],None,16.8,9.1,-3.5,-2.1,1.0,.9,645,51.2,35.1),
 'SQUALL':([-10,-6,-1],None,13.7,11.4,-4.3,-3.6,1.3,1.2,674,50.4,17.1),
 'ODEN':([-10,-6],None,17.2,11.9,-1.8,-1.3,1.3,1.1,414,49.4,59.4),
 'CSG-35':([-6,-8,4],None,21.2,17.5,.5,.4,1.1,1.2,1200,39.6,49.3),
@@ -73,5 +75,5 @@ MAGS={'AXION':100/30,'HAN 86':45/30,'OSPREY':2,'KASTOV':1.5,'PATRIOT':2,'SQUALL'
 for d in L:d['m']=MAGS[d['n']]
 slow=lambda T:1+sum(math.log(d['m'])*math.log(d['R']/d['V']) for d in T)/sum(math.log(d['m'])**2 for d in T)
 random.seed(3);b=sorted(slow([random.choice(L) for _ in L]) for _ in range(8000))
-print('CLIMB ~ SHOTS ^ %.2f (95%% %.2f..%.2f); the AXION curves alone give 0.74; the page uses 0.8'%(slow(L),b[200],b[7800]))
+print('CLIMB ~ SHOTS ^ %.2f (95%% %.2f..%.2f); the AXION and PATRIOT curves each give 0.74; the page uses 0.8'%(slow(L),b[200],b[7800]))
 score(L,'R',{'ADD listed %':(lambda d,p:d['V'],[0]),'ADD, slowing climb':(lambda d,p:d['V']*d['m']**(p-1),F(.5,1.1))})
