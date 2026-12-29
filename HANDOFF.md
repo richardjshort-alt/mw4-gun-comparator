@@ -24,7 +24,6 @@ Read this first; update it last. The owner switches between AI agents, and only 
 
 ## Current state
 - Done: Hyeon Burst timing restored, page/data sync and check, built-in styles, CODMunity fallback with labels, custom gun fix, accuracy warning, README corrections, simulator misses and redesigned kill-time chart.
-- Done and pushed to the working branch only: Stage 2 simulator. Everything before it is in `main`.
-- Next: the owner's view on how realistic the hit rates are (tune `AIM_MODEL` / `relativeSpread` in `index.html`), and approval to merge.
-- Check in game: `WZ.55 STRIGA` base vertical gun kick is 298.3 °/s in the data, about 5x any other gun. The simulator caps kick at 60 °/s.
+- Done and merged into `main`: Stage 2 simulator. The owner says its hit rates feel about right, so don't retune `AIM_MODEL` / `relativeSpread` without asking.
+- `WZ.55 STRIGA` base vertical gun kick (298.3 °/s, about 5x any other gun) matches what other stat sites list, checked 2026-12-29 through search summaries only (the sites can't be opened from the cloud session, and may share one source). Not checked in game. Keep the value. The simulator caps kick at 60 °/s: that predicts a wall spread of 1.95% against CODMunity's measured 1.9%, while uncapped predicts 4.9%.
 - Open: 13 guns have no owner wall pattern. The 3 LMGs have no CODMunity capture either.
