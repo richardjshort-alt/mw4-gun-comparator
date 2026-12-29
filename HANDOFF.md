@@ -18,11 +18,13 @@ Read this first; update it last. The owner switches between AI agents, and only 
 - **Accuracy score:** keep the two formulas (wall trace for 5 ARs, Gunsmith °/s for 13 guns) and show a warning.
 - **Simulator misses:** shots inside the aiming circle but off the body are drawn as misses and count as wasted shots.
 - **Custom guns:** default to no wall pattern, and keep their own stats when one is inherited.
-- **Stage 2 simulator:** show the owner a plan and get approval before building.
-- **Delivery:** push to the working branch for the owner to review, not to `main`.
+- **Stage 2 simulator:** scale spread by gun kick and sway; the shape of the recoil path must count too; 80% recoil control by default; spread grows with range; wall traces recorded at 110° FOV; keep the Stage 1 version behind a switch.
+- **Delivery:** push to the working branch for the owner to review, not to `main`, unless the owner approves that merge.
 - **Questions:** put choices in a page with buttons and a recommended option, where the agent can.
 
 ## Current state
 - Done: Hyeon Burst timing restored, page/data sync and check, built-in styles, CODMunity fallback with labels, custom gun fix, accuracy warning, README corrections, simulator misses and redesigned kill-time chart.
-- Next: plan for Stage 2 of the Monte Carlo simulator (per-gun aim spread), awaiting the owner's approval.
+- Done and pushed to the working branch only: Stage 2 simulator. Everything before it is in `main`.
+- Next: the owner's view on how realistic the hit rates are (tune `AIM_MODEL` / `relativeSpread` in `index.html`), and approval to merge.
+- Check in game: `WZ.55 STRIGA` base vertical gun kick is 298.3 °/s in the data, about 5x any other gun. The simulator caps kick at 60 °/s.
 - Open: 13 guns have no owner wall pattern. The 3 LMGs have no CODMunity capture either.
