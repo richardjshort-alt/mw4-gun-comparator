@@ -16,12 +16,13 @@ Read this first; update it last. The owner switches between AI agents, and only 
 ## Owner's decisions (Dec 29, 2026)
 - **Recoil source:** the owner's wall patterns take priority, then CODMunity. The page must always show which is used.
 - **Accuracy score:** keep the two formulas (wall trace for 5 ARs, Gunsmith °/s for 13 guns) and show a warning.
+- **Simulator misses:** shots inside the aiming circle but off the body are drawn as misses and count as wasted shots.
 - **Custom guns:** default to no wall pattern, and keep their own stats when one is inherited.
 - **Stage 2 simulator:** show the owner a plan and get approval before building.
 - **Delivery:** push to the working branch for the owner to review, not to `main`.
 - **Questions:** put choices in a page with buttons and a recommended option, where the agent can.
 
 ## Current state
-- Done: Hyeon Burst timing restored, page/data sync and check, built-in styles, CODMunity fallback with labels, custom gun fix, accuracy warning, README corrections.
+- Done: Hyeon Burst timing restored, page/data sync and check, built-in styles, CODMunity fallback with labels, custom gun fix, accuracy warning, README corrections, simulator misses and redesigned kill-time chart.
 - Next: plan for Stage 2 of the Monte Carlo simulator (per-gun aim spread), awaiting the owner's approval.
 - Open: 13 guns have no owner wall pattern. The 3 LMGs have no CODMunity capture either.
