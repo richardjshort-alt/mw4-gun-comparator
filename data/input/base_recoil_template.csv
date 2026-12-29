@@ -1,0 +1,7 @@
+weapon,mode,shot,x_pct,y_pct,notes
+# x_pct: horizontal offset from shot 1, % of screen height (+ = right, - = left)
+# y_pct: vertical offset from shot 1, % of screen height (+ = up)
+# Record base weapon (no attachments), ADS, no recoil compensation, same FOV/distance for every gun.
+# mode: mp or wz (leave blank if identical). One row per shot, shot 1 = 0,0.
+AXION,mp,1,0,0,example
+AXION,mp,2,0.3,1.1,example
