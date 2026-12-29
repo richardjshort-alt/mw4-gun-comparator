@@ -327,7 +327,7 @@
             Primary recoil rule &amp; wall-slat calibration (tap to expand)
           </summary>
           <div class="pt-1.5 leading-relaxed">
-            Recoil trajectories are built directly from <strong>your base firing-range wall patterns</strong> (1 slat = 1 horizontal wall groove; 0 = vertical wall seam) and dynamically scaled by each build's Gunsmith attachment Vertical/Horizontal Recoil &amp; Gun-Kick modifiers. Guns without one use <strong>CODMunity's</strong> end-of-mag capture, drawn as a dashed line and labelled <em>CODMunity</em>. Guns with neither show Gunsmith °/s only.
+            Recoil trajectories are built directly from <strong>your base firing-range wall patterns</strong> (1 slat = 1 horizontal wall groove; 0 = vertical wall seam) and dynamically scaled by each build's Gunsmith attachment Vertical/Horizontal Recoil &amp; Gun-Kick modifiers. Guns without one use <strong>CODMunity's</strong> bare end-of-mag capture, changed by the same recoil stats, drawn as a dashed line and labelled <em>CODMunity</em>. Guns with neither show Gunsmith °/s only.
           </div>
         </details>
       </div>
@@ -670,7 +670,7 @@
       const rp = w.recoilPattern;
       const node = rp?.captured && state.showExternalFallback ? (state.statView === 'base' ? rp.base : rp.loadout) : null;
       if (!node) return null;
-      return { source: 'codmunity', label: node.scaled ? 'CODMunity, scaled to your build' : 'CODMunity', node, climbSlats: node.climbPct / SLAT_TO_PCT, driftSlats: signedDriftVal(node) / SLAT_TO_PCT };
+      return { source: 'codmunity', label: node.scaled ? 'CODMunity bare pattern × recoil stats' : 'CODMunity', node, climbSlats: node.climbPct / SLAT_TO_PCT, driftSlats: signedDriftVal(node) / SLAT_TO_PCT };
     }
 
     function noWallRecoilNote(w) {
@@ -1643,7 +1643,7 @@
     function formatDriftStr(node) {
       if (!node) return 'Not captured';
       const arrow = node.driftDir === 'left' ? '← ' : (node.driftDir === 'right' ? '→ ' : '');
-      return `${arrow}${node.driftPct.toFixed(1)}%`;
+      return `${arrow}${node.driftPct.toFixed(1)}%${node.scaled ? ' (calculated)' : ''}`;
     }
 
     function renderRecoilPlot() {
@@ -1885,7 +1885,7 @@
             <span class="flex items-center gap-1.5 font-medium">
               <span class="w-2 h-2 rounded-full" style="background:${color}"></span>
               <span>${escapeHtml(w.name)}</span>
-              <span class="text-[10px] text-[var(--muted-foreground)]">CODMunity · ${rp.bulletsCompared} rds</span>
+              <span class="text-[10px] text-[var(--muted-foreground)]">${node.scaled ? 'CODMunity bare pattern × recoil stats' : 'CODMunity'} · ${rp.bulletsCompared} rds</span>
             </span>
             <span class="font-mono">
               ~<strong>${(node.climbPct / SLAT_TO_PCT).toFixed(1)} sl</strong> (${node.climbPct.toFixed(1)}%) · Drift <strong>${formatDriftStr(node)}</strong>
@@ -1998,9 +1998,9 @@
             { label: 'Accuracy Pillar Score', val: w => computePillarScores(w, pool).accuracyScore, fmt: v => `${v} / 100`, best: 'max' },
             { label: 'Wall Climb (Slats · Your Trace, else CODMunity)', val: w => getWallRecoil(w)?.climbSlats ?? Infinity, fmt: (_, w) => { const r = getWallRecoil(w); return r ? `${r.climbSlats.toFixed(2)} sl · ${escapeHtml(r.label)}` : noWallRecoilNote(w); }, best: 'min' },
             { label: 'Wall Net Drift (Slats · Your Trace, else CODMunity)', val: w => { const r = getWallRecoil(w); return r ? Math.abs(r.driftSlats) : Infinity; }, fmt: (_, w) => { const r = getWallRecoil(w); if (!r) return noWallRecoilNote(w); const d = r.driftSlats; return `${Math.abs(d) < 0.05 ? '0.00' : (d < 0 ? `← ${Math.abs(d).toFixed(2)}` : `→ +${d.toFixed(2)}`)} sl · ${escapeHtml(r.label)}`; }, best: 'min' },
-            { label: 'CODMunity Climb (% Screen Height)', val: w => { const n = state.statView === 'base' ? w.recoilPattern?.base : w.recoilPattern?.loadout; return n ? n.climbPct : Infinity; }, fmt: v => Number.isFinite(v) ? `${v.toFixed(1)}%` : 'Not captured', best: 'min' },
+            { label: 'CODMunity Climb (% Screen Height)', val: w => { const n = state.statView === 'base' ? w.recoilPattern?.base : w.recoilPattern?.loadout; return n ? n.climbPct : Infinity; }, fmt: (v, w) => Number.isFinite(v) ? `${v.toFixed(1)}%${(state.statView === 'base' ? w.recoilPattern?.base : w.recoilPattern?.loadout)?.scaled ? ' (calculated)' : ''}` : 'Not captured', best: 'min' },
             { label: 'CODMunity Horizontal Drift (Dir + %)', val: w => { const n = state.statView === 'base' ? w.recoilPattern?.base : w.recoilPattern?.loadout; return n ? n.driftPct : Infinity; }, fmt: (_, w) => { const n = state.statView === 'base' ? w.recoilPattern?.base : w.recoilPattern?.loadout; return formatDriftStr(n); }, best: 'min' },
-            { label: 'CODMunity Shot Spread (% Screen)', val: w => { const n = state.statView === 'base' ? w.recoilPattern?.base : w.recoilPattern?.loadout; return n ? n.spreadPct : Infinity; }, fmt: v => Number.isFinite(v) ? `${v.toFixed(1)}%` : 'Not captured', best: 'min' },
+            { label: 'CODMunity Shot Spread (% Screen)', val: w => { const n = state.statView === 'base' ? w.recoilPattern?.base : w.recoilPattern?.loadout; return n ? n.spreadPct : Infinity; }, fmt: (v, w) => Number.isFinite(v) ? `${v.toFixed(1)}%${(state.statView === 'base' ? w.recoilPattern?.base : w.recoilPattern?.loadout)?.scaled ? ' (calculated)' : ''}` : 'Not captured', best: 'min' },
             { label: 'ADS Vertical Recoil Control (View-Kick)', val: w => activeStats(w).vertRecoilDegPerSec, fmt: v => `${v.toFixed(2)} °/s`, best: 'min' },
             { label: 'ADS Horizontal Recoil Control (View-Kick)', val: w => activeStats(w).horizRecoilDegPerSec, fmt: v => `${v.toFixed(2)} °/s`, best: 'min' },
             { label: 'ADS Vertical Gun Kick (Random Kick)', val: w => activeStats(w).vertGunKickDegPerSec ?? activeStats(w).gunKickDegPerSec ?? 0, fmt: v => `${v.toFixed(2)} °/s`, best: 'min' },
@@ -2324,6 +2324,23 @@
       const recoil = x => Math.hypot(x.vertRecoilDegPerSec, x.horizRecoilDegPerSec);
       return (recoil(s) / recoil(ref)) * (predictedSpreadPct(s) / predictedSpreadPct(ref));
     }
+
+    // One rule for every gun and mode: a build's pattern is the bare gun's pattern changed by the build's own recoil stats.
+    // Traced guns do this in getWallTraceForWeapon. Here the same is done to CODMunity's bare captures, in place of its
+    // separate Warzone meta captures, which used other builds. HYEON BURST has no bare capture, so it keeps the recorded one.
+    WEAPONS.forEach(w => {
+      const rp = w.recoilPattern;
+      if (rp?.wallTrace || !rp?.captured || !(rp.base?.climbPct > 0)) return;
+      const kept = k => (w.base[k] > 0 ? w.build[k] / w.base[k] : 1);
+      rp.loadout = {
+        ...rp.base,
+        climbPct: +(rp.base.climbPct * kept('vertRecoilDegPerSec')).toFixed(1),
+        driftPct: +(rp.base.driftPct * kept('horizRecoilDegPerSec')).toFixed(1),
+        spreadPct: +(rp.base.spreadPct * wanderScale(w.build, w.base)).toFixed(2),
+        label: 'Bare pattern × recoil stats',
+        scaled: true
+      };
+    });
 
     // How far one spray strays from the gun's usual pattern at shot k, in slats (one standard deviation). It comes from the
     // width of the band that several sprays left on the wall, which is nearly zero at the first shot.
