@@ -83,6 +83,10 @@ CSV_COLUMNS = REQUIRED_FIELDS + [
     "loadoutDriftDir",
     "loadoutDriftPct",
     "loadoutSpreadPct",
+    "baseWallClimbSlats",
+    "baseWallDriftSlats",
+    "loadoutWallClimbSlats",
+    "loadoutWallDriftSlats",
     "provenanceStatus",
     "statsSourceUrl",
     "recoilSourceUrl",
@@ -120,6 +124,9 @@ def export_and_validate() -> None:
         rp = w["recoilPattern"]
         rp_base = rp.get("base") or {}
         rp_lo = rp.get("loadout") or {}
+        wt = rp.get("wallTrace") or {}
+        wt_b = wt.get("base") or {}
+        wt_l = wt.get("loadout") or {}
         row = {k: w[k] for k in REQUIRED_FIELDS}
         row.update({
             "baseAdsMs": w["base"]["adsMs"],
@@ -139,6 +146,10 @@ def export_and_validate() -> None:
             "loadoutDriftDir": rp_lo.get("driftDir", ""),
             "loadoutDriftPct": rp_lo.get("driftPct", ""),
             "loadoutSpreadPct": rp_lo.get("spreadPct", ""),
+            "baseWallClimbSlats": wt_b.get("climbSlats", ""),
+            "baseWallDriftSlats": wt_b.get("driftSlats", ""),
+            "loadoutWallClimbSlats": wt_l.get("climbSlats", ""),
+            "loadoutWallDriftSlats": wt_l.get("driftSlats", ""),
             "provenanceStatus": w["provenance"]["status"],
             "statsSourceUrl": w["provenance"]["statsSourceUrl"],
             "recoilSourceUrl": w["provenance"]["recoilSourceUrl"],

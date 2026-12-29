@@ -10,28 +10,31 @@ Interactive **Call of Duty: Modern Warfare 4** weapon comparison tool and Decemb
    - Automatic **1-Headshot Breakpoint** savings calculation and optional `+ ADS Time` and `+ Bullet Travel Time` toggles.
 2. **Full Gunsmith Mobility (7 Speeds) & Handling (5 Timings)**:
    - Normalized `0–100` score incorporating `Sprint Speed`, `Tactical Sprint Speed (+ Duration)`, `Base Move Speed`, `ADS Move Speed`, `Firing Move Speed`, `Hip Strafe Speed`, `Crouch Speed`, `ADS In Speed`, `ADS Out Speed`, `Sprint-to-Fire`, and `Raise + Drop Swap Speed`.
-3. **Accuracy, Ballistics & Wall-Spray Recoil (no synthetic paths)**:
-   - **Wall-spray summary**: CODMunity's captured net end-of-mag displacement (Climb %, Left/Right Drift %) plus a Spread % scatter circle, for both Base Weapon and Meta Loadout.
+3. **Accuracy, Ballistics & Firing-Range Wall-Grid Recoil**:
+   - **Multi-clip firing-range wall traces (`user_wall_traced`)**: Traced directly from 4–5 overlaid 30-rd firing-range wall sprays calibrated to physical horizontal wall slats (`10.0 px` groove pitch) and the vertical panel seam (`x = 0`), then scaled separately per axis by each MP/WZ loadout's exact Gunsmith attachment Vertical/Horizontal Recoil & Gun-Kick ratios (`AXION`, `M4`, `KASTOV 762`, `HAN 86`, `PATRIOT XMR`).
+   - **Wall-spray summary fallback (`wall_captured`)**: For guns without multi-clip wall traces yet, CODMunity's captured net end-of-mag displacement (Climb %, Left/Right Drift %, Spread %) renders as a dashed summary vector on the calibrated wall grid (`1 slat ≈ 1.26% screen height`), never a fabricated curve.
    - **Full Gunsmith ADS & Hip Accuracy**: `ADS Vertical/Horizontal Recoil Control` (`°/s`), `ADS Vertical/Horizontal Gun Kick` (`°/s`), `ADS Idle Sway` (`°/s`), `ADS Gun Bob` (`°`), `Hip Recoil & Gun Kick` (`°/s`), `Flinch Received` (`x`), `Muzzle Velocity` (`m/s`, hitscan = `velocity / 20`), and `Bullet Penetration` (`in`).
 4. **Damage / Clip, Reserves & Loadout Sustain**:
    - Hit-zone adjusted Damage per Magazine, `Reserves` & **Total Loadout Damage (`Mag + Reserves`)**, realistic Kills/Downs per Clip (`35%–100%` hit rate), `Reload Speed` (`s`), `Sustained DPM`, and `Flinch Infliction` (`x`).
-5. **Base vs. Meta Loadout & Bar Charts / Table Matrix**:
-   - Every profile has two full 36-stat snapshots: `base` (verified in-game 0-attachment Gunsmith) and `build` (attachment-recomputed 5–6 attachment meta loadout).
+5. **Base vs. Meta Loadout (Up to 6 Guns) & Bar Charts / Table Matrix**:
+   - Every profile has two full 36-stat snapshots: `base` (verified in-game 0-attachment Gunsmith) and `build` (attachment-recomputed 5–6 attachment meta loadout). Compare up to 6 weapons simultaneously (including a 1-click **5 Wall-Traced ARs** preset).
    - The Head-to-Head Telemetry Matrix toggles between **Bar Charts** (default visual comparison) and **Table** (raw numbers).
 
-## Data Sources & Audit (Dec 28, 2026, Season 1 Reloaded)
+## Data Sources & Audit (Dec 29, 2026, Season 1 Reloaded)
 | Data | Source |
 |---|---|
-| Base Gunsmith 36-field telemetry & 8-zone mannequin | Direct in-game Season 1 Reloaded Gunsmith screenshots (`HAN 86`, `M4`, `KASTOV 762`, `PATRIOT XMR`, `AXION`, `CRONEN SQUALL`) + WZStats Gunsmith API (`app.wzstats.gg/wz2/loadout-builder/context`) & CODMunity live mirror |
+| Multi-clip base recoil S-curves & spread ribbons | Direct firing-range 4–5 clip wall-spray screenshots calibrated to horizontal wall slats & vertical seam (`data/input/traced_ar_wall_recoil.csv`) |
+| Base Gunsmith 36-field telemetry & 8-zone mannequin | Direct in-game Season 1 Reloaded Gunsmith screenshots (`HAN 86`, `M4`, `KASTOV 762`, `PATRIOT XMR`, `AXION`, `CRONEN SQUALL`) + WZStats Gunsmith API & CODMunity live mirror |
 | Wall-spray Climb / Drift / Spread & 3-rd Burst timing | CODMunity weapon pages (`codmunity.gg/weapon/mw4/<slug>`) |
 | Attachment modifiers, recoil & hitscan mechanics | WZStats `Calc` Gunsmith modifier engine + Sym.gg |
 
 **Main fixes from the audit:** In-game AR screenshots caught post-Dec-3 Season 1 Reloaded updates missed by WZStats (`AXION` Warzone velocity `880 → 900 m/s`, ADS recoil `13.7/48.9 → 9.6/45.3 °/s`, gun kick `2.8/17.6 → 1.0/16.8 °/s`; `PATRIOT XMR` ADS recoil `14.4/52.6 → 7.8/51.2 °/s`, horiz gun kick `2.7 → 1.8 °/s`, and `SO 898F 19"` `-18%` recoil buff; `CRONEN SQUALL` Warzone mid/long base brackets `34` @ `38–62m` & `29` @ `62+m`; Warzone AR `Flinch Infliction` `0.71x` / `0.77x` & `Flinch Received` `0.21x`), plus Dec 14–15 `CRONEN OSPREY` MP range buff (`30.2m / 44.8m`) and `HAN 86` MP `1.35×` headshot buff, real MP LMG/SMG ADS speeds, and base `HYEON BURST` 3-round burst timing (`144 ms` MP / `701 ms` WZ).
 
 ### Provenance flags (`provenance.recoilStatus`)
-- `wall_captured` — 14 guns (8 ARs + all 6 SMGs): Base + Meta Loadout wall sprays.
-- `loadout_captured_only` — HYEON BURST: only the Hyeon Auto conversion is captured; the base 3-round burst is not.
-- `gunsmith_only` — FINN LMG, APOC-338, TYPE 73: no published wall-spray capture yet; only Gunsmith `°/s` values are shown.
+- `user_wall_traced` — 5 ARs (`AXION`, `M4`, `KASTOV 762`, `HAN 86`, `PATRIOT XMR`): 16-knot firing-range wall-slat S-curves & spread ribbons scaled by exact Gunsmith attachment modifiers.
+- `wall_captured` — 9 guns (3 ARs + all 6 SMGs): CODMunity Base + Meta Loadout net end-of-mag vectors.
+- `loadout_captured_only` — `HYEON BURST`: only the `Hyeon Auto` conversion is wall-captured; the base 3-round burst is not.
+- `gunsmith_only` — `FINN LMG`, `APOC-338`, `TYPE 73`: no published wall-spray capture yet; only Gunsmith `°/s` values are shown.
 
 ## Complete MW4 Roster Included (18 Weapons × 2 Modes)
 - **Assault Rifles (9)**: `AXION`, `CRONEN OSPREY`, `M4`, `HYEON BURST`, `KASTOV 762`, `PATRIOT XMR`, `ODEN`, `HAN 86`, `CRONEN SQUALL`
