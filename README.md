@@ -22,6 +22,10 @@ Interactive **Call of Duty: Modern Warfare 4** weapon comparison tool and Decemb
 5. **Base vs. Meta Loadout (Up to 6 Guns) & Bar Charts / Table Matrix**:
    - Every profile has two full 36-stat snapshots: `base` (verified in-game 0-attachment Gunsmith) and `build` (attachment-recomputed 5–6 attachment meta loadout). Compare up to 6 weapons simultaneously (including a 1-click **5 Wall-Traced ARs** preset).
    - The Head-to-Head Telemetry Matrix toggles between **Bar Charts** (default visual comparison) and **Table** (raw numbers).
+6. **Build Optimizer**:
+   - Pick a gun, choose up to 5 attachments plus an Apex, and see kill time, hit rate, recoil, ADS and more beside the bare gun and the meta build. Save adds the build to the comparison. Optimize tests every combination that can be worked out.
+   - **You enter the attachment numbers.** The dataset has each finished build's totals, not what each attachment does. Swapping an attachment needs numbers for the one removed and the one added.
+   - Percentages add up, except bullet velocity and damage range, which multiply. This was worked out from the dataset's base and meta totals.
 
 ## Data Sources & Audit (Dec 29, 2026, Season 1 Reloaded)
 | Data | Source |
