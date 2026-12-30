@@ -1896,8 +1896,8 @@
       }).join(' → ');
     }
 
-    // Every movement and handling stat on one shape. Each spoke runs from the worst to the best gun of the picked classes,
-    // because raw speeds differ by only a few percent and would draw identical shapes.
+    // Every movement and handling stat on one shape. Each spoke shows the share of the best gun in the picked classes.
+    // All spokes use the same scale, so a 5% gap looks like 5%. (Worst-to-best spokes made a gun 1% behind look broken.)
     const MOBILITY = 'Movement and handling';
     const RADAR_LABELS = ['Tac sprint', 'Sprint', 'Move', 'Firing move', 'Hip strafe', 'ADS move', 'Crouch', 'ADS in', 'ADS out', 'Sprint to fire', 'Raise', 'Drop'];
     function mobilityRadar(rows, selected, pool) {
@@ -1907,13 +1907,15 @@
       const classes = [...new Set(selected.map(w => w.category))];
       pool = pool.filter(w => classes.includes(w.category)); // SMGs would squash an AR-only comparison into the middle
       const axes = rows.slice(1).map((row, i, all) => {
-        const vals = [...pool, ...selected].map(row.val).filter(Number.isFinite);
-        const lo = Math.min(...vals), hi = Math.max(...vals);
-        const share = w => (hi === lo ? 1 : (row.best === 'min' ? hi - row.val(w) : row.val(w) - lo) / (hi - lo));
+        const vals = [...pool, ...selected].map(row.val);
+        const best = row.best === 'min' ? Math.min(...vals) : Math.max(...vals);
+        const share = w => (row.best === 'min' ? best / row.val(w) : row.val(w) / best);
         const a = -Math.PI / 2 + (i / all.length) * 2 * Math.PI;
-        // The worst gun sits on a small inner ring, so its shape never folds into the centre
+        // Shapes stop at a small inner ring, so they never fold into the centre
         return { row, label: RADAR_LABELS[i], at: v => [cx + Math.cos(a) * radius * (0.12 + 0.88 * v), cy + Math.sin(a) * radius * (0.12 + 0.88 * v)], share, cos: Math.cos(a), sin: Math.sin(a) };
       });
+      const floor = Math.max(0, Math.ceil(Math.min(...selected.flatMap(w => axes.map(x => x.share(w)))) * 10 - 1) / 10);
+      const place = w => axes.map(x => x.at((x.share(w) - floor) / (1 - floor)));
       const f = n => n.toFixed(1);
       const ring = v => `<polygon points="${axes.map(x => x.at(v).map(f).join()).join(' ')}" fill="none" stroke="var(--border)" stroke-width="${v === 1 ? 1.4 : 0.8}"/>`;
       const spokes = axes.map(x => {
@@ -1927,13 +1929,13 @@
       const order = selected.map((w, i) => i).sort((a, b) => (a === sel) - (b === sel)); // the picked gun goes on top
       const shapes = order.map(i => {
         const color = cssColor(CHART_VARS[i]), on = sel < 0 || i === sel;
-        const pts = axes.map(x => x.at(x.share(selected[i])));
+        const pts = place(selected[i]);
         return `<g opacity="${on ? 1 : 0.25}"><polygon points="${pts.map(p => p.map(f).join()).join(' ')}" fill="${color}" fill-opacity="${i === sel ? 0.28 : 0.07}" stroke="${color}" stroke-width="${i === sel ? 3 : 2.2}" stroke-linejoin="round"/>${pts.map(([x, y], k) => `<circle cx="${f(x)}" cy="${f(y)}" r="3.5" fill="${color}"><title>${escapeHtml(selected[i].name)} · ${axes[k].label}: ${escapeHtml(String(axes[k].row.fmt(axes[k].row.val(selected[i]), selected[i])))}</title></circle>`).join('')}</g>`;
       }).join('');
       const list = selected.map((w, i) => ({ w, i, score: rows[0].val(w) })).sort((a, b) => b.score - a.score);
       return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-8"><svg id="mobilityRadar" viewBox="0 0 ${W} ${H}" class="w-full h-auto mx-auto" style="max-width:${W * 1.15}px" role="img" aria-label="Radar of movement and handling. Further out is better.">${[0, 0.5, 1].map(ring).join('')}${spokes}${shapes}</svg></div>
-        <div class="lg:col-span-4 space-y-1"><p class="text-xs text-[var(--muted-foreground)] pb-1">Further out is better. Edge: best of ${pool.length} ${classes.length === 1 ? `${escapeHtml(classes[0])}s` : 'guns'}. Press a gun for its numbers.</p>
+        <div class="lg:col-span-4 space-y-1"><p class="text-xs text-[var(--muted-foreground)] pb-1">Further out is better. Edge: best of ${pool.length} ${classes.length === 1 ? `${escapeHtml(classes[0])}s` : 'guns'}. Inner ring: ${Math.round(floor * 100)}% of that. Press a gun for its numbers.</p>
           ${list.map(({ w, i, score }) => `<button type="button" data-radargun="${escapeHtml(w.id)}" aria-pressed="${i === sel}" class="w-full flex items-center gap-2 text-left text-xs tabular px-3 py-1.5 rounded-lg border ${i === sel ? 'border-[var(--foreground)] bg-[var(--secondary)]' : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]'}"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cssColor(CHART_VARS[i])}"></span><span class="flex-1 min-w-0 truncate font-medium">${escapeHtml(w.name)}</span><span class="text-[var(--muted-foreground)]">Mobility <strong class="text-[var(--foreground)]">${score}</strong></span></button>`).join('')}
         </div></div>`;
     }
