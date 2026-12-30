@@ -260,6 +260,16 @@
         <div id="mcTargetContainer" class="lg:col-span-4 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 flex flex-col items-center space-y-2"></div>
         <div id="mcDistributionContainer" class="lg:col-span-8 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2"></div>
       </div>
+      <div id="mcByDistance" class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-sm font-semibold">Kill time by distance</h4>
+          <div id="byDistViews" class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs" role="group" aria-label="Chart view"></div>
+        </div>
+        <p id="byDistNote" class="text-xs text-[var(--muted-foreground)]">Working out every distance…</p>
+        <svg id="byDistChart" tabindex="0" role="slider" aria-label="Distance to read on the kill time chart" class="w-full" style="display:block;height:330px;touch-action:pan-y;cursor:crosshair"></svg>
+        <div id="byDistAt" class="text-sm font-semibold tabular"></div>
+        <div id="byDistList" class="space-y-1"></div>
+      </div>
       <div id="mcRangeContainer" class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2 overflow-x-auto"></div>
 
       <details class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--card-border)]">
@@ -712,6 +722,9 @@
       mcReactionMs: 200, // delay before the player answers what they see
       mcPrecision: 0.8, // how cleanly the stick follows the player's intent
       mcKnow: 0.4, // share of the gun's sideways pattern the player counters from memory
+      distView: 'spread', // kill time by distance: 'spread' | 'kill' | 'gap'
+      distAt: 25, // distance being read on that chart
+      distGun: null, // gun pressed on that chart
       mcFocusId: null, // gun shown on the target
       mcSigma: 0.45,
       mcSeed: 20261229
@@ -2611,12 +2624,18 @@
     const MC_MAX_MAGS = 3;
 
     const DRAWN_FIGHTS = 8; // the target picture shows every shot and the aim line of these fights
+    // Everything a simulated fight depends on
+    function simKey(w, withPath, dist, trials, path) {
+      const hp = Math.max(1, Math.round(state.targetHp));
+      return [w.id, state.statView, trials, dist, hp, state.mcSigma, withPath ? [withPath, state.mcControl, state.mcReactionMs, state.mcPrecision, state.mcKnow, path.source] : 'nopath',
+        state.mcSeed, state.includeAds, state.includeBv].join('|');
+    }
+
     function simulateGun(w, withPath, dist = state.mcDistM, trials = FIGHTS) {
       const s = activeStats(w);
       const hp = Math.max(1, Math.round(state.targetHp));
       const path = withPath ? getRecoilPath(w, withPath !== 'noSwing') : { source: 'none', pull: () => [0, 0], wobbles: [() => [0, 0]], swing: false };
-      const key = [w.id, state.statView, trials, dist, hp, state.mcSigma, withPath ? [withPath, state.mcControl, state.mcReactionMs, state.mcPrecision, state.mcKnow, path.source] : 'nopath',
-        state.mcSeed, state.includeAds, state.includeBv].join('|');
+      const key = simKey(w, withPath, dist, trials, path);
       if (_gunSimCache.has(key)) return _gunSimCache.get(key);
 
       const br = getBracketAtDistance(s, dist);
@@ -2710,6 +2729,7 @@
         pullCm: (pullSum / typicalShots) * toCm,
         wobbleCm: (wobbleSum / typicalShots) * toCm
       };
+      if (trials === DIST_FIGHTS) return { ...res, times, extraMs }; // boiled down and kept by distancePoint instead
       if (_gunSimCache.size > 400) _gunSimCache.clear();
       _gunSimCache.set(key, res);
       return res;
@@ -2866,6 +2886,173 @@
       Pro: { mcControl: 0.95, mcReactionMs: 160, mcPrecision: 0.9, mcKnow: 0.6, mcSigma: 0.3 }
     };
 
+    // ---- Kill time by distance: every gun at every distance, worked out in the background
+    const DIST_FIGHTS = 800;
+    const _distCache = new Map();
+    let _distTimer = 0;
+    let _dist = null; // { guns, points, every, ready, done } as last drawn
+
+    function distancePoint(w, d) {
+      const key = simKey(w, true, d, DIST_FIGHTS, getRecoilPath(w, true));
+      if (_distCache.has(key)) return _distCache.get(key);
+      const sim = simulateGun(w, true, d, DIST_FIGHTS);
+      const s = activeStats(w);
+      const stepMs = shotTimeMs(s, 61) / 60; // time per bullet, bursts averaged
+      const bins = new Map();
+      for (const t of sim.times) {
+        const k = Math.round((t - sim.extraMs) / stepMs);
+        bins.set(k, (bins.get(k) || 0) + 100 / DIST_FIGHTS);
+      }
+      const p = { d, mean: sim.meanMs, hit: Math.round(sim.hitPct), p10: sim.p10Ms, p90: sim.p90Ms, times: sim.times, stepMs,
+        bins: [...bins].map(([k, pct]) => [k * stepMs + sim.extraMs, pct]), noPath: sim.path.source === 'none', burst: s.fireMode === 'BURST' };
+      if (_distCache.size > 1500) _distCache.clear();
+      _distCache.set(key, p);
+      return p;
+    }
+
+    function renderByDistance(selected) {
+      clearTimeout(_distTimer);
+      const guns = selected.map((w, i) => ({ w, color: cssColor(CHART_VARS[i]) }));
+      const maxM = MODES[state.mode].maxRangeM;
+      const columns = [];
+      for (let d = 10; d < maxM; d += 10) columns.push(d);
+      const all = [];
+      for (let d = 2; d <= maxM; d += 2) all.push(d);
+      const jobs = [...columns, ...all.filter(d => !columns.includes(d))].flatMap(d => guns.map((g, i) => [i, d]));
+      const next = { guns, columns, all, maxM, points: guns.map(() => new Map()), ready: false, done: false };
+      document.getElementById('byDistChart').style.opacity = 0.45; // the old picture stays until the new one is ready
+      let n = 0;
+      const work = () => {
+        const until = performance.now() + 14;
+        while (n < jobs.length && performance.now() < until) {
+          const [i, d] = jobs[n++];
+          next.points[i].set(d, distancePoint(guns[i].w, d));
+        }
+        const done = n === jobs.length;
+        if ((n >= columns.length * guns.length && !next.ready) || done) {
+          next.ready = true;
+          next.done = done;
+          _dist = next;
+          drawByDistance();
+        }
+        if (!done) _distTimer = setTimeout(work, 0);
+      };
+      _distTimer = setTimeout(work, _dist ? 200 : 0); // after the slider settles
+    }
+
+    function drawByDistance() {
+      if (!_dist) return;
+      const { guns, columns, all, maxM, points, done } = _dist;
+      const svg = document.getElementById('byDistChart');
+      const W = Math.max(260, svg.clientWidth);
+      const H = W < 520 ? 320 : 380;
+      const view = state.distView;
+      const sel = guns.findIndex(g => g.w.id === state.distGun);
+      const side = view === 'spread' && sel < 0; // all guns side by side at each distance
+      const line = done ? all : columns;
+      const nearest = list => list.reduce((a, b) => (Math.abs(b - state.distAt) < Math.abs(a - state.distAt) ? b : a));
+      const at = nearest(view === 'spread' ? columns : line);
+      const best = new Map(line.map(d => [d, Math.min(...points.map(p => p.get(d).mean))]));
+      const fastest = Math.min(...best.values());
+      const pointsAt = columns.flatMap(d => points.map(p => p.get(d)));
+
+      // The scale stops at about 3.5 times the fastest kill, because long-range averages run to many seconds
+      const niceStep = span => [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000].find(x => span / x <= 7) || 5000;
+      let lo = 0, hi, step;
+      if (view === 'gap') {
+        const widest = Math.max(...points.map((p, i) => Math.max(...line.map(d => p.get(d).mean - best.get(d)))));
+        hi = Math.max(50, Math.min(widest * 1.05, fastest));
+        step = niceStep(hi);
+      } else {
+        const low = Math.min(fastest, ...pointsAt.map(p => p.p10));
+        hi = Math.max(low + 100, Math.min(fastest * 3.5, Math.max(...pointsAt.map(p => Math.max(p.p90, p.mean))) * 1.05));
+        step = niceStep(hi - low);
+        lo = Math.max(0, Math.floor((low - step * 0.15) / step) * step);
+      }
+      hi = Math.ceil(hi / step) * step;
+
+      const l = 46, r = W - 10, t = 12, b = H - 26;
+      const slot = (r - l) / columns.length;
+      const X = side ? d => l + (d / 10 - 0.5) * slot : d => l + ((d - 2) / (maxM - 2)) * (r - l);
+      const Y = v => t + ((hi - v) / (hi - lo)) * (b - t);
+      const f = v => v.toFixed(1);
+      const rect = (x, y, w, h, fill, opacity, rx = 0) => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${rx}" fill="${fill}" opacity="${opacity}"/>`;
+      const text = (x, y, anchor, s) => `<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" fill="var(--muted-foreground)" font-size="12">${s}</text>`;
+      const dot = (x, y, color, size) => `<circle cx="${f(x)}" cy="${f(y)}" r="${size}" fill="${color}" stroke="var(--background)" stroke-width="1.5"/>`;
+      const value = (p, d) => (view === 'gap' ? p.get(d).mean - best.get(d) : p.get(d).mean);
+
+      let back = '';
+      for (let v = lo; v <= hi + 0.01; v += step) back += `<line x1="${l}" x2="${r}" y1="${f(Y(v))}" y2="${f(Y(v))}" stroke="var(--border)"/>${text(l - 7, Y(v) + 4, 'end', `${view === 'gap' && v ? '+' : ''}${v.toLocaleString()}`)}`;
+      const labelEvery = !side && W < 520 && maxM > 60 ? 20 : 10;
+      for (let d = labelEvery; d <= maxM && (!side || d <= columns[columns.length - 1]); d += labelEvery) back += text(X(d), b + 18, !side && d === maxM ? 'end' : 'middle', `${d}m`);
+
+      let marks = '';
+      if (side) {
+        const bw = (slot * 0.8) / guns.length;
+        const bar = clamp(bw - (W < 520 ? 2 : 8), 3, 26);
+        marks += rect(l + columns.indexOf(at) * slot, t, slot, b - t, 'var(--foreground)', 0.07);
+        columns.forEach(d => points.forEach((p, i) => {
+          const q = p.get(d);
+          const x = X(d) - slot * 0.4 + bw * (i + 0.5);
+          marks += rect(x - bar / 2, Y(q.p90) - 2, bar, Y(q.p10) - Y(q.p90) + 4, guns[i].color, 0.45, 2);
+          if (q.mean <= hi) marks += dot(x, Y(q.mean), guns[i].color, W < 520 ? 3.5 : 5);
+        }));
+      } else {
+        if (sel >= 0 && view !== 'gap') { // the pressed gun's full shape, standing up at each distance
+          const room = ((r - l) / ((maxM - 2) / 10)) * 0.86;
+          columns.forEach(d => {
+            const q = points[sel].get(d);
+            const top = Math.max(...q.bins.map(x => x[1]));
+            q.bins.forEach(([ms, pct]) => {
+              const w = Math.max(2, (pct / top) * room);
+              const y = Y(ms + q.stepMs / 2);
+              if (pct >= 0.3) marks += rect(X(d) - w / 2, y + 0.5, w, Math.max(1, Y(ms - q.stepMs / 2) - y - 1), guns[sel].color, 0.55, 1.5);
+            });
+          });
+        }
+        const order = guns.map((g, i) => i).filter(i => view !== 'spread' || i === sel).sort((a, c) => (a === sel) - (c === sel));
+        const shaped = i => i === sel && view !== 'gap';
+        order.forEach(i => {
+          const pts = line.map(d => `${f(X(d))},${f(Y(Math.min(value(points[i], d), hi * 4)))}`).join(' ');
+          if (shaped(i)) marks += `<polyline points="${pts}" fill="none" stroke="var(--background)" stroke-width="6" stroke-linejoin="round"/>`;
+          marks += `<polyline points="${pts}" fill="none" stroke="${shaped(i) ? 'var(--foreground)' : guns[i].color}" stroke-width="${i === sel ? 2.8 : 2}" stroke-linejoin="round" opacity="${sel < 0 || i === sel ? 1 : 0.3}"/>`;
+        });
+        marks += `<line x1="${f(X(at))}" x2="${f(X(at))}" y1="${t}" y2="${b}" stroke="var(--foreground)" opacity="0.6"/>`;
+        order.forEach(i => { const v = value(points[i], at); if (v <= hi) marks += dot(X(at), Y(v), shaped(i) ? 'var(--foreground)' : guns[i].color, 4.5); });
+      }
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.style.height = `${H}px`;
+      svg.style.opacity = 1;
+      svg.innerHTML = `<clipPath id="byDistClip"><rect x="${l}" y="${t}" width="${r - l}" height="${b - t}"/></clipPath>${back}<g clip-path="url(#byDistClip)">${marks}</g>`;
+      Object.entries({ valuemin: 2, valuemax: maxM, valuenow: at, valuetext: `${at} metres` }).forEach(([k, v]) => svg.setAttribute(`aria-${k}`, v));
+      // Where the pointer or arrow keys land on this layout
+      svg.toDistance = x => (side ? ((x - l) / slot + 0.5) * 10 : 2 + ((x - l) / (r - l)) * (maxM - 2));
+      svg.move = dir => { const list = view === 'spread' ? columns : line; return list[clamp(list.indexOf(at) + dir, 0, list.length - 1)]; };
+
+      const noun = state.builds ? 'build' : 'gun';
+      const top = hi >= 1000 ? `${hi / 1000} s` : `${hi} ms`;
+      document.getElementById('byDistNote').textContent = (view === 'gap'
+        ? `Milliseconds behind the fastest ${noun}. 0 is the fastest at that distance.`
+        : side ? `Each upright bar covers the middle 8 in 10 kills at that distance. The dot is the average. Taller means less predictable. Press a ${noun} for its full shape.`
+          : sel >= 0 ? `The shape stands up at each distance: wider means more fights end there. ${points[sel].get(at).burst ? '' : 'Each step up is one more bullet. '}The pale line is the average.`
+            : `Milliseconds, lower is better. Misses and reloads included. Press a ${noun} to see its spread.`)
+        + ` The chart stops at ${top}. ${DIST_FIGHTS} fights per distance, so averages can differ a little from the chart above.`;
+      document.getElementById('byDistAt').textContent = `At ${at}m`;
+      const list = document.getElementById('byDistList');
+      const held = list.contains(document.activeElement) ? document.activeElement.dataset.distgun : null;
+      list.innerHTML = guns.map((g, i) => ({ g, i, p: points[i].get(at) })).sort((a, c) => a.p.mean - c.p.mean).map(({ g, i, p }) => {
+        const over = Math.round((p.times.reduce((n, x) => n + (x > hi), 0) / DIST_FIGHTS) * 100);
+        const detail = view === 'gap' ? '' : `<span class="block text-[var(--muted-foreground)]">Middle 8 in 10: ${p.p10.toLocaleString()}–${p.p90.toLocaleString()} ms${over ? `. ${over}% take over ${top}` : ''}</span>`;
+        const main = view === 'gap' ? (p.mean === best.get(at) ? 'Fastest' : `+${(p.mean - best.get(at)).toLocaleString()} ms`) : `${p.mean.toLocaleString()} ms`;
+        return `<button type="button" data-distgun="${escapeHtml(g.w.id)}" aria-pressed="${i === sel}" class="w-full flex items-center gap-2 text-left text-xs tabular px-3 py-1.5 rounded-lg border ${i === sel ? 'border-[var(--foreground)] bg-[var(--secondary)]' : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]'}">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${g.color}"></span>
+          <span class="flex-1 min-w-0"><span class="font-medium">${escapeHtml(g.w.name)}</span>${p.noPath ? ' <span class="text-[var(--warning)]">no path</span>' : ''}${detail}</span>
+          <strong class="whitespace-nowrap">${main}</strong><span class="whitespace-nowrap text-right text-[var(--muted-foreground)]" style="min-width:4rem">${p.hit}% hit</span></button>`;
+      }).join('');
+      if (held) [...list.children].find(x => x.dataset.distgun === held)?.focus();
+      document.getElementById('byDistViews').innerHTML = [['spread', 'Spread'], ['kill', 'Kill time'], ['gap', 'Gap to fastest']].map(([k, label]) => `<button type="button" data-distview="${k}" aria-pressed="${k === view}" class="px-2.5 py-1 rounded-md font-medium transition ${k === view ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${label}</button>`).join('');
+    }
+
     let _rangeTimer = 0;
     function renderRangeTable(results, rows = []) {
       const ranges = [10, 20, 30, 40, 50];
@@ -2920,6 +3107,8 @@
       }));
       document.querySelectorAll('.mc-player').forEach(el => el.classList.toggle('hidden', !perGun));
       document.getElementById('mcRangeContainer').classList.toggle('hidden', !perGun);
+      document.getElementById('mcByDistance').classList.toggle('hidden', !perGun);
+      clearTimeout(_distTimer);
       const skillEl = document.getElementById('mcSkillButtons');
       skillEl.innerHTML = Object.entries(SKILLS).map(([name, v]) => {
         const on = Object.keys(v).every(k => state[k] === v[k]);
@@ -2947,6 +3136,7 @@
         renderGunTarget(targetEl, results);
         renderKillTimeChart(distEl, results);
         clearTimeout(_rangeTimer);
+        renderByDistance(selected);
         _rangeTimer = setTimeout(renderRangeTable, 200, results); // after the slider settles: this runs many fights
         return;
       }
@@ -3447,6 +3637,7 @@
       state.selectedIds = state.selectedIds.filter(id => WEAPONS.some(w => w.id === id));
       _aimPathCache.clear();
       _gunSimCache.clear();
+      _distCache.clear();
     }
 
     async function loadOptimizerData() {
@@ -3898,7 +4089,7 @@
       on('optCompare', 'click', () => { showPage('compare'); window.scrollTo(0, 0); });
       on('optRun', 'click', () => { if (opt.search) opt.search.stop = true; else runOptimizer(); });
       on('optForm', 'submit', e => { e.preventDefault(); submitAttachment(e.target, w); });
-      on('optRange', 'input', e => { state.mcDistM = Number(e.target.value); document.getElementById('optRangeLabel').textContent = `${state.mcDistM}m`; });
+      on('optRange', 'input', e => { state.mcDistM = state.distAt = Number(e.target.value); document.getElementById('optRangeLabel').textContent = `${state.mcDistM}m`; });
       on('optRange', 'change', redraw(() => {}));
       page.querySelectorAll('[data-optslot]').forEach(el => el.addEventListener('change', redraw(() => setSlot(w, el.dataset.optslot, el.value))));
       page.querySelectorAll('[data-optshow]').forEach(el => el.addEventListener('click', redraw(() => {
@@ -3996,9 +4187,35 @@
     });
 
     document.getElementById('mcDistSlider').addEventListener('input', e => {
-      state.mcDistM = Number(e.target.value);
+      state.mcDistM = state.distAt = Number(e.target.value);
       renderMonteCarloSection();
     });
+
+    // Kill time by distance
+    const byDist = document.getElementById('byDistChart');
+    const readAt = d => { if (_dist) { state.distAt = clamp(d, 2, _dist.maxM); drawByDistance(); } };
+    const readPointer = e => { if (byDist.toDistance) readAt(byDist.toDistance(e.clientX - byDist.getBoundingClientRect().left)); };
+    byDist.addEventListener('pointermove', readPointer);
+    byDist.addEventListener('pointerdown', readPointer);
+    byDist.addEventListener('keydown', e => {
+      const dir = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (dir && byDist.move) { e.preventDefault(); readAt(byDist.move(dir)); }
+    });
+    document.getElementById('byDistViews').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      state.distView = btn.dataset.distview;
+      drawByDistance();
+      document.querySelector(`[data-distview="${state.distView}"]`).focus();
+    });
+    document.getElementById('byDistList').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      state.distGun = state.distGun === btn.dataset.distgun ? null : btn.dataset.distgun;
+      drawByDistance();
+    });
+    let byDistWidth = 0;
+    new ResizeObserver(() => { if (byDist.clientWidth && byDist.clientWidth !== byDistWidth) { byDistWidth = byDist.clientWidth; drawByDistance(); } }).observe(byDist);
 
     // Each player setting re-runs every fight, so wait for a short pause while dragging
     let playerTimer = 0;
