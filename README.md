@@ -4,7 +4,7 @@ Interactive **Call of Duty: Modern Warfare 4** weapon comparison tool and Decemb
 
 ## Core Comparison Pillars
 
-**Page order:** guns, *Your fight* (health, range, skill, aim point, and every other shared setting under *More settings*), a jump bar that stays at the top, then Overview, Kill time, Aim, Recoil, Magazine and All stats. The build optimizer uses the same sections.
+**Pages:** tabs at the top switch between Guns (picking guns, winners and scores), Kill time, Aim, Recoil, Magazine and All stats. The build optimizer adds a Build page and uses the same others. Settings such as health, range, skill and hit mix sit on every page they affect and keep one shared value. On-page text stays short; [METHOD.md](METHOD.md) has the full explanation.
 
 1. **Time-to-Kill (TTK), 8-Zone Mix Default & Monte Carlo Aiming-Circle Variability**:
    - Range drop-off TTK curves (`0–55m` Multiplayer / `0–80m` Warzone BR), defaulting to **`8-Zone Mix`** across exact per-zone integer damages (`P(K = k)` exact expected shots-to-kill, with explanations tucked into compact tap-to-open dropdowns).
