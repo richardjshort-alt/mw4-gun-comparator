@@ -24,8 +24,8 @@ Interactive **Call of Duty: Modern Warfare 4** weapon comparison tool and Decemb
    - Every profile has two full 36-stat snapshots: `base` (verified in-game 0-attachment Gunsmith) and `build` (attachment-recomputed 5–6 attachment meta loadout). Compare up to 6 weapons simultaneously (including a 1-click **5 Wall-Traced ARs** preset).
    - The Head-to-Head Telemetry Matrix toggles between **Bar Charts** (default visual comparison) and **Table** (raw numbers).
 6. **Build Optimizer**:
-   - Pick a gun, choose up to 5 attachments plus an Apex, and see kill time, hit rate, recoil, ADS and more beside the bare gun and the meta build. Save adds the build to the comparison. Optimize tests every combination that can be worked out.
-   - **You enter the attachment numbers.** The dataset has each finished build's totals, not what each attachment does. Swapping an attachment needs numbers for the one removed and the one added.
+   - Pick a gun, choose up to 5 attachments plus an Apex, and compare the bare gun, the meta build, your build and your saved builds (up to 6) on the same charts as the gun comparison. **Attachment adjustments** lists what each attachment changes and the build's total. Save adds the build to the gun comparison. Optimize checks every legal combination, drops those that another build matches or beats on every stat, and simulates the rest.
+   - Attachment numbers (`data/attachments.dec2026.json`, 18 guns) come from COD Central's build maker. They are multiplayer values, corrected where a Warzone meta build showed a difference. Warzone barrels that couldn't be checked are marked "multiplayer number". You can change any number, and yours takes priority.
    - Percentages add up, except bullet velocity and damage range, which multiply. This was worked out from the dataset's base and meta totals.
 
 ## Data Sources & Audit (Dec 29, 2026, Season 1 Reloaded)
