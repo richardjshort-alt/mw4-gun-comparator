@@ -3,6 +3,9 @@
 Interactive **Call of Duty: Modern Warfare 4** weapon comparison tool and December 2026 Season 1 Reloaded telemetry dataset covering **all 18 MW4 Assault Rifles (9), SMGs (6), and LMGs (3)** across **MW4 Multiplayer (`100 HP`)** and **Warzone Battle Royale (`300 HP`)**.
 
 ## Core Comparison Pillars
+
+**Page order:** guns, *Your fight* (health, range, skill, aim point, and every other shared setting under *More settings*), a jump bar that stays at the top, then Overview, Kill time, Aim, Recoil, Magazine and All stats. The build optimizer uses the same sections.
+
 1. **Time-to-Kill (TTK), 8-Zone Mix Default & Monte Carlo Aiming-Circle Variability**:
    - Range drop-off TTK curves (`0–55m` Multiplayer / `0–80m` Warzone BR), defaulting to **`8-Zone Mix`** across exact per-zone integer damages (`P(K = k)` exact expected shots-to-kill, with explanations tucked into compact tap-to-open dropdowns).
    - **Monte Carlo Kill-Time Simulator (`2,500` fights/gun)**: Aims at the **Mid-Upper Chest** and shows how often each kill time happens, shots fired, average, and the typical (`P10–P90`) range. A switch picks the aim model:
@@ -24,7 +27,7 @@ Interactive **Call of Duty: Modern Warfare 4** weapon comparison tool and Decemb
    - Hit-zone adjusted Damage per Magazine, `Reserves` & **Total Loadout Damage (`Mag + Reserves`)**, realistic Kills/Downs per Clip (`35%–100%` hit rate), `Reload Speed` (`s`), `Sustained DPM`, and `Flinch Infliction` (`x`).
 5. **Base vs. Meta Loadout (Up to 6 Guns) & Bar Charts / Table Matrix**:
    - Every profile has two full 36-stat snapshots: `base` (verified in-game 0-attachment Gunsmith) and `build` (attachment-recomputed 5–6 attachment meta loadout). Compare up to 6 weapons simultaneously (including a 1-click **5 Wall-Traced ARs** preset).
-   - The Head-to-Head Telemetry Matrix toggles between **Bar Charts** (default visual comparison) and **Table** (raw numbers).
+   - **All stats** groups start closed; press one, or *Open all*. It toggles between **Bar Charts** (default visual comparison) and **Table** (raw numbers).
 6. **Build Optimizer**:
    - Pick a gun, choose up to 5 attachments plus an Apex, and compare the bare gun, the meta build, your build and your saved builds (up to 6) on the same charts as the gun comparison. **Attachment adjustments** lists what each attachment changes and the build's total. Save adds the build to the gun comparison. Optimize checks every legal combination, drops those that another build matches or beats on every stat, and simulates the rest.
    - Attachment numbers (`data/attachments.dec2026.json`, 18 guns) come from COD Central's build maker. They are multiplayer values, corrected where a Warzone meta build showed a difference. Warzone barrels that couldn't be checked are marked "multiplayer number". You can change any number, and yours takes priority.
