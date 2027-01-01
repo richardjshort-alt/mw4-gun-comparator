@@ -1240,7 +1240,13 @@
      { "name": "FTAC Silent Recon", "effect": { "velocity": 12, "range": 12 } },
      { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } },
      { "name": "FSS Tac90 Grip", "effect": { "sway": -30 } },
-     { "name": "Hanbit Chimmuk-INTR", "effect": { "vertRecoil": -6, "horizRecoil": -6, "range": 10 } }
+     { "name": "Hanbit Chimmuk-INTR", "effect": { "vertRecoil": -6, "horizRecoil": -6, "range": 10, "horizKick": -6 } },
+     { "name": "L980-S Comp", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "1/2X28 Dual Port", "fromApp": true, "effect": { "horizRecoil": -15 } },
+     { "name": "Hanbit RDR-Tiger 50-XL", "fromApp": true, "effect": { "vertRecoil": -7, "horizRecoil": -7, "vertKick": -7, "horizKick": -7 } },
+     { "name": "Hanbit RDR-Tiger 50", "fromApp": true, "effect": { "ads": 28, "adsOut": 28, "vertRecoil": -10, "horizRecoil": -10, "vertKick": -10, "horizKick": -10 } },
+     { "name": "TT Banseok-24N", "fromApp": true, "effect": { "vertRecoil": 6, "horizRecoil": 6, "vertKick": 6, "horizKick": 6 } },
+     { "name": "MT-L5 Jinhwa", "fromApp": true, "effect": { "adsMove": 8 } }
     ]
    }
   },
@@ -1383,7 +1389,7 @@
      { "name": "212 LC40 Comp", "fromApp": true, "effect": { "horizRecoil": -15 } },
      { "name": "VB-46 Series 11", "fromApp": true, "effect": { "velocity": 15, "stf": 10 } },
      { "name": "XRK Tango 380 Barrel", "fromApp": true, "effect": { "ads": 19, "adsOut": 19, "vertRecoil": -10, "horizRecoil": -10, "vertKick": -10, "horizKick": -10 } },
-     { "name": "RV-B V2 Barrel", "fromApp": true, "effect": { "vertRecoil": 6, "horizRecoil": 6 } },
+     { "name": "RV-B V2 Barrel", "fromApp": true, "effect": { "vertRecoil": 6, "horizRecoil": 6, "horizKick": 6 } },
      { "name": "V46 R-Skel Grip", "fromApp": true, "effect": { "ads": 9, "adsOut": 9 } },
      { "name": "EXP U-Turn Stock", "fromApp": true, "effect": { "adsMove": 7 } },
      { "name": "EXP Defiant Stock", "fromApp": true, "effect": { "adsMove": -1 } }
