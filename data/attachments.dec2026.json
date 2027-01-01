@@ -2,7 +2,7 @@
  "source": { "name": "COD Central", "url": "https://codcentral.net/mw4-weapons/", "readOn": "2026-12-30", "patch": "2026-12-14", "mode": "multiplayer" },
  "otherSource": { "name": "COD Loadout", "url": "https://codloadout.gitlab.io/mw4/", "readOn": "2026-12-31", "note": "Republishes CODMunity's multiplayer numbers from 2026-12-21. Used only for attachments marked with it." },
  "units": "Percent change, except ads, adsOut, stf, reload, raise and drop, which are milliseconds. mag is the new magazine size. Percentages were worked out from the source's rounded stats, so sway, gun bob and range can be a few points off.",
- "warzone": "Corrections for Warzone. These were worked out from this project's Warzone builds or read from CODMunity screenshots. Entries marked fromOwner were read from the owner's in-game Warzone Gunsmith video of 2026-12-31 and win over everything else; their range is the whole percent that gives the damage range steps shown in game. Barrels not in checkedBarrels may differ there. buildLeavesOut names parts that this project's Warzone build totals do not seem to include.",
+ "warzone": "Corrections for Warzone. These were worked out from this project's Warzone builds or read from CODMunity screenshots. Entries marked fromApp were read from the owner's recording of the CODMunity app on 2026-12-31 and hold only the stats it shows; the 100 Round Drum's adsOut, strafe, fireMove and tacSprint were worked out from the AXION Warzone build's totals. Entries marked fromOwner were read from the owner's in-game Warzone Gunsmith video of 2026-12-31 and win over everything else; their range is the whole percent that gives the damage range steps shown in game. Barrels not in checkedBarrels may differ there. buildLeavesOut names parts that this project's Warzone build totals do not seem to include.",
  "guns": {
   "apoc-338": {
    "name": "APOC-338",
@@ -170,7 +170,16 @@
      { "name": "FSS IS300", "effect": { "velocity": 12, "range": 12 } },
      { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } },
      { "name": "FSS Tac90 Grip", "effect": { "sway": -30 } },
-     { "name": "Cronen DC-Forge 40", "effect": { "vertRecoil": -12, "horizRecoil": -12, "vertKick": -12, "horizKick": -12 } }
+     { "name": "Cronen DC-Forge 40", "effect": { "vertRecoil": -12, "horizRecoil": -12, "vertKick": -12, "horizKick": -12 } },
+     { "name": "100 Round Drum", "fromApp": true, "effect": { "ads": 60, "move": -7, "adsMove": -14, "crouch": -15, "sprint": -9, "adsOut": 60, "strafe": -7, "fireMove": -14, "tacSprint": -9 } },
+     { "name": "40 Round Mag", "fromApp": true, "effect": { "ads": 12 } },
+     { "name": "TA Harrow Stock", "fromApp": true, "effect": { "adsMove": -1 } },
+     { "name": "XRK Relay 7", "fromApp": true, "effect": { "adsMove": 10 } },
+     { "name": "ZLR Reverb90", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "Corvus LVL-40", "fromApp": true, "effect": { "horizRecoil": -15 } },
+     { "name": "XRK 09-RTAC Pro", "fromApp": true, "effect": { "velocity": -5, "vertRecoil": 6, "horizRecoil": 6 } },
+     { "name": "SA DMN-L 30\"", "fromApp": true, "effect": { "velocity": 15 } },
+     { "name": "Matuzek S5-Brace", "fromApp": true, "effect": { "velocity": 7 } }
     ]
    }
   },

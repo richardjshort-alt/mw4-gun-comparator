@@ -113,7 +113,9 @@ def attachment_block():
                 for a in g["attachments"]]
         wz = g["warzone"]
         rows.append(f'"{slug}":' + dump([atts, g["conflicts"], {c["name"]: c["effect"] for c in wz["changes"]},
-                                         wz["checkedBarrels"], wz.get("buildLeavesOut", [])]))
+                                         wz["checkedBarrels"], wz.get("buildLeavesOut", []),
+                                         int(any(c.get("fromOwner") for c in wz["changes"])),
+                                         [c["name"] for c in wz["changes"] if c.get("fromApp")]]))
     return "{\n" + ",\n".join(rows) + "\n};"
 
 
