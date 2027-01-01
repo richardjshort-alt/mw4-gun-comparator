@@ -42,3 +42,7 @@ An **estimate**. No site, and neither Raven nor Activision, was found to publish
 3. Distances spread around the average with a long tail (gamma, shape 2), from 1 to 80 m.
 
 Multiplayer has no such data and still uses 6 m (45%), 25 m (35%) and 47 m (20%).
+
+## My gun
+
+You type your hit rate at 10 to 50 m for each gun. Between two numbers the page draws a straight line. Past your last number your accuracy keeps falling by the same share for every metre. Kill time then counts your misses and reloads exactly, and stops at 2 seconds, like the main score. Every gun is averaged over the same spread of fight distances, so an SMG and an AR are compared in the same fights. The average distance is an estimate; move the slider if yours differs.
