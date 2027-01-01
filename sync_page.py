@@ -145,7 +145,7 @@ def spray_block():
 
 
 def range_block():
-    """Estimated average kill distance in Battle Royale, a gun each, and how much shorter Resurgence is.
+    """Estimated average kill distance in Battle Royale and share of kills (%, Battle Royale then Resurgence).
 
     A gun with a bigger share of kills in Battle Royale than in Resurgence is used further out. The AR and SMG
     class averages fix the scale; a gun with few kills stays near its class average.
@@ -159,7 +159,8 @@ def range_block():
         raw = mean["AR"] * (g["br"] / g["resurgence"] / ratio["AR"]) ** (1 / slope)
         trust = g["brKills"] / (g["brKills"] + doc["trustKills"])
         guns[slug] = round(mean[g["class"]] * (raw / mean[g["class"]]) ** trust, 1)
-    return json.dumps({"br": guns, "resurgenceScale": doc["resurgenceScale"]}, separators=(",", ":")) + ";"
+    share = {slug: [g["br"], g["resurgence"]] for slug, g in doc["guns"].items()}
+    return json.dumps({"br": guns, "share": share, "classes": {c: mean[c] for c in ("AR", "SMG")}, "resurgenceScale": doc["resurgenceScale"]}, separators=(",", ":")) + ";"
 
 
 def replace_between(text, start, end, new):

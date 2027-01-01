@@ -78,7 +78,7 @@
             <button id="optimizerTab" type="button" aria-pressed="false" class="px-3 py-1.5 rounded-md font-medium transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Build optimizer</button>
           </div>
         <div id="modeTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap" role="tablist"></div>
-        <button id="btnDataModal" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition font-medium">Import / Export</button>
+        <button id="btnDataModal" type="button" aria-label="Import / Export" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition font-medium">Data</button>
       </div>
     </header>
 
@@ -117,7 +117,6 @@
           </div>
         </details>
       </div>
-      <div data-setting="fights"><label class="flex items-center gap-2"><span class="text-[var(--muted-foreground)] w-12 shrink-0">Fights</span><select id="fightsSelect" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-xs"><option value="resurgence">Resurgence</option><option value="br">Battle Royale</option></select></label></div>
       <div data-setting="timing"><div class="flex flex-wrap gap-x-5 gap-y-2"><label class="flex items-center gap-1.5 cursor-pointer select-none">
               <input id="chkIncludeAds" type="checkbox" class="rounded" />
               <span>Add ADS time</span>
@@ -176,10 +175,11 @@
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 class="text-lg font-semibold tracking-tight">Guns</h2>
-          <p class="text-sm text-[var(--muted-foreground)]"><span id="selectedCount" class="tabular">0</span> of 6 picked</p>
         </div>
         <div id="statViewToggle" class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs" role="group" aria-label="Weapon configuration"></div>
       </div>
+      <div id="presetRow" class="flex flex-wrap gap-2 text-sm" role="group" aria-label="Most used guns"></div>
+      <p class="text-sm text-[var(--muted-foreground)]"><span id="selectedCount" class="tabular">0</span> of 6 picked</p>
       <div id="activeWeaponCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 items-start"></div>
       <div id="gunBuilder"></div>
     </section>
@@ -191,14 +191,15 @@
           <h2 class="text-lg font-semibold tracking-tight">Overview</h2>
           <p class="text-sm text-[var(--muted-foreground)]">Who wins at what?</p>
         </div>
-      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-xs space-y-3"><div data-slot="fights" class="empty:hidden"></div><div data-slot="health"></div><div data-slot="mix"></div></div>
       <div id="pillarWinners" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" aria-label="Category Leaders"></div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
         <div id="radarContainer" class="w-full flex items-center justify-center py-1"></div>
         <div class="space-y-3">
           <div class="flex items-baseline justify-between gap-2"><h3 class="text-sm font-semibold">Scores vs all 18 guns</h3><button id="btnFormulaInfo" type="button" class="text-xs text-[var(--link)] hover:underline">Weights</button></div>
+          <p data-engage class="text-xs text-[var(--muted-foreground)] tabular empty:hidden"></p>
           <div id="formulaBanner" class="hidden text-xs p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] space-y-1">
-          <div><strong class="text-[var(--foreground)]">TTK Speed:</strong> <span id="ttkFormula"></span></div>
+          <div><strong class="text-[var(--foreground)]">Score:</strong> <span id="scoreFormula"></span></div>
+          <div><strong class="text-[var(--foreground)]">TTK:</strong> <span id="ttkFormula"></span></div>
           <div><strong class="text-[var(--foreground)]">Mobility:</strong> movement 55%, handling 45%</div>
           <div><strong class="text-[var(--foreground)]">Accuracy:</strong> recoil 65%, velocity 28%, penetration 7%</div>
           <div><strong class="text-[var(--foreground)]">Damage/Clip:</strong> damage per mag 55%, sustained DPM 25%, total ammo 15%, flinch 5%</div>
@@ -224,6 +225,7 @@
       </div>
       <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-4">
         <h3 class="text-sm font-semibold">Simulated, misses included</h3>
+        <p data-engage class="text-xs text-[var(--muted-foreground)] tabular empty:hidden"></p>
         <div class="text-xs"><div data-slot="aim"></div></div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <div id="mcByDistance" class="lg:col-span-8 space-y-2">
@@ -461,11 +463,7 @@
           { value: 150, label: '150 HP (Gauntlet)' },
           { value: 30, label: '30 HP (Hardcore)' }
         ],
-        maxRangeM: 55,
-        presets: [
-          { label: '5 ARs', ids: ['mw4-mp-axion', 'mw4-mp-m4', 'mw4-mp-kastov762', 'mw4-mp-han86', 'mw4-mp-patriot-xmr'] },
-          { label: '6 SMGs', ids: ['mw4-mp-csg35', 'mw4-mp-ppsh41', 'mw4-mp-striga', 'mw4-mp-iso-nightshade', 'mw4-mp-vel46', 'mw4-mp-x58-nyx'] }
-        ]
+        maxRangeM: 55
       },
       mw4_wz: {
         label: 'Warzone',
@@ -477,11 +475,7 @@
           { value: 200, label: '200 HP (1 Plate)' },
           { value: 150, label: '150 HP (Base Health)' }
         ],
-        maxRangeM: 80,
-        presets: [
-          { label: '5 ARs', ids: ['mw4-wz-axion', 'mw4-wz-m4', 'mw4-wz-kastov762', 'mw4-wz-han86', 'mw4-wz-patriot-xmr'] },
-          { label: '6 SMGs', ids: ['mw4-wz-csg35', 'mw4-wz-ppsh41', 'mw4-wz-striga', 'mw4-wz-iso-nightshade', 'mw4-wz-vel46', 'mw4-wz-x58-nyx'] }
-        ]
+        maxRangeM: 80
       }
     };
 
@@ -611,7 +605,7 @@
       builds: null, // set while the build optimizer is open: the builds of one gun to compare instead of guns
       selectedIds: ['mw4-wz-axion', 'mw4-wz-m4', 'mw4-wz-kastov762', 'mw4-wz-han86', 'mw4-wz-patriot-xmr'],
       targetHp: 300,
-      fights: 'resurgence', // 'resurgence' | 'br': whose distances the average TTK uses (Warzone)
+      fights: 'resurgence', // 'resurgence' | 'br': the Warzone and Resurgence buttons (pickMode)
       includeAds: false,
       includeBv: false,
       hitMixKey: 'est_mix',
@@ -866,11 +860,16 @@
       return Math.round((computeEffectiveMagDamage(w) / cycleSec) * 60);
     }
 
-    const _FIGHT_RANGE = {"br":{"apoc-338":26.0,"axion":25.0,"cronen-osprey":33.0,"cronen-squall":23.6,"csg-35":16.8,"finn-lmg":28.9,"han-86":32.5,"hyeon-burst":29.3,"iso-nightshade":17.8,"kastov-762":25.5,"m4":27.9,"oden":27.4,"patriot-xmr":22.8,"ppsh-41":19.0,"type-73":27.5,"vel-46":13.1,"wz55-striga":17.6,"x-58-nyx":19.5},"resurgenceScale":0.92};
+    // Most used guns and distances, from GGRanked (data/engagement_ranges.json)
+    const _FIGHT_RANGE = {"br":{"apoc-338":26.0,"axion":25.0,"cronen-osprey":33.0,"cronen-squall":23.6,"csg-35":16.8,"finn-lmg":28.9,"han-86":32.5,"hyeon-burst":29.3,"iso-nightshade":17.8,"kastov-762":25.5,"m4":27.9,"oden":27.4,"patriot-xmr":22.8,"ppsh-41":19.0,"type-73":27.5,"vel-46":13.1,"wz55-striga":17.6,"x-58-nyx":19.5},"share":{"apoc-338":[0.522,0.593],"axion":[40.896,38.564],"cronen-osprey":[2.245,1.48],"cronen-squall":[0.697,0.766],"csg-35":[12.27,17.448],"finn-lmg":[0.311,0.295],"han-86":[4.012,2.776],"hyeon-burst":[0.912,0.668],"iso-nightshade":[1.916,2.516],"kastov-762":[2.054,1.909],"m4":[8.121,6.81],"oden":[0.532,0.428],"patriot-xmr":[2.938,3.134],"ppsh-41":[4.253,5.244],"type-73":[0.197,0.254],"vel-46":[2.294,4.565],"wz55-striga":[2.272,3.047],"x-58-nyx":[2.094,2.437]},"classes":{"AR":26,"SMG":17},"resurgenceScale":0.92};
     // end of fight ranges
 
     // A gun's average kill distance in the chosen Warzone mode: an estimate (METHOD.md). Null in multiplayer.
     const fightMeanM = w => (w.mode === 'mw4_wz' && _FIGHT_RANGE.br[w.slug] * (state.fights === 'br' ? 1 : _FIGHT_RANGE.resurgenceScale)) || null;
+
+    // "AR 24 m · SMG 16 m", or nothing in multiplayer
+    const engageText = () => state.mode !== 'mw4_wz' ? '' : Object.entries(_FIGHT_RANGE.classes).map(([c, m]) => `${c} ${Math.round(m * (state.fights === 'br' ? 1 : _FIGHT_RANGE.resurgenceScale))} m`).join(' · ');
+    const showEngage = () => document.querySelectorAll('[data-engage]').forEach(el => { el.textContent = engageText() && `Average engagement: ${engageText()}`; });
 
     // How often a gun fights at 1, 2, 3… m: most near its usual distance, with a long tail (gamma, shape 2)
     function fightWeights(w) {
@@ -892,6 +891,81 @@
       _avgTtk.set(s, { key, ms });
       return ms;
     }
+
+    // ---- Actual TTK: the simulated fights, misses and reloads included, averaged over the same distances.
+    // Worked out in the background; the last finished numbers stay on show meanwhile.
+    const SCORE_FIGHTS = 400;
+    const SCORE_DISTS = [4, 10, 16, 23, 32, 44, 62];
+    const FIGHT_CAP_MS = 2000; // a longer fight counts as 2 s: by then someone has usually got away or joined in
+    const _actualCache = new WeakMap();
+    const _actual = { sig: '', stats: new WeakMap(), timer: 0 };
+    const scoreKey = w => [state.fights, state.mcAim, simKey(w, true, 0, SCORE_FIGHTS, getRecoilPath(w, true), { u: 0, v: 0 })].join('|');
+    const actualTtk = w => _actual.stats.get(activeStats(w)) ?? NaN;
+
+    // The share of a gun's fights nearest each simulated distance, split between the two it falls between
+    function scoreDistanceShares(w) {
+      const share = SCORE_DISTS.map(() => 0);
+      for (const [d, p] of fightWeights(w)) {
+        const i = SCORE_DISTS.findIndex(x => x >= d);
+        if (i === 0) { share[0] += p; continue; }
+        if (i < 0) { share[share.length - 1] += p; continue; }
+        const f = (d - SCORE_DISTS[i - 1]) / (SCORE_DISTS[i] - SCORE_DISTS[i - 1]);
+        share[i] += p * f;
+        share[i - 1] += p * (1 - f);
+      }
+      return share;
+    }
+
+    function updateActualTtk() {
+      const guns = [...new Set([...getScoringPool(), ...getSelectedWeapons()])];
+      const keys = guns.map(scoreKey);
+      const sig = keys.join('~') + guns.map(w => w.name).join();
+      if (sig === _actual.sig && guns.every(w => Number.isFinite(actualTtk(w)))) { clearTimeout(_actual.timer); return; }
+      clearTimeout(_actual.timer);
+      const found = guns.map((w, i) => { const c = _actualCache.get(activeStats(w)); return c?.key === keys[i] ? c.ms : null; });
+      const jobs = guns.flatMap((w, g) => found[g] === null ? SCORE_DISTS.map((d, i) => [g, d, i]) : []);
+      const shares = guns.map(scoreDistanceShares);
+      const sums = guns.map(() => 0);
+      const finish = () => {
+        guns.forEach((w, g) => {
+          const ms = found[g] ?? sums[g];
+          _actualCache.set(activeStats(w), { key: keys[g], ms });
+          _actual.stats.set(activeStats(w), ms);
+        });
+        _actual.sig = sig;
+      };
+      if (!jobs.length) { finish(); return; }
+      let n = 0;
+      const work = () => {
+        const until = performance.now() + 14;
+        while (n < jobs.length && performance.now() < until) {
+          const [g, d, i] = jobs[n++];
+          const { times } = simulateGun(guns[g], true, d, SCORE_FIGHTS);
+          sums[g] += shares[g][i] * times.reduce((a, t) => a + Math.min(t, FIGHT_CAP_MS), 0) / times.length;
+        }
+        if (n < jobs.length) { _actual.timer = setTimeout(work, 0); return; }
+        finish();
+        showScores();
+      };
+      _actual.timer = setTimeout(work, _actual.sig ? 200 : 0); // after the slider settles
+    }
+
+    function showScores() {
+      const pool = getScoringPool();
+      document.querySelectorAll('[data-overall]').forEach(el => {
+        const w = WEAPONS.find(x => x.id === el.dataset.overall);
+        if (w) el.textContent = scoreText(computePillarScores(w, pool).overall);
+      });
+      renderPillarWinners();
+      renderRadarChart();
+      renderStatMatrix();
+    }
+    const scoreText = v => (Number.isFinite(v) ? String(v) : '…');
+    const msText = v => (Number.isFinite(v) ? `${Math.round(v).toLocaleString()} ms` : '…');
+
+    // What makes a player pick the class (the owner's weights). Accuracy already counts inside actual TTK.
+    const SCORE_WEIGHTS = { SMG: { ttkScore: 0.70, mobilityScore: 0.20, clipScore: 0.05, accuracyScore: 0.05 } };
+    const MAIN_WEIGHTS = { ttkScore: 1 }; // ARs and LMGs
 
     function computePillarScores(w, pool) {
       // Primary recoil stability index: prioritizes user base wall pattern + attachment scaling (converted to °/s-equivalent scale) when available,
@@ -932,7 +1006,7 @@
       const swapOf = sx => sx.swapMs ?? ((sx.raiseMs || 900) + (sx.dropMs || 650));
 
       const s = activeStats(w);
-      const ttks = pool.map(averageTtk);
+      const ttks = pool.map(actualTtk);
       const sprints = pool.map(x => activeStats(x).sprintSpeedMps);
       const tacSprints = pool.map(x => valOr(activeStats(x), 'tacSprintSpeedMps', activeStats(x).sprintSpeedMps * 1.07));
       const moves = pool.map(x => valOr(activeStats(x), 'moveSpeedMps', activeStats(x).sprintSpeedMps * 0.68));
@@ -953,7 +1027,7 @@
       const dpms = pool.map(computeSustainedDpm);
       const flinchOut = pool.map(x => valOr(activeStats(x), 'flinchInfliction', 0.71));
 
-      const ttkScore = Math.round(normLower(averageTtk(w), Math.min(...ttks), Math.max(...ttks)));
+      const ttkScore = Math.round(normLower(actualTtk(w), Math.min(...ttks), Math.max(...ttks)));
       // Full 11-metric Gunsmith Mobility (55%) + Handling (45%) score
       const mobilityScore = Math.round(
         normHigher(s.sprintSpeedMps, Math.min(...sprints), Math.max(...sprints)) * 0.14 +
@@ -980,8 +1054,19 @@
         normHigher(valOr(s, 'flinchInfliction', 0.71), Math.min(...flinchOut), Math.max(...flinchOut)) * 0.05
       );
 
-      const overall = Math.round((ttkScore + mobilityScore + accuracyScore + clipScore) / 4);
-      return { ttkScore, mobilityScore, accuracyScore, clipScore, overall };
+      const scores = { ttkScore, mobilityScore, accuracyScore, clipScore };
+      const overall = Math.round(Object.entries(SCORE_WEIGHTS[w.category] || MAIN_WEIGHTS).reduce((a, [k, p]) => a + scores[k] * p, 0));
+      return { ...scores, overall };
+    }
+
+    // Warzone and Resurgence share guns and health; the distances and the most used guns differ
+    function pickMode(key) {
+      const top = ['AR', 'SMG', 'LMG'].find(isTopPicked);
+      if (key !== 'mw4_mp') state.fights = key === 'resurgence' ? 'resurgence' : 'br';
+      const mode = key === 'resurgence' ? 'mw4_wz' : key;
+      if (mode !== state.mode) { setMode(mode); return; }
+      if (top) state.selectedIds = topGuns(top);
+      renderAll();
     }
 
     function setMode(modeKey) {
@@ -990,7 +1075,7 @@
       state.targetHp = cfg.defaultHp;
       state.hoverDistM = Math.round(cfg.maxRangeM * 0.32);
       state.mcDistM = Math.round(cfg.maxRangeM * 0.32);
-      state.selectedIds = [...cfg.presets[0].ids];
+      state.selectedIds = [...topGuns('AR')];
       renderAll();
     }
 
@@ -1126,7 +1211,7 @@
 
       const viewToggle = document.getElementById('statViewToggle');
       const views = [
-        { key: 'build', label: 'Meta builds' },
+        { key: 'build', label: state.mode === 'mw4_wz' ? 'Popular builds' : 'Meta builds' },
         { key: 'base', label: 'Bare guns' }
       ];
       viewToggle.innerHTML = views.map(v => {
@@ -1145,26 +1230,26 @@
       });
 
       document.getElementById('matrixConfigLabel').textContent =
-        `${state.builds ? 'Builds of one gun' : state.statView === 'build' ? 'Meta builds' : 'Bare guns'} · MW4 S1 Reloaded (Dec 29, 2026)`;
+        `${state.builds ? 'Builds of one gun' : state.statView === 'build' ? (state.mode === 'mw4_wz' ? 'Most popular builds (GGRanked)' : 'Meta builds') : 'Bare guns'} · MW4 S1 Reloaded (Dec 29, 2026)`;
 
       const tabsEl = document.getElementById('modeTabs');
-      tabsEl.innerHTML = Object.entries(MODES).map(([key, m]) => {
-        const active = key === state.mode;
+      const shown = state.mode === 'mw4_wz' && state.fights === 'resurgence' ? 'resurgence' : state.mode;
+      tabsEl.innerHTML = [...Object.entries(MODES).map(([key, m]) => [key, m.label]), ['resurgence', 'Resurgence']].map(([key, label]) => {
+        const active = key === shown;
         return `<button type="button" data-mode="${key}" role="tab" aria-selected="${active}"
           class="text-xs px-3 py-1.5 rounded-lg font-medium transition border ${
             active
               ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
               : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
-          }">${m.label}</button>`;
+          }">${label}</button>`;
       }).join('');
       tabsEl.querySelectorAll('button[data-mode]').forEach(btn => {
-        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+        btn.addEventListener('click', () => pickMode(btn.dataset.mode));
       });
 
       const wz = state.mode === 'mw4_wz';
-      document.querySelector('[data-setting="fights"]').classList.toggle('hidden', !wz);
-      document.getElementById('fightsSelect').value = state.fights;
-      document.getElementById('ttkFormula').textContent = wz ? 'average TTK over the distances each gun is used at (an estimate)' : 'close 45%, mid 35%, long 20%';
+      document.getElementById('ttkFormula').textContent = `actual kill time with misses, ${wz ? 'over the distances each gun is used at (an estimate)' : 'close 45%, mid 35%, long 20%'}. Fights stop at 2 s.`;
+      document.getElementById('scoreFormula').textContent = 'AR and LMG: TTK. SMG: TTK 70%, mobility 20%, damage/clip 5%, accuracy 5%.';
       const hpEl = document.getElementById('hpSelect');
       hpEl.innerHTML = cfg.hpOptions.map(opt =>
         `<option value="${opt.value}" ${opt.value === state.targetHp ? 'selected' : ''}>${opt.label}</option>`
@@ -1197,12 +1282,37 @@
         recPill = `<span class="px-1.5 py-0.5 rounded text-[11px] font-mono bg-[var(--secondary)] text-[var(--muted-foreground)]" title="${escapeHtml(noWallRecoilNote(w))}">Recoil: Gunsmith only</span>`;
       }
       const buildPill = w.loadout?.calculated && state.statView === 'build'
-        ? '<span class="px-1.5 py-0.5 rounded text-[11px] font-mono bg-[var(--secondary)] text-[var(--muted-foreground)]" title="Added up from each part\'s Warzone numbers, because the published totals were wrong">Build: calculated</span>' : '';
+        ? '<span class="px-1.5 py-0.5 rounded text-[11px] font-mono bg-[var(--secondary)] text-[var(--muted-foreground)]" title="Added up from each part\'s Warzone numbers">Build: calculated</span>' : '';
       return `<div class="flex flex-wrap items-center gap-1">${statPill}${recPill}${buildPill}</div>`;
     }
 
+    const killShare = w => _FIGHT_RANGE.share[w.slug]?.[state.fights === 'br' ? 0 : 1];
+    // The guns with the most kills on GGRanked, five at most so there is room to add one
+    const topGuns = (category, mode = state.mode) => WEAPONS.filter(w => w.mode === mode && w.category === category && !isSavedBuild(w) && killShare(w))
+      .sort((a, b) => killShare(b) - killShare(a)).slice(0, 5).map(w => w.id);
+    const isTopPicked = c => { const ids = topGuns(c); return ids.length === state.selectedIds.length && ids.every(id => state.selectedIds.includes(id)); };
+
+    function renderPresets() {
+      const row = document.getElementById('presetRow');
+      const held = row.contains(document.activeElement) ? document.activeElement.dataset.preset : null;
+      row.innerHTML = ['AR', 'SMG', 'LMG'].map(c => {
+        const on = isTopPicked(c);
+        return `<button type="button" data-preset="${c}" aria-pressed="${on}" title="Most kills on GGRanked. Replaces the guns in the comparison." class="px-3 py-2 rounded-lg border transition ${on
+          ? 'bg-[var(--secondary)] text-[var(--foreground)] border-[var(--foreground)] font-medium'
+          : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'}">Top ${c}s</button>`;
+      }).join('');
+      row.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.selectedIds = topGuns(b.dataset.preset);
+        state.statView = 'build';
+        opt.message = '';
+        renderAll();
+      }));
+      if (held) row.querySelector(`[data-preset="${held}"]`).focus({ preventScroll: true });
+    }
+
     function renderWeaponTray() {
-      const pool = getModeWeapons();
+      renderPresets();
+      const pool = getScoringPool();
       const selected = getSelectedWeapons();
       document.getElementById('selectedCount').textContent = String(selected.length);
 
@@ -1219,14 +1329,14 @@
           : '<div class="text-[11px] text-[var(--muted-foreground)]">No attachments</div>';
 
         const tier = w.provenance?.dataTier;
-        const source = tier === 'user_ingame_primary' ? '★ Your data' : tier === 'user_partial_mp' ? '★ Your fire rate and recoil' : w.provenance ? 'Public data' : w.popular ? `GGRanked · ${w.popular.share}% of its kills` : isSavedBuild(w) ? 'Your build' : 'Custom';
+        const source = w.popularShare && state.statView === 'build' ? `Popular 1 · ${w.popularShare}% of kills` : tier === 'user_ingame_primary' ? '★ Your data' : tier === 'user_partial_mp' ? '★ Your fire rate and recoil' : w.provenance ? 'Public data' : w.popular ? `${w.popular.name} · ${w.popular.share}% of kills` : isSavedBuild(w) ? 'Your build' : 'Custom';
         return `
           <div class="flex items-start gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] p-2">
             <details data-gun="${escapeHtml(w.id)}" class="flex-1 min-w-0" ${state.openGuns.has(w.id) ? 'open' : ''}>
               <summary class="cursor-pointer select-none list-none flex items-center gap-2 py-0.5">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>
                 <span class="flex-1 min-w-0"><span class="block font-semibold text-sm truncate">${escapeHtml(w.name)}</span><span class="block text-[11px] text-[var(--muted-foreground)] truncate">${source}</span></span>
-                <span class="text-xs tabular shrink-0"><strong>${scores.overall}</strong><span class="text-[var(--muted-foreground)]">/100</span></span>
+                <span class="text-xs tabular shrink-0"><strong data-overall="${escapeHtml(w.id)}">${scoreText(scores.overall)}</strong><span class="text-[var(--muted-foreground)]">/100</span></span>
               </summary>
               <div class="space-y-2 pt-2 text-xs">
                 ${buildPickerHtml(w)}
@@ -1270,7 +1380,7 @@
       if (builds.length < 2) return '';
       return `<label class="flex items-center gap-2"><span class="text-[var(--muted-foreground)]">Build</span><select data-swapbuild="${escapeHtml(w.id)}" aria-label="Build for ${escapeHtml(w.name)}" class="${UI.field} flex-1 min-w-0">${builds.map(x => {
         const b = buildById(x.id);
-        return `<option value="${escapeHtml(x.id)}" ${x.id === w.id ? 'selected' : state.selectedIds.includes(x.id) ? 'disabled' : ''}>${escapeHtml(b ? b.name + (b.rank ? ` · ${b.share}% of its kills` : '') : 'Meta build')}</option>`;
+        return `<option value="${escapeHtml(x.id)}" ${x.id === w.id ? 'selected' : state.selectedIds.includes(x.id) ? 'disabled' : ''}>${escapeHtml(b ? b.name + (b.rank ? ` · ${b.share}% of its kills` : '') : stdLabel(w))}</option>`;
       }).join('')}</select></label>`;
     }
 
@@ -1285,22 +1395,22 @@
         s: activeStats(w),
         color: cssColor(CHART_VARS[idx]),
         scores: computePillarScores(w, pool),
-        avgTtk: averageTtk(w),
+        actualTtk: actualTtk(w),
         effClip: computeEffectiveMagDamage(w)
       }));
 
-      const bestTtk = [...withIdx].sort((a, b) => a.avgTtk - b.avgTtk)[0];
+      const bestTtk = [...withIdx].sort((a, b) => a.actualTtk - b.actualTtk)[0];
       const bestMob = [...withIdx].sort((a, b) => b.scores.mobilityScore - a.scores.mobilityScore)[0];
       const bestAcc = [...withIdx].sort((a, b) => b.scores.accuracyScore - a.scores.accuracyScore)[0];
       const bestClip = [...withIdx].sort((a, b) => b.effClip - a.effClip)[0];
 
       const cards = [
         {
-          pillar: 'Fastest Average TTK',
+          pillar: 'Fastest Actual TTK',
           winner: bestTtk.w.name,
           color: bestTtk.color,
-          stat: `${Math.round(bestTtk.avgTtk)} ms`,
-          sub: fightMeanM(bestTtk.w) ? `Used at about ${Math.round(fightMeanM(bestTtk.w))} m · estimate` : `${bestTtk.s.rpm} RPM`
+          stat: msText(bestTtk.actualTtk),
+          sub: engageText() || 'Misses included'
         },
         {
           pillar: 'Top Mobility',
@@ -1351,7 +1461,7 @@
       const cy = size / 2;
       const radius = 92;
       const axes = [
-        { key: 'ttkScore', label: 'TTK Speed', angle: -Math.PI / 2 },
+        { key: 'ttkScore', label: 'Actual TTK', angle: -Math.PI / 2 },
         { key: 'mobilityScore', label: 'Mobility', angle: 0 },
         { key: 'clipScore', label: 'Damage/Clip', angle: Math.PI / 2 },
         { key: 'accuracyScore', label: 'Accuracy', angle: Math.PI }
@@ -1380,11 +1490,11 @@
         const scores = computePillarScores(w, pool);
         const color = cssColor(CHART_VARS[idx]);
         const pts = axes.map(a => {
-          const val = (scores[a.key] / 100) * radius;
+          const val = ((scores[a.key] || 0) / 100) * radius;
           return `${(cx + Math.cos(a.angle) * val).toFixed(1)},${(cy + Math.sin(a.angle) * val).toFixed(1)}`;
         }).join(' ');
         const dots = axes.map(a => {
-          const val = (scores[a.key] / 100) * radius;
+          const val = ((scores[a.key] || 0) / 100) * radius;
           return `<circle cx="${(cx + Math.cos(a.angle) * val).toFixed(1)}" cy="${(cy + Math.sin(a.angle) * val).toFixed(1)}" r="3.5" fill="${color}" />`;
         }).join('');
         return `
@@ -1404,8 +1514,9 @@
       `;
 
       rowsEl.innerHTML = `
-        <div class="grid gap-1 text-xs text-[var(--muted-foreground)] pb-1" style="display:grid;grid-template-columns:minmax(0,2.4fr) repeat(4,minmax(0,1fr))">
+        <div class="grid gap-1 text-xs text-[var(--muted-foreground)] pb-1" style="display:grid;grid-template-columns:minmax(0,2.4fr) repeat(5,minmax(0,1fr))">
           <span>Weapon</span>
+          <span class="text-right">Score</span>
           <span class="text-right">TTK</span>
           <span class="text-right">Mob</span>
           <span class="text-right">Acc</span>
@@ -1415,12 +1526,13 @@
         const s = computePillarScores(w, pool);
         const color = cssColor(CHART_VARS[idx]);
         return `
-          <div class="grid gap-1 text-xs items-center tabular" style="display:grid;grid-template-columns:minmax(0,2.4fr) repeat(4,minmax(0,1fr))">
+          <div class="grid gap-1 text-xs items-center tabular" style="display:grid;grid-template-columns:minmax(0,2.4fr) repeat(5,minmax(0,1fr))">
             <span class="flex items-center gap-1.5 truncate font-medium">
               <span class="w-2 h-2 rounded-full shrink-0" style="background:${color}"></span>
-              <span class="min-w-0"><span class="block truncate">${escapeHtml(w.name)}</span><span class="block truncate font-normal text-[var(--muted-foreground)]">${Math.round(averageTtk(w))} ms${fightMeanM(w) ? ` · ~${Math.round(fightMeanM(w))} m` : ''}</span></span>
+              <span class="truncate">${escapeHtml(w.name)}</span>
             </span>
-            <span class="text-right font-mono">${s.ttkScore}</span>
+            <span class="text-right font-mono font-semibold">${scoreText(s.overall)}</span>
+            <span class="text-right font-mono">${scoreText(s.ttkScore)}</span>
             <span class="text-right font-mono">${s.mobilityScore}</span>
             <span class="text-right font-mono">${s.accuracyScore}</span>
             <span class="text-right font-mono">${s.clipScore}</span>
@@ -1831,11 +1943,11 @@
       [RECOIL]: [['Climb', 'Climb', ' sl', 2], ['Drift', 'Drift', ' sl', 2], ['ADS vertical recoil', 'Recoil up', ' °/s', 1], ['ADS horizontal recoil', 'Recoil side', ' °/s', 1], ['ADS vertical gun kick', 'Kick up', ' °/s', 1],
         ['ADS horizontal gun kick', 'Kick side', ' °/s', 1], ['ADS Idle Sway', 'Sway', ' °/s', 2], ['ADS Gun Bob', 'Gun bob', '°', 2], ['Hip Vertical Recoil', 'Hip up', ' °/s', 1],
         ['Hip Horizontal Recoil', 'Hip side', ' °/s', 1], ['Flinch Received', 'Flinch', 'x', 2], ['Bullet velocity', 'Velocity', ' m/s', 0]],
-      [KILLTIME]: [['Average TTK', 'Average TTK', ' ms', 0], ['Close TTK (', 'Close TTK', ' ms', 0], ['Mid TTK', 'Mid TTK', ' ms', 0], ['Long TTK', 'Long TTK', ' ms', 0], ['Close TTK, stomach', 'Stomach TTK', ' ms', 0],
+      [KILLTIME]: [['Actual TTK', 'Actual TTK', ' ms', 0], ['Close TTK (', 'Close TTK', ' ms', 0], ['Mid TTK', 'Mid TTK', ' ms', 0], ['Long TTK', 'Long TTK', ' ms', 0], ['Close TTK, stomach', 'Stomach TTK', ' ms', 0],
         ['Close damage', 'Chest damage', '', 0], ['Fire Rate', 'Fire rate', ' RPM', 0], ['Bullet Penetration', 'Penetration', ' in', 0], ['Flinch Infliction', 'Flinch dealt', 'x', 2],
         ['Chest damage by range', 'Damage range', ' m', 1]]
     };
-    const RADAR_LEAD = { [MAGAZINE]: '', [MOBILITY]: 'Mobility', [RECOIL]: 'Accuracy', [KILLTIME]: 'Average TTK' }; // the first row, listed beside the chart
+    const RADAR_LEAD = { [MAGAZINE]: '', [MOBILITY]: 'Mobility', [RECOIL]: 'Accuracy', [KILLTIME]: 'Actual TTK' }; // the first row, listed beside the chart
     function groupRadar(title, rows, selected, pool) {
       const narrow = window.innerWidth < 640;
       const W = narrow ? 360 : 560, H = narrow ? 252 : 420, cx = W / 2, cy = H / 2, radius = narrow ? 82 : 165;
@@ -1998,7 +2110,8 @@
         {
           title: KILLTIME,
           rows: [
-            { label: `Average TTK at its usual ranges${state.mode === 'mw4_wz' ? '' : ' (close to long)'}`, val: w => Math.round(averageTtk(w)), fmt: v => `${v} ms`, best: 'min' },
+            { label: 'Actual TTK, misses included (at its usual ranges)', val: actualTtk, fmt: msText, best: 'min' },
+            { label: `Average TTK if every shot hits${state.mode === 'mw4_wz' ? '' : ' (close to long)'}`, val: w => Math.round(averageTtk(w)), fmt: v => `${v} ms`, best: 'min' },
             { label: `Close TTK (Active Mix · ${state.targetHp} HP)`, val: w => computeTtkAtDistance(w, 6, state.targetHp, state.includeAds, state.includeBv).ttkMs, fmt: v => `${v} ms`, best: 'min' },
             { label: `Mid TTK (Active Mix · ${state.targetHp} HP)`, val: w => computeTtkAtDistance(w, Math.round(MODES[state.mode].maxRangeM * 0.45), state.targetHp, state.includeAds, state.includeBv).ttkMs, fmt: v => `${v} ms`, best: 'min' },
             { label: `Long TTK (Active Mix · ${state.targetHp} HP)`, val: w => computeTtkAtDistance(w, Math.round(MODES[state.mode].maxRangeM * 0.85), state.targetHp, state.includeAds, state.includeBv).ttkMs, fmt: v => `${v} ms`, best: 'min' },
@@ -2022,10 +2135,10 @@
       const labelAll = () => { allBtn.textContent = groups.every(g => openGroup(g.title)) ? 'Close all' : 'Open all'; };
       if (!frames().length) {
         const box = (key, slots) => `<div id="statsSettings-${key}" class="mt-3 rounded-lg border border-[var(--border)] p-3 text-xs space-y-3"><div class="flex flex-wrap items-center gap-x-6 gap-y-3">${slots.map(s => `<div data-slot="${s}" class="min-w-0 max-w-full empty:hidden"></div>`).join('')}</div><div data-slot="mix"></div>${
-          key === 'kill' ? '<p id="sharedSettingsNote" class="hidden text-[var(--muted-foreground)]">Health and where shots land are set under Magazine, above.</p>' : ''}</div>`;
+          key === 'kill' ? '<p id="sharedSettingsNote" class="hidden text-[var(--muted-foreground)]">Health and where shots land are set under Magazine, above.</p><p data-engage class="text-xs text-[var(--muted-foreground)] tabular empty:hidden"></p>' : ''}</div>`;
         wrap.innerHTML = '<div id="matrixLegend"></div>' + groups.map(g => `<details data-group="${escapeHtml(g.title)}" class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3">
           <summary class="cursor-pointer select-none text-sm font-semibold">${escapeHtml(g.title)}</summary>${
-          g.title === MAGAZINE ? box('mag', ['landed', 'health']) : g.title === KILLTIME ? box('kill', ['fights', 'health', 'timing']) : ''}<div data-groupbody></div></details>`).join('');
+          g.title === MAGAZINE ? box('mag', ['landed', 'health']) : g.title === KILLTIME ? box('kill', ['health', 'timing']) : ''}<div data-groupbody></div></details>`).join('');
         frames().forEach(d => d.addEventListener('toggle', () => {
           state.openGroups[d.open ? 'add' : 'delete'](d.dataset.group);
           labelAll();
@@ -2767,7 +2880,7 @@
         pullCm: (pullSum / typicalShots) * toCm,
         wobbleCm: (wobbleSum / typicalShots) * toCm
       };
-      if (trials === DIST_FIGHTS) return { ...res, times, extraMs }; // boiled down and kept by distancePoint instead
+      if (trials === DIST_FIGHTS || trials === SCORE_FIGHTS) return { ...res, times, extraMs }; // boiled down and kept by distancePoint instead
       if (_gunSimCache.size > 400) _gunSimCache.clear();
       _gunSimCache.set(key, res);
       return res;
@@ -3129,6 +3242,7 @@
     }
 
     function renderMonteCarloSection() {
+      updateActualTtk();
       if (state.builds) renderBuildTable();
       const selected = getSelectedWeapons();
       const targetEl = document.getElementById('mcTargetContainer');
@@ -3447,6 +3561,7 @@
       renderMonteCarloSection();
       renderRecoilPlot();
       renderStatMatrix();
+      showEngage();
     }
 
     // ---- Build optimizer ------------------------------------------------------------------------
@@ -3540,22 +3655,26 @@
 
     const attKey = (gunId, slot, name) => `${gunId}|${slot}|${name.toUpperCase()}`;
     const isSavedBuild = w => Boolean(w.savedBuildId); // saved by the user, or a popular build
-    const popularBuilds = w => (w.mode === 'mw4_wz' && _POPULAR.g[w.slug] || []).map(([rank, share, atts], i) => (
+    const allPopular = w => (w.mode === 'mw4_wz' && _POPULAR.g[w.slug] || []).map(([rank, share, atts], i) => (
       { id: `pop-${w.slug}-${rank}`, gunId: w.id, rank, share, name: `Popular ${i + 1}`, atts: atts.map(([slot, name]) => ({ slot, name })) }));
+    const popularBuilds = w => allPopular(w).slice(w.anchor ? 1 : 0); // the first one is the gun's own build
+    const stdLabel = w => (WEAPONS.find(x => x.id === (buildById(w.id)?.gunId || w.id)) || w).anchor ? 'Popular 1' : 'Meta build';
     const buildById = id => savedBuilds[id] || WEAPONS.find(w => w.id === id)?.popular;
     const optGun = () => WEAPONS.find(w => w.id === opt.gunId);
     const metaAtts = w => (w.loadout?.attachments || []).map(a => ({ slot: a.slot, name: a.name }));
+    // The finished build whose totals were published: what other builds are worked out from, never shown itself in Warzone
+    const anchorOf = w => w.anchor || { stats: w.build, atts: metaAtts(w) };
     const optGuns = () => getModeWeapons().filter(w => !isSavedBuild(w) && w.base && w.build && w.slug);
     const roundTo = (v, dp) => Number(v.toFixed(dp));
     // An Apex that changes damage or fire mode can't be described by percentages
-    const apexChangesDamage = w => w.base.rpm !== w.build.rpm;
+    const apexChangesDamage = w => w.base.rpm !== anchorOf(w).stats.rpm;
 
     // Every attachment known for this gun: from its Warzone and Multiplayer meta builds and its attachment list
     function knownAttachments(w) {
       const map = new Map();
       const add = (slot, name) => { const k = attKey(w.id, slot, name); if (!map.has(k)) map.set(k, { slot, name }); };
-      metaAtts(w).forEach(a => add(a.slot, a.name));
-      WEAPONS.filter(x => x.slug === w.slug && x.id !== w.id && !isSavedBuild(x)).forEach(x => metaAtts(x).forEach(a => add(a.slot, a.name)));
+      [...metaAtts(w), ...anchorOf(w).atts].forEach(a => add(a.slot, a.name));
+      WEAPONS.filter(x => x.slug === w.slug && x.id !== w.id && !isSavedBuild(x)).forEach(x => anchorOf(x).atts.forEach(a => add(a.slot, a.name)));
       (attData(w)?.atts || []).forEach(a => add(a[0], a[1]));
       return [...map.values()];
     }
@@ -3574,13 +3693,13 @@
       return null;
     }
 
-    // Stats for a set of attachments. Works from whichever finished gun is fewest changes away: the meta build, whose
+    // Stats for a set of attachments. Works from whichever finished gun is fewest changes away: the published build, whose
     // totals are known exactly, or the bare gun. Returns { stats } or { missing: [attachments whose numbers are needed] }.
     function computeBuildStats(w, atts, fields = ATT_FIELDS) {
       const has = (list, a) => list.some(b => attKey(w.id, b.slot, b.name) === attKey(w.id, a.slot, a.name));
-      const meta = metaAtts(w);
+      const { stats: published, atts: meta } = anchorOf(w);
       const from = [
-        { stats: w.build, added: atts.filter(a => !has(meta, a)), removed: meta.filter(a => !has(atts, a)) },
+        { stats: published, added: atts.filter(a => !has(meta, a)), removed: meta.filter(a => !has(atts, a)) },
         { stats: w.base, added: atts, removed: [] }
       ];
       from.sort((a, b) => a.added.length + a.removed.length - b.added.length - b.removed.length);
@@ -3713,6 +3832,19 @@
       savedBuilds[b.id] = { id: b.id, gunId: String(b.gunId), name: b.name, atts: b.atts.filter(a => a && isName(a.name) && ATT_SLOTS.includes(a.slot)).map(a => ({ slot: a.slot, name: a.name })) };
     }
 
+    // In Warzone every gun comes with its most used build on GGRanked (owner's choice, 2027-01-01)
+    function usePopularBuilds() {
+      for (const w of WEAPONS.filter(x => x.mode === 'mw4_wz' && !isSavedBuild(x))) {
+        const top = allPopular(w)[0];
+        const stats = top && computeBuildStats(w, top.atts)?.stats;
+        if (!stats) continue;
+        const rank = Object.entries(_FIGHT_RANGE.share).filter(([slug, v]) => v[1] >= _FIGHT_RANGE.share[w.slug][1] && WEAPONS.some(x => x.slug === slug && x.category === w.category)).length;
+        const gun = makeBuildWeapon(w, stats, top.atts, w.id, w.name);
+        Object.assign(w, gun, { provenance: w.provenance, anchor: anchorOf(w), popularShare: top.share, classRank: `#${rank} ${w.category}`, tier: 'by kills on GGRanked', role: 'Most popular build',
+          loadout: { ...gun.loadout, playstyle: 'Most popular build' } });
+      }
+    }
+
     // Rebuild every saved build's gun entry, so a change in the data reaches the comparison too
     function syncSavedBuilds() {
       const made = [];
@@ -3813,7 +3945,7 @@
       const scored = [{ a: null, g: gain(null), h: 0 }, ...list.filter(a => effectOf(w, a.slot, a.name)).map(a => ({ a, g: gain(a), h: handling(a) }))];
       const beaten = (x, i) => scored.some((y, j) => j !== i && y.g.every((v, k) => v >= x.g[k]) && (y.g.some((v, k) => v > x.g[k]) || y.h > x.h || (y.h === x.h && j < i)));
       // Parts without numbers only matter while they stay on the meta build
-      const unknownMeta = metaAtts(w).filter(m => m.slot === slot && !effectOf(w, m.slot, m.name));
+      const unknownMeta = anchorOf(w).atts.filter(m => m.slot === slot && !effectOf(w, m.slot, m.name));
       return [...scored.filter((x, i) => x.a && !beaten(x, i)).map(x => x.a), ...unknownMeta];
     }
 
@@ -3895,7 +4027,7 @@
       const draft = pickedAtts();
       const list = [
         { key: 'bare', label: 'Bare gun', atts: [], gun: { ...w, id: `${w.id}-bare`, build: w.base, ...w.base, buildNote: 'No attachments', loadout: { ...w.loadout, attachments: [], codmunityBuildCode: '—' }, recoilPattern: { ...w.recoilPattern, loadout: w.recoilPattern?.base } } },
-        { key: 'meta', label: 'Meta build', atts: meta, gun: w },
+        { key: 'meta', label: stdLabel(w), atts: meta, gun: w },
         ...Object.values(savedBuilds).filter(b => b.gunId === w.id).map(b => ({ key: b.id, label: b.name, atts: b.atts, gun: WEAPONS.find(x => x.id === b.id) })).filter(b => b.gun),
         ...popularBuilds(w).map((b, i) => ({ key: `popular-${i + 1}`, label: b.name, popular: true, atts: b.atts, gun: WEAPONS.find(x => x.id === b.id) })).filter(b => b.gun)
       ];
@@ -3912,7 +4044,7 @@
         const { stats } = computeBuildStats(w, draft);
         if (stats) list.splice(2, 0, { key: 'draft', label: 'This build', atts: draft, current: true, gun: makeBuildWeapon(w, stats, draft, `draft-${hashText(w.id + JSON.stringify(stats))}`, w.name) });
       }
-      return list.map(b => ({ ...b, stats: b.gun.build, gun: { ...b.gun, name: b.label, classRank: b.key === 'bare' ? 'BARE' : b.key === 'meta' ? 'META' : b.popular ? 'POPULAR' : 'MY BUILD' } }));
+      return list.map(b => ({ ...b, stats: b.gun.build, gun: { ...b.gun, name: b.label, classRank: b.key === 'bare' ? 'BARE' : b.key === 'meta' ? (w.anchor ? 'POPULAR' : 'META') : b.popular ? 'POPULAR' : 'MY BUILD' } }));
     }
     const shownBuilds = w => {
       const list = gunBuilds(w).filter(b => b.current || !opt.hidden.has(b.key));
@@ -4065,7 +4197,7 @@
     const customPick = () => opt.mine && !onOptimizer() ? customGuns().find(w => w.id === opt.customId) : null;
     // Every ready-made build of a gun. `id` is its entry in the comparison; the bare gun has none until it is saved.
     function readyBuilds(w) {
-      const meta = { key: 'meta', label: 'Meta', id: w.id, ids: [w.id], atts: metaAtts(w) };
+      const meta = { key: 'meta', label: w.anchor ? 'Popular 1' : 'Meta', id: w.id, ids: [w.id], atts: metaAtts(w), title: w.popularShare ? `${w.popularShare}% of this gun's kills on GGRanked, 7 days to ${_POPULAR.until}` : '' };
       const popular = popularBuilds(w).map(b => ({ key: b.id, label: b.name, id: b.id, ids: [b.id], atts: b.atts, title: `${b.share}% of this gun's kills on GGRanked, 7 days to ${_POPULAR.until}` }));
       // A popular build with the meta's parts is the meta build, so the two share a button
       const same = popular.filter(b => sameParts(w, b.atts, meta.atts));
@@ -4090,9 +4222,7 @@
         : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'}">${escapeHtml(label)}</button>`;
       const row = (label, chips) => `<div role="group" aria-label="${label}" class="space-y-1.5"><div class="text-[var(--muted-foreground)]">${label}</div><div class="flex flex-wrap gap-1.5">${chips.join('')}</div></div>`;
       const gunName = id => WEAPONS.find(x => x.id === id)?.name || '';
-      const isPicked = ids => ids.length === state.selectedIds.length && ids.every(id => state.selectedIds.includes(id));
       return `<div class="space-y-4 text-xs">
-        ${onOptimizer() ? '' : row('Presets', MODES[state.mode].presets.map((p, i) => chip(`data-preset="${i}"`, p.label, isPicked(p.ids), 'Replaces the guns in the comparison')))}
         ${row('Class', [...['AR', 'SMG', 'LMG'].map(c => chip(`data-pickclass="${c}"`, c, !showMine && w.category === c)),
           ...(mine.length + custom.length ? [chip('data-pickclass="MINE"', `Yours (${mine.length + custom.length})`, showMine)] : [])])}
         ${showMine
@@ -4126,12 +4256,6 @@
         if (b) pickBuild(WEAPONS.find(x => x.id === b.gunId), b.atts, b.name);
         else { opt.customId = id; opt.message = ''; }
       };
-      page.querySelectorAll('[data-preset]').forEach(el => el.addEventListener('click', () => {
-        state.selectedIds = [...MODES[state.mode].presets[el.dataset.preset].ids];
-        opt.message = '';
-        renderAll();
-        document.querySelector(`[data-preset="${el.dataset.preset}"]`)?.focus({ preventScroll: true });
-      }));
       on('pickclass', c => {
         opt.mine = c === 'MINE';
         if (opt.mine) pickMine(myBuilds().find(b => b.gunId === w.id)?.id || myBuilds()[0]?.id || customGuns()[0].id);
@@ -4200,7 +4324,7 @@
             <button type="button" id="openOptimizer" class="${UI.btn} text-xs">Open in optimizer</button>
           </div>
         </details>`}
-        ${custom || stats ? '' : `<p class="text-xs text-[var(--warning)]">${blocked ? "This Apex can't be changed here. Pick the meta build." : `No numbers yet for ${missing.map(a => escapeHtml(a.name)).join(', ')}. Pick another part.`}</p>`}
+        ${custom || stats ? '' : `<p class="text-xs text-[var(--warning)]">${blocked ? "This Apex can't be changed here. Pick a ready-made build." : `No numbers yet for ${missing.map(a => escapeHtml(a.name)).join(', ')}. Pick another part.`}</p>`}
         <div class="flex flex-wrap items-center gap-2 text-xs">${ready?.id
           ? `<button type="button" id="addGun" class="${UI.main}" ${added || full ? 'disabled' : ''}>${added ? 'In the comparison' : 'Add to comparison'}</button>${full && !added ? '<span class="text-[var(--muted-foreground)]">6 is the limit. Remove a gun first.</span>' : ''}`
           : `<input id="optName" maxlength="40" placeholder="${escapeHtml(defaultName(w))}" aria-label="Build name" value="${escapeHtml(opt.name)}" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] w-40" />
@@ -4246,7 +4370,6 @@
           <p class="text-xs text-[var(--muted-foreground)]">${attData(w)
             ? `Numbers from <a href="https://codcentral.net/mw4-weapons/" target="_blank" rel="noopener" class="underline">COD Central</a> and <a href="https://codloadout.gitlab.io/mw4/" target="_blank" rel="noopener" class="underline">COD Loadout</a>${w.mode === 'mw4_wz' ? ` (multiplayer), then <a href="https://ggranked.com/games/call-of-duty-warzone/meta/weapons" target="_blank" rel="noopener" class="underline">GGRanked</a>${attData(w).fromApp.length ? `${attData(w).fromOwner ? ',' : ' and'} the CODMunity app` : ''}${attData(w).fromOwner ? ' and your own game' : ''} for Warzone. Popular builds: GGRanked, 7 days to ${_POPULAR.until}` : ''}.`
             : `Swapping a part needs numbers for both the old and new one.`}</p>
-          ${w.loadout?.calculated ? '<p class="text-xs text-[var(--muted-foreground)]">Meta build: calculated from Warzone part numbers.</p>' : ''}
         </section>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -4261,7 +4384,7 @@
                 <input id="optRange" type="range" min="1" max="${MODES[state.mode].maxRangeM}" value="${state.mcDistM}" class="w-28" /><span id="optRangeLabel" class="font-mono font-semibold tabular w-9">${state.mcDistM}m</span></label>
             </div>
             ${res.stats ? '' : `<div class="rounded-lg border border-[var(--warning)] p-3 text-xs space-y-2"><p>${res.blocked
-              ? 'This Apex can\'t be changed here. Pick the meta build.'
+              ? 'This Apex can\'t be changed here. Pick a ready-made build.'
               : `No numbers yet for ${res.missing.map(a => escapeHtml(a.name)).join(', ')}. Pick another part.`}</p></div>`}
             <div class="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Builds to compare"><span class="text-[var(--muted-foreground)]">Compare:</span>${all.map(b => {
               const on = shown.some(x => x.key === b.key);
@@ -4285,7 +4408,7 @@
 
         <section class="${card}" aria-label="Attachment adjustments">
           <h2 class="text-lg font-semibold tracking-tight">Attachment adjustments</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Changes against the bare gun. Meta build keeps its published totals.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Changes against the bare gun.</p>
           <div class="space-y-2">${shown.filter(b => b.atts.length).map(b => adjustmentTable(w, b)).join('') || '<p class="text-xs text-[var(--muted-foreground)]">No attachments picked yet.</p>'}</div>
         </section>
 
@@ -4522,10 +4645,6 @@
 
     // Events
     ['compare', 'optimizer'].forEach(p => document.getElementById(`${p}Tab`).addEventListener('click', () => showPage(p)));
-    document.getElementById('fightsSelect').addEventListener('change', e => {
-      state.fights = e.target.value;
-      renderAll();
-    });
     document.getElementById('hpSelect').addEventListener('change', e => {
       state.targetHp = Number(e.target.value);
       renderPillarWinners();
@@ -4784,6 +4903,8 @@
       }
     });
 
+    usePopularBuilds();
+    state.selectedIds = topGuns('AR');
     window.addEventListener('themechange', renderAll);
     renderAll();
     showTab(state.tab);

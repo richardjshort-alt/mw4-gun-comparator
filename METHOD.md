@@ -22,17 +22,28 @@ Recoil trajectories are GGRanked's sprays of the bare gun, turned into wall slat
 
 How the sprays were checked (`validate_sprays.py`): GGRanked measures in degrees and your wall in slats. Your five traces give 1.59 to 1.64 slats per degree, so one scale (1.62) fits them all. With that scale, six guns that played no part in setting it land within 5% of CODMunity's recorded climb on average (worst 10%) and 0.4 slats of its drift. Scaled by CODMunity's listed builds, they land within 10% of its recorded builds (worst 16%). Running your AXION and M4 on GGRanked's sprays instead of your traces gives the same kill time at 25 m to within 5 ms. HAN 86, PATRIOT XMR and KASTOV 762 differ by 39 to 67 ms, mostly because GGRanked also knows when each shot lands on the path.
 
-## Average TTK and the TTK score
+## Actual TTK and the main score
 
-In Warzone, each gun's TTK is averaged over the distances that gun is used at, and the TTK score ranks those averages. The distances are an **estimate**. No site, and neither Raven nor Activision, was found to publish how far away Warzone kills happen (searched 2027-01-01).
+**Actual TTK** is the simulated kill time, misses and reloads included, averaged over the distances each gun is used at. Each Warzone gun runs 400 fights at 7 distances. A fight longer than 2 seconds counts as 2 seconds, because by then someone has usually got away or joined in. Without that limit, a few hopeless long-range fights decide an SMG's average.
 
-What the estimate uses (`data/engagement_ranges.json`):
+The main score (the owner's weights, 2027-01-01):
+
+- **AR and LMG:** actual TTK alone. Accuracy already counts inside it.
+- **SMG:** actual TTK 70%, mobility 20%, damage per clip 5%, accuracy 5%.
+
+TTK is scored against all 18 guns. Skill, health and aim settings carry over from the other pages.
+
+A gun used at longer range gets a slower average for it. HAN 86 and CRONEN OSPREY score about 16 points lower than they would against the best gun at the same distances.
+
+### How far away fights happen
+
+An **estimate**. No site, and neither Raven nor Activision, was found to publish how far away Warzone kills happen (searched 2027-01-01). Inputs are in `data/engagement_ranges.json`:
 
 1. **Class averages from PUBG match records:** ARs about 26 m, SMGs 17 m, LMGs 31 m. It is another battle royale, so treat these as a stand-in.
 2. **GGRanked's Warzone kill shares:** a gun with a bigger share of kills in Battle Royale than in Resurgence is used further out. SMGs take 25% of Battle Royale kills and 35% of Resurgence kills. The two class averages turn that ratio into metres. Guns with few kills stay near their class average. It is one day of matches, and what a gun's players prefer can move it too.
 3. **Resurgence is 8% closer** than Battle Royale for the same gun, from PUBG's small map against its large one.
 4. Distances spread around the average with a long tail (gamma, shape 2), from 1 to 80 m.
 
-One check on classes that played no part in setting the scale: the method puts shotguns at 11 m, where PUBG measured 8 m. If every distance were 30% wrong, the five best guns would be almost the same, but SMG scores would move by up to about 20 points.
+One check on classes that played no part in setting the scale: the method puts shotguns at 11 m, where PUBG measured 8 m. SMG scores are the most sensitive to an error here.
 
 Multiplayer has no such data and still uses 6 m (45%), 25 m (35%) and 47 m (20%).
