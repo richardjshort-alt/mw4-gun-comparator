@@ -42,7 +42,7 @@ BRACKET = ["startM", "endM", "head", "neck", "upperChest", "lowerBody",
 
 # Fields sent to the page, and fields deliberately left out to keep it small. A field in neither
 # list stops the sync, so new data can never go missing from the page without anyone noticing.
-LOADOUT = (["playstyle", "updatedAt", "attachmentCount", "codmunityBuildCode"], ["attachments"])
+LOADOUT = (["playstyle", "updatedAt", "attachmentCount", "codmunityBuildCode", "calculated"], ["attachments"])
 ATTACHMENT = (["slot", "name", "level", "isApex"], ["slotKey"])
 RECOIL = (["captured", "status", "capturedDate", "bulletsCompared", "sourceUrl", "base", "loadout",
            "wallTrace"], ["note"])
@@ -119,10 +119,9 @@ def attachment_block():
                 for a in g["attachments"]]
         wz = g["warzone"]
         rows.append(f'"{slug}":' + dump([atts, g["conflicts"], {c["name"]: {**c["effect"], **c.get("fromGGRanked", {})} for c in wz["changes"]},
-                                         wz["checkedBarrels"], wz.get("buildLeavesOut", []),
+                                         wz["checkedBarrels"],
                                          int(any(c.get("fromOwner") for c in wz["changes"])),
-                                         [c["name"] for c in wz["changes"] if c.get("fromApp")],
-                                         int(bool(wz.get("buildLeavesOut") or wz.get("buildUsesMultiplayer")))]))
+                                         [c["name"] for c in wz["changes"] if c.get("fromApp")]]))
     return "{\n" + ",\n".join(rows) + "\n};"
 
 
