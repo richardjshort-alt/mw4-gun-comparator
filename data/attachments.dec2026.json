@@ -177,7 +177,7 @@
      { "name": "XRK Relay 7", "fromApp": true, "effect": { "adsMove": 10 } },
      { "name": "ZLR Reverb90", "fromApp": true, "effect": { "vertRecoil": -10 } },
      { "name": "Corvus LVL-40", "fromApp": true, "effect": { "horizRecoil": -15 } },
-     { "name": "XRK 09-RTAC Pro", "fromApp": true, "effect": { "velocity": -5, "vertRecoil": 6, "horizRecoil": 6 } },
+     { "name": "XRK 09-RTAC Pro", "fromApp": true, "effect": { "velocity": -5, "vertRecoil": 6, "horizRecoil": 6, "vertKick": 6, "horizKick": 6 } },
      { "name": "SA DMN-L 30\"", "fromApp": true, "effect": { "velocity": 15 } },
      { "name": "Matuzek S5-Brace", "fromApp": true, "effect": { "velocity": 7 } }
     ]
@@ -275,7 +275,7 @@
      { "name": "IO-556 Tac 18\"", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8, "velocity": 15, "range": 14 } },
      { "name": "ZLR Reverb90", "fromApp": true, "effect": { "vertRecoil": -10 } },
      { "name": "Corvus LVL-40", "fromApp": true, "effect": { "horizRecoil": -15 } },
-     { "name": "GKL-700 14\"", "fromApp": true, "effect": { "vertRecoil": 5, "horizRecoil": 5 } },
+     { "name": "GKL-700 14\"", "fromApp": true, "effect": { "vertRecoil": 5, "horizRecoil": 5, "vertKick": 5, "horizKick": 5 } },
      { "name": "RG5 Hark 10\"", "fromApp": true, "effect": { "velocity": -8 } },
      { "name": "FT Stalwart MK2", "fromApp": true, "effect": { "adsMove": -1 } },
      { "name": "Fade Tac 9L", "fromApp": true, "effect": { "adsMove": 10 } },
@@ -372,8 +372,8 @@
      { "name": "Octa-63 Comp", "fromApp": true, "effect": { "vertRecoil": -10 } },
      { "name": "EXP Undertow Gen. 2", "effect": { "velocity": 12, "range": 12 } },
      { "name": "Cronen Viel-68 Suppressor", "fromApp": true, "effect": { "velocity": 15 } },
-     { "name": "Cronen Eaglehawk 19\"", "fromApp": true, "effect": { "vertRecoil": 5, "horizRecoil": 5, "adsMove": 6 } },
-     { "name": "Bryson Longhorn 20\"", "fromApp": true, "effect": { "vertRecoil": -12, "horizRecoil": -12 } },
+     { "name": "Cronen Eaglehawk 19\"", "fromApp": true, "effect": { "vertRecoil": 5, "horizRecoil": 5, "adsMove": 6, "vertKick": 5, "horizKick": 5 } },
+     { "name": "Bryson Longhorn 20\"", "fromApp": true, "effect": { "vertRecoil": -12, "horizRecoil": -12, "vertKick": -12, "horizKick": -12 } },
      { "name": "EXP FCO-44", "fromApp": true, "effect": { "vertRecoil": -6, "horizRecoil": -6 } }
     ],
     "buildLeavesOut": [
@@ -772,7 +772,13 @@
      { "name": "FSS Crackdown", "effect": { "velocity": 12, "range": 12 } },
      { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } },
      { "name": "FSS Tac90 Grip", "effect": { "sway": -30 } },
-     { "name": "RT Outride-X 8\"", "effect": { "vertRecoil": 5, "horizRecoil": 5, "vertKick": 5, "horizKick": 5 } }
+     { "name": "RT Outride-X 8\"", "effect": { "vertRecoil": 5, "horizRecoil": 5, "vertKick": 5, "horizKick": 5 } },
+     { "name": "212 LC40 Comp", "fromApp": true, "effect": { "horizRecoil": -15 } },
+     { "name": "Haebang ORC70", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "ZLR Mag-Z 9\"", "fromApp": true, "effect": { "vertRecoil": 7, "horizRecoil": 7, "vertKick": 7, "horizKick": 7 } },
+     { "name": "ZLR Carbon-900", "fromApp": true, "effect": { "velocity": 15, "ads": 24, "adsOut": 24 } },
+     { "name": "GI-80 Milspec Stock", "fromApp": true, "effect": { "ads": 17, "adsOut": 17 } },
+     { "name": "Demo Kilo90 Stock", "fromApp": true, "effect": { "adsMove": -1 } }
     ]
    }
   },
@@ -1064,7 +1070,7 @@
      { "name": "Rockfall-900 Barrel", "effect": { "range": 23, "velocity": 10, "adsMove": -5 } },
      { "name": "TV Multical-77", "fromApp": true, "effect": { "velocity": 12 } },
      { "name": "Bryson Bullhide 90", "fromApp": true, "effect": { "vertRecoil": -10 } },
-     { "name": "Stonewall-12 Barrel", "fromApp": true, "effect": { "velocity": -8, "vertRecoil": 6, "horizRecoil": 6 } },
+     { "name": "Stonewall-12 Barrel", "fromApp": true, "effect": { "velocity": -8, "vertRecoil": 6, "horizRecoil": 6, "vertKick": 6, "horizKick": 6 } },
      { "name": "GL Block-12", "fromApp": true, "effect": { "velocity": 18 } },
      { "name": "Haebang Stal-W5", "fromApp": true, "effect": { "adsMove": -1 } },
      { "name": "GL HOX-20 Stock", "fromApp": true, "effect": { "adsMove": 10 } }
@@ -1372,7 +1378,15 @@
     "changes": [
      { "name": "FSS Crackdown", "effect": { "velocity": 12, "range": 12 } },
      { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } },
-     { "name": "FSS Tac90 Grip", "effect": { "sway": -30 } }
+     { "name": "FSS Tac90 Grip", "effect": { "sway": -30 } },
+     { "name": "Haebang ORC70", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "212 LC40 Comp", "fromApp": true, "effect": { "horizRecoil": -15 } },
+     { "name": "VB-46 Series 11", "fromApp": true, "effect": { "velocity": 15, "stf": 10 } },
+     { "name": "XRK Tango 380 Barrel", "fromApp": true, "effect": { "ads": 19, "adsOut": 19, "vertRecoil": -10, "horizRecoil": -10, "vertKick": -10, "horizKick": -10 } },
+     { "name": "RV-B V2 Barrel", "fromApp": true, "effect": { "vertRecoil": 6, "horizRecoil": 6 } },
+     { "name": "V46 R-Skel Grip", "fromApp": true, "effect": { "ads": 9, "adsOut": 9 } },
+     { "name": "EXP U-Turn Stock", "fromApp": true, "effect": { "adsMove": 7 } },
+     { "name": "EXP Defiant Stock", "fromApp": true, "effect": { "adsMove": -1 } }
     ]
    }
   },
@@ -1430,16 +1444,25 @@
     { "slot": "Ammunition", "name": "9mm Makarov Hollow Point", "kind": "", "level": 25, "effect": {} },
     { "slot": "Ammunition", "name": "9mm Makarov Overpressured", "kind": "", "effect": { "pen": -33, "flinchOut": 84 } }
    ],
-   "conflicts": [],
+   "conflicts": [
+    { "name": "Ballistarc Dreadline 80", "needsMe": "Underbarrel" }
+   ],
    "warzone": {
     "checkedBarrels": [
      "GW Sender 500"
     ],
     "changes": [
      { "name": "FTAC Silent Recon", "effect": { "velocity": 12, "range": 12 } },
-     { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } },
+     { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8, "ads": 18, "adsOut": 18 } },
      { "name": "FSS Tac90 Grip", "effect": { "sway": -30 } },
-     { "name": "GW Sender 500", "effect": { "velocity": 15, "range": 10 } }
+     { "name": "GW Sender 500", "effect": { "velocity": 15, "range": 10, "ads": 16, "adsOut": 16, "stf": 5 } },
+     { "name": "1/2X28 Dual Port", "fromApp": true, "effect": { "horizRecoil": -15 } },
+     { "name": "L980-S Comp", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "Ballistarc Dreadline 80", "fromApp": true, "effect": { "vertRecoil": -10, "horizRecoil": -10, "vertKick": -10, "horizKick": -10 } },
+     { "name": "DS 9X18 Pro", "fromApp": true, "effect": { "vertRecoil": 6, "horizRecoil": 6, "vertKick": 6, "horizKick": 6 } },
+     { "name": "Mire-50 Tac Grip", "fromApp": true, "effect": { "ads": 14, "adsOut": 14 } },
+     { "name": "EXP Calvary II Stock", "fromApp": true, "effect": { "ads": 19, "adsOut": 21, "adsMove": -8 } },
+     { "name": "Wire Stock", "fromApp": true, "effect": { "ads": 19, "adsOut": 21 } }
     ]
    }
   },
@@ -1498,7 +1521,14 @@
      "Doksa 4F 305mm"
     ],
     "changes": [
-     { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } }
+     { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } },
+     { "name": "Mugi HYU-90 228mm", "fromApp": true, "effect": { "velocity": -8, "vertRecoil": 8, "horizRecoil": 8, "vertKick": 8, "horizKick": 8 } },
+     { "name": "Eunmil 898 355mm", "fromApp": true, "effect": { "ads": 31, "adsOut": 31, "vertRecoil": -10, "horizRecoil": -10, "vertKick": -10, "horizKick": -10 } },
+     { "name": "Doksa 4F 305mm", "fromApp": true, "effect": { "vertRecoil": 6, "horizRecoil": 6, "vertKick": 6, "horizKick": 6 } },
+     { "name": "LX3-V 409mm", "fromApp": true, "effect": { "velocity": 15, "ads": 20, "adsOut": 20 } },
+     { "name": "Mugi HUL-73.M Stock", "fromApp": true, "effect": { "adsMove": 8 } },
+     { "name": "GI Milspec Stock", "fromApp": true, "effect": { "ads": -13, "adsOut": -13 } },
+     { "name": "MC1 Hardtail", "fromApp": true, "effect": { "adsMove": -1 } }
     ]
    }
   }
