@@ -368,7 +368,13 @@
     "checkedBarrels": [],
     "changes": [
      { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } },
-     { "name": "FSS Tac90 Grip", "effect": { "sway": -30 } }
+     { "name": "FSS Tac90 Grip", "effect": { "sway": -30 } },
+     { "name": "Octa-63 Comp", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "EXP Undertow Gen. 2", "effect": { "velocity": 12, "range": 12 } },
+     { "name": "Cronen Viel-68 Suppressor", "fromApp": true, "effect": { "velocity": 15 } },
+     { "name": "Cronen Eaglehawk 19\"", "fromApp": true, "effect": { "vertRecoil": 5, "horizRecoil": 5, "adsMove": 6 } },
+     { "name": "Bryson Longhorn 20\"", "fromApp": true, "effect": { "vertRecoil": -12, "horizRecoil": -12 } },
+     { "name": "EXP FCO-44", "fromApp": true, "effect": { "vertRecoil": -6, "horizRecoil": -6 } }
     ],
     "buildLeavesOut": [
      "FJX Sypher 27\""
@@ -1051,7 +1057,13 @@
     "changes": [
      { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } },
      { "name": "FSS Tac90 Grip", "effect": { "sway": -30 } },
-     { "name": "Rockfall-900 Barrel", "effect": { "range": 23 } }
+     { "name": "Rockfall-900 Barrel", "effect": { "range": 23, "velocity": 10, "adsMove": -5 } },
+     { "name": "TV Multical-77", "fromApp": true, "effect": { "velocity": 12 } },
+     { "name": "Bryson Bullhide 90", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "Stonewall-12 Barrel", "fromApp": true, "effect": { "velocity": -8, "vertRecoil": 6, "horizRecoil": 6 } },
+     { "name": "GL Block-12", "fromApp": true, "effect": { "velocity": 18 } },
+     { "name": "Haebang Stal-W5", "fromApp": true, "effect": { "adsMove": -1 } },
+     { "name": "GL HOX-20 Stock", "fromApp": true, "effect": { "adsMove": 10 } }
     ]
    }
   },
