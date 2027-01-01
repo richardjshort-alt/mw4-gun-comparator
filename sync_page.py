@@ -112,7 +112,7 @@ def attachment_block():
         atts = [[a["slot"], a["name"], a.get("effect"), a.get("mag", 0), int(a.get("fromOtherGuns", False))]
                 for a in g["attachments"]]
         wz = g["warzone"]
-        rows.append(f'"{slug}":' + dump([atts, g["conflicts"], {c["name"]: c["effect"] for c in wz["changes"]},
+        rows.append(f'"{slug}":' + dump([atts, g["conflicts"], {c["name"]: {**c["effect"], **c.get("fromGGRanked", {})} for c in wz["changes"]},
                                          wz["checkedBarrels"], wz.get("buildLeavesOut", []),
                                          int(any(c.get("fromOwner") for c in wz["changes"])),
                                          [c["name"] for c in wz["changes"] if c.get("fromApp")]]))
