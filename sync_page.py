@@ -135,12 +135,10 @@ def popular_block():
 
 
 def spray_block():
-    """Bare sprays of the guns the owner hasn't traced: {slug: {mode: [[right, up] in degrees, a shot each]}}"""
-    traced = {(w["slug"], w["mode"]) for w in json.loads(JSON_PATH.read_text(encoding="utf-8"))["weapons"]
-              if (w.get("recoilPattern") or {}).get("wallTrace")}
-    guns = {slug: {mode: [[round(v, 2) for v in point] for point in spray] for mode, spray in modes.items() if (slug, mode) not in traced}
+    """Bare sprays: {slug: {mode: [[right, up] in degrees, a shot each]}}"""
+    guns = {slug: {mode: [[round(v, 2) for v in point] for point in spray] for mode, spray in modes.items()}
             for slug, modes in json.loads(SPRAY_PATH.read_text(encoding="utf-8"))["guns"].items()}
-    return json.dumps({slug: modes for slug, modes in guns.items() if modes}, separators=(",", ":")) + ";"
+    return json.dumps(guns, separators=(",", ":")) + ";"
 
 
 def replace_between(text, start, end, new):
