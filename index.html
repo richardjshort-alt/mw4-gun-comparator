@@ -4261,7 +4261,7 @@
         <section class="${card}" aria-label="Choose a gun">
           ${gunChooserHtml(w)}
           <p class="text-xs text-[var(--muted-foreground)]">${attData(w)
-            ? `Numbers from <a href="https://codcentral.net/mw4-weapons/" target="_blank" rel="noopener" class="underline">COD Central</a> and <a href="https://codloadout.gitlab.io/mw4/" target="_blank" rel="noopener" class="underline">COD Loadout</a>${w.mode === 'mw4_wz' ? ` (multiplayer), then <a href="https://ggranked.com/games/call-of-duty-warzone/meta/weapons" target="_blank" rel="noopener" class="underline">GGRanked</a>${attData(w).fromApp.length ? ', the CODMunity app' : ''}${attData(w).fromOwner ? ' and your own game' : ''} for Warzone` : ''}.`
+            ? `Numbers from <a href="https://codcentral.net/mw4-weapons/" target="_blank" rel="noopener" class="underline">COD Central</a> and <a href="https://codloadout.gitlab.io/mw4/" target="_blank" rel="noopener" class="underline">COD Loadout</a>${w.mode === 'mw4_wz' ? ` (multiplayer), then <a href="https://ggranked.com/games/call-of-duty-warzone/meta/weapons" target="_blank" rel="noopener" class="underline">GGRanked</a>${attData(w).fromApp.length ? `${attData(w).fromOwner ? ',' : ' and'} the CODMunity app` : ''}${attData(w).fromOwner ? ' and your own game' : ''} for Warzone` : ''}.`
             : `Swapping a part needs numbers for both the old and new one.`}</p>
           ${attData(w)?.leftOut.length ? `<p class="text-xs text-[var(--warning)]">Published meta totals seem to skip ${escapeHtml(attData(w).leftOut.join(' and '))}. "This build" counts every part.</p>` : ''}
         </section>
