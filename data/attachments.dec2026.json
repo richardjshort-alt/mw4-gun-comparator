@@ -2,7 +2,7 @@
  "source": { "name": "COD Central", "url": "https://codcentral.net/mw4-weapons/", "readOn": "2026-12-30", "patch": "2026-12-14", "mode": "multiplayer" },
  "otherSource": { "name": "COD Loadout", "url": "https://codloadout.gitlab.io/mw4/", "readOn": "2026-12-31", "note": "Republishes CODMunity's multiplayer numbers from 2026-12-21. Used only for attachments marked with it." },
  "units": "Percent change, except ads, adsOut, stf, reload, raise and drop, which are milliseconds. In Warzone the page keeps time penalties as the same milliseconds, and ads, adsOut and stf savings as the same percentage of the gun's multiplayer time. mag is the new magazine size. Percentages were worked out from the source's rounded stats, so sway, gun bob and range can be a few points off.",
- "warzone": "Corrections for Warzone. These were worked out from this project's Warzone builds or read from CODMunity screenshots. Entries marked fromApp were read from the owner's recording of the CODMunity app on 2026-12-31 and hold only the stats it shows; the AXION 100 Round Drum's adsOut, strafe, fireMove and tacSprint, the HAN 86 60 Round Drum's adsOut and the KASTOV 75 Round Drum's adsOut were worked out from those guns' Warzone builds. Entries marked fromOwner were read from the owner's in-game Warzone Gunsmith video of 2026-12-31 and win over everything else; their range is the whole percent that gives the damage range steps shown in game. Barrels not in checkedBarrels may differ there. buildLeavesOut names parts that this project's Warzone build totals do not seem to include.",
+ "warzone": "Corrections for Warzone. These were worked out from this project's Warzone builds or read from CODMunity screenshots. Entries marked fromApp were read from the owner's recording of the CODMunity app on 2026-12-31 and hold only the stats it shows; the AXION 100 Round Drum's adsOut, strafe, fireMove and tacSprint, the HAN 86 60 Round Drum's adsOut and the KASTOV 75 Round Drum's adsOut and the Hanbit Blitz V.9's gun kick were worked out from those guns' Warzone builds. Entries marked fromOwner were read from the owner's in-game Warzone Gunsmith video of 2026-12-31 and win over everything else; their range is the whole percent that gives the damage range steps shown in game. Barrels not in checkedBarrels may differ there. buildLeavesOut names parts that this project's Warzone build totals do not seem to include.",
  "guns": {
   "apoc-338": {
    "name": "APOC-338",
@@ -854,7 +854,10 @@
      { "name": "FJX Ghostfire 16.3\"", "fromOwner": true, "effect": { "ads": 30, "adsOut": 25, "velocity": 7, "horizRecoil": -8, "vertRecoil": -8, "horizKick": -8, "vertKick": -8, "sway": 5, "bob": 5, "hipSway": 5, "range": 8 } },
      { "name": "EXP R3000-V", "fromApp": true, "effect": { "vertRecoil": -10 } },
      { "name": "FT Hyperport 408", "fromApp": true, "effect": { "horizRecoil": -15 } },
-     { "name": "75 Round Drum Mag 7.62", "fromApp": true, "effect": { "ads": 27, "adsOut": 27, "sprint": -4, "crouch": -7 } }
+     { "name": "75 Round Drum Mag 7.62", "fromApp": true, "effect": { "ads": 27, "adsOut": 27, "sprint": -4, "crouch": -7 } },
+     { "name": "Hanbit Blitz V.9", "fromApp": true, "effect": { "vertRecoil": -7, "horizRecoil": -7, "vertKick": -7, "horizKick": -7 } },
+     { "name": "No Stock", "fromApp": true, "effect": { "adsMove": 12 } },
+     { "name": "Kastov Dogfighter 27", "fromApp": true, "effect": { "adsMove": 11 } }
     ]
    }
   },
