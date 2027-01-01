@@ -9,7 +9,6 @@ Run the first after editing the JSON, and --styles after using a new Tailwind cl
 """
 
 import json
-import math
 import re
 import subprocess
 import sys
@@ -145,22 +144,10 @@ def spray_block():
 
 
 def range_block():
-    """Estimated average kill distance in Battle Royale and share of kills (%, Battle Royale then Resurgence).
-
-    A gun with a bigger share of kills in Battle Royale than in Resurgence is used further out. The AR and SMG
-    class averages fix the scale; a gun with few kills stays near its class average.
-    """
+    """Average kill distance per gun type, and share of kills (%, Battle Royale then Resurgence)."""
     doc = json.loads(RANGE_PATH.read_text(encoding="utf-8"))
-    mean = doc["classMeanM"]
-    ratio = {c: v["br"] / v["resurgence"] for c, v in doc["classShares"].items()}
-    slope = math.log(ratio["AR"] / ratio["SMG"]) / math.log(mean["AR"] / mean["SMG"])
-    guns = {}
-    for slug, g in doc["guns"].items():
-        raw = mean["AR"] * (g["br"] / g["resurgence"] / ratio["AR"]) ** (1 / slope)
-        trust = g["brKills"] / (g["brKills"] + doc["trustKills"])
-        guns[slug] = round(mean[g["class"]] * (raw / mean[g["class"]]) ** trust, 1)
     share = {slug: [g["br"], g["resurgence"]] for slug, g in doc["guns"].items()}
-    return json.dumps({"br": guns, "share": share, "classes": {c: mean[c] for c in ("AR", "SMG")}, "resurgenceScale": doc["resurgenceScale"]}, separators=(",", ":")) + ";"
+    return json.dumps({"classes": doc["classMeanM"], "share": share, "resurgenceScale": doc["resurgenceScale"]}, separators=(",", ":")) + ";"
 
 
 def replace_between(text, start, end, new):

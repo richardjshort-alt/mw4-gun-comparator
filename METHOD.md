@@ -24,7 +24,7 @@ How the sprays were checked (`validate_sprays.py`): GGRanked measures in degrees
 
 ## Actual TTK and the main score
 
-**Actual TTK** is the simulated kill time, misses and reloads included, averaged over the distances each gun is used at. Each Warzone gun runs 400 fights at 7 distances. A fight longer than 2 seconds counts as 2 seconds, because by then someone has usually got away or joined in. Without that limit, a few hopeless long-range fights decide an SMG's average.
+**Actual TTK** is the simulated kill time, misses and reloads included, averaged over the usual distances for its type. Every AR is tested at the same distances, and so is every SMG and every LMG (the owner's choice, 2027-01-01). Each Warzone gun runs 400 fights at 7 distances. A fight longer than 2 seconds counts as 2 seconds, because by then someone has usually got away or joined in. Without that limit, a few hopeless long-range fights decide an SMG's average.
 
 The main score (the owner's weights, 2027-01-01):
 
@@ -33,17 +33,12 @@ The main score (the owner's weights, 2027-01-01):
 
 TTK is scored against all 18 guns. Skill, health and aim settings carry over from the other pages.
 
-A gun used at longer range gets a slower average for it. HAN 86 and CRONEN OSPREY score about 16 points lower than they would against the best gun at the same distances.
-
 ### How far away fights happen
 
 An **estimate**. No site, and neither Raven nor Activision, was found to publish how far away Warzone kills happen (searched 2027-01-01). Inputs are in `data/engagement_ranges.json`:
 
 1. **Class averages from PUBG match records:** ARs about 26 m, SMGs 17 m, LMGs 31 m. It is another battle royale, so treat these as a stand-in.
-2. **GGRanked's Warzone kill shares:** a gun with a bigger share of kills in Battle Royale than in Resurgence is used further out. SMGs take 25% of Battle Royale kills and 35% of Resurgence kills. The two class averages turn that ratio into metres. Guns with few kills stay near their class average. It is one day of matches, and what a gun's players prefer can move it too.
-3. **Resurgence is 8% closer** than Battle Royale for the same gun, from PUBG's small map against its large one.
-4. Distances spread around the average with a long tail (gamma, shape 2), from 1 to 80 m.
-
-One check on classes that played no part in setting the scale: the method puts shotguns at 11 m, where PUBG measured 8 m. SMG scores are the most sensitive to an error here.
+2. **Resurgence is 8% closer** than Battle Royale, from PUBG's small map against its large one.
+3. Distances spread around the average with a long tail (gamma, shape 2), from 1 to 80 m.
 
 Multiplayer has no such data and still uses 6 m (45%), 25 m (35%) and 47 m (20%).
