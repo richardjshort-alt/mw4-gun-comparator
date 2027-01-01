@@ -687,7 +687,11 @@
      { "name": "Mugi Nullifier 482mm", "fromOwner": true, "effect": { "ads": -22, "adsOut": -23, "stf": -13, "move": 6, "adsMove": 3, "fireMove": 6, "strafe": 7, "crouch": 6, "sprint": 1, "tacSprint": 1, "velocity": -12, "horizRecoil": 10, "vertRecoil": 10, "horizKick": 10, "vertKick": 10, "sway": -10, "bob": -7, "hipHorizRecoil": -11, "hipVertRecoil": -11, "hipHorizKick": -11, "hipVertKick": -11, "hipSway": -10, "range": -12 } },
      { "name": "Mugi Hwando-Z3 521mm", "fromOwner": true, "effect": { "ads": -14, "adsOut": -14, "stf": -6, "move": 3, "adsMove": 6, "fireMove": 3, "strafe": 4, "crouch": 8, "sprint": 3, "tacSprint": 2, "horizRecoil": 7, "vertRecoil": 7, "horizKick": 7, "vertKick": 7, "hipHorizRecoil": 7, "hipVertRecoil": 7, "hipHorizKick": 7, "hipVertKick": 7 } },
      { "name": "Mugi Seungri-OP 609mm", "fromOwner": true, "effect": { "ads": 25, "adsOut": 25, "stf": 15, "move": -3, "adsMove": -3, "fireMove": -3, "strafe": -3, "crouch": -4, "sprint": -1, "tacSprint": -1, "velocity": 15, "horizRecoil": -4, "vertRecoil": -4, "horizKick": -4, "vertKick": -4, "sway": 8, "hipSway": 8, "range": 15 } },
-     { "name": "Mugi Ingoem 559mm", "fromOwner": true, "effect": { "ads": 30, "adsOut": 30, "move": -3, "adsMove": -4, "fireMove": -3, "strafe": -3, "crouch": -4, "sprint": -2, "tacSprint": -2, "velocity": 8, "horizRecoil": -12, "vertRecoil": -12, "horizKick": -12, "vertKick": -12, "hipHorizRecoil": -5, "hipVertRecoil": -5, "hipHorizKick": -5, "hipVertKick": -5 } }
+     { "name": "Mugi Ingoem 559mm", "fromOwner": true, "effect": { "ads": 30, "adsOut": 30, "move": -3, "adsMove": -4, "fireMove": -3, "strafe": -3, "crouch": -4, "sprint": -2, "tacSprint": -2, "velocity": 8, "horizRecoil": -12, "vertRecoil": -12, "horizKick": -12, "vertKick": -12, "hipHorizRecoil": -5, "hipVertRecoil": -5, "hipHorizKick": -5, "hipVertKick": -5 } },
+     { "name": "ZLR Reverb90", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "Corvus LVL-40", "fromApp": true, "effect": { "horizRecoil": -15 } },
+     { "name": "HVY-80 Stockpad", "fromApp": true, "effect": { "adsMove": -1 } },
+     { "name": "Mugi BAL-202 Stock", "fromApp": true, "effect": { "adsMove": 10 } }
     ]
    }
   },
