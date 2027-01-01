@@ -865,6 +865,8 @@
     // end of fight ranges
 
     // Average kill distance in the chosen Warzone mode, the same for every gun of a type: an estimate (METHOD.md). Null in multiplayer.
+    // % of all tracked Warzone kills, whatever the build
+    const killShare = w => _FIGHT_RANGE.share[w.slug]?.[state.fights === 'br' ? 0 : 1];
     const fightMeanM = w => (w.mode === 'mw4_wz' && _FIGHT_RANGE.classes[w.category] * (state.fights === 'br' ? 1 : _FIGHT_RANGE.resurgenceScale)) || null;
 
     // "AR 24 m · SMG 16 m", or nothing in multiplayer
@@ -1287,7 +1289,6 @@
       return `<div class="flex flex-wrap items-center gap-1">${statPill}${recPill}${buildPill}</div>`;
     }
 
-    const killShare = w => _FIGHT_RANGE.share[w.slug]?.[state.fights === 'br' ? 0 : 1];
     // The guns with the most kills on GGRanked, five at most so there is room to add one
     const topGuns = (category, mode = state.mode) => WEAPONS.filter(w => w.mode === mode && w.category === category && !isSavedBuild(w) && killShare(w))
       .sort((a, b) => killShare(b) - killShare(a)).slice(0, 5).map(w => w.id);
@@ -1331,14 +1332,16 @@
           : '<div class="text-[11px] text-[var(--muted-foreground)]">No attachments</div>';
 
         const tier = w.provenance?.dataTier;
-        const source = state.statView === 'base' ? 'Bare gun' : w.popularShare ? `Popular 1 · ${w.popularShare}% of kills` : w.popular ? `${w.popular.name} · ${w.popular.share}% of kills` : isSavedBuild(w) ? 'Your build' : w.provenance ? 'CODMunity build' : 'Entered by hand';
+        const source = state.statView === 'base' ? 'Bare gun' : w.popularShare ? 'Popular 1' : w.popular ? w.popular.name : isSavedBuild(w) ? 'Your build' : w.provenance ? 'CODMunity build' : 'Entered by hand';
+        const share = w.mode === 'mw4_wz' && killShare(w);
+        const sourceLine = source + (share ? ` · ${share.toFixed(1)}% of all kills` : '');
         return `
           <div data-card="${escapeHtml(w.id)}" class="rounded-lg border ${w.id === opt.editId ? 'border-[var(--foreground)]' : 'border-[var(--border)]'} bg-[var(--background)] p-2">
           <div class="flex items-start gap-1">
             <details data-gun="${escapeHtml(w.id)}" class="flex-1 min-w-0" ${state.openGuns.has(w.id) ? 'open' : ''}>
               <summary class="cursor-pointer select-none list-none flex items-center gap-2 py-0.5">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>
-                <span class="flex-1 min-w-0"><span class="block font-semibold text-sm truncate">${escapeHtml(w.name)}</span><span class="block text-[11px] text-[var(--muted-foreground)] truncate">${source}</span></span>
+                <span class="flex-1 min-w-0"><span class="block font-semibold text-sm truncate">${escapeHtml(w.name)}</span><span class="block text-[11px] text-[var(--muted-foreground)] truncate">${sourceLine}</span></span>
                 <span class="text-xs tabular shrink-0"><strong data-overall="${escapeHtml(w.id)}">${scoreText(scores.overall)}</strong><span class="text-[var(--muted-foreground)]">/100</span></span>
               </summary>
               <div class="space-y-2 pt-2 text-xs">
