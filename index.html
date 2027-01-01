@@ -599,7 +599,7 @@
       statView: 'build', // 'build' (Meta Loadout) | 'base' (Unmodified Factory Gun)
       radarGun: null, // gun picked out on the radars
       matrixView: 'radar', // 'radar' | 'bars' | 'table' (raw numbers)
-      recoilTab: 'wall', // 'wall' (every gun on one wall) | 'split' (a small wall per gun, same scale) | 'gunsmith' (°/s bars)
+      recoilTab: 'split', // 'wall' (every gun on one wall) | 'split' (a small wall per gun, same scale) | 'gunsmith' (°/s bars)
       recoilGhost: true,
       showExternalFallback: true, // GGRanked's sprays for every gun; off shows the user's own traces (see bareTrace)
       builds: null, // set while the build optimizer is open: the builds of one gun to compare instead of guns
@@ -1678,8 +1678,8 @@
       if (!selected.length) return;
 
       const tabs = [
-        { key: 'wall', label: 'Together' },
         { key: 'split', label: 'Separate' },
+        { key: 'wall', label: 'Together' },
         { key: 'gunsmith', label: 'Gunsmith °/s' }
       ];
       tabBar.innerHTML = tabs.map(t => {
@@ -1860,6 +1860,15 @@
       });
 
       if (split) {
+        // The attachments' own percentages added up, not worked back from rounded stats. An Apex swaps the gun, so it isn't counted
+        const changes = w => {
+          const atts = (w.loadout?.attachments || []).filter(a => a.slot !== 'Apex');
+          if (state.statView === 'base' || !atts.length || activeStats(w) === w.base) return '';
+          return [['Vertical recoil', 'vertRecoil'], ['Horizontal recoil', 'horizRecoil'], ['Vertical kick', 'vertKick'], ['Horizontal kick', 'horizKick'], ['Idle sway', 'sway'], ['Gun bob', 'bob'], ['Flinch', 'flinchIn']].map(([label, key]) => {
+            const pct = roundTo(atts.reduce((sum, a) => sum + (effectOf(w, a.slot, a.name)?.pct[key] || 0), 0), 1);
+            return `<span class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">${label}</span><strong class="${pct < 0 ? 'text-[var(--success)]' : pct > 0 ? 'text-[var(--warning)]' : 'font-normal text-[var(--muted-foreground)]'}">${pct ? signedPct(pct) : '0%'}</strong></span>`;
+          }).join('');
+        };
         container.innerHTML = `
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">${selected.map((w, idx) => {
             const wall = getWallRecoil(w);
@@ -1877,6 +1886,7 @@
                   ${vectors[idx]}
                 </svg>
                 <div class="tabular">${wall ? cell('Climb', wall.climbSlats.toFixed(1)) + cell('Drift', drift) + cell('Spread', `±${spread.toFixed(1)}`) : ''}</div>
+                ${(c => c && `<div data-buildchange class="tabular border-t border-[var(--border)] pt-1"><p class="font-medium">Build changes</p>${c}</div>`)(changes(w))}
                 <p class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(wall ? wall.label : noWallRecoilNote(w))}</p>
               </div>`;
           }).join('')}</div>`;
