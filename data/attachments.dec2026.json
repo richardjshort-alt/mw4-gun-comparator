@@ -1,8 +1,8 @@
 {
  "source": { "name": "COD Central", "url": "https://codcentral.net/mw4-weapons/", "readOn": "2026-12-30", "patch": "2026-12-14", "mode": "multiplayer" },
  "otherSource": { "name": "COD Loadout", "url": "https://codloadout.gitlab.io/mw4/", "readOn": "2026-12-31", "note": "Republishes CODMunity's multiplayer numbers from 2026-12-21. Used only for attachments marked with it." },
- "units": "Percent change, except ads, adsOut, stf, reload, raise and drop, which are milliseconds. mag is the new magazine size. Percentages were worked out from the source's rounded stats, so sway, gun bob and range can be a few points off.",
- "warzone": "Corrections for Warzone. These were worked out from this project's Warzone builds or read from CODMunity screenshots. Entries marked fromApp were read from the owner's recording of the CODMunity app on 2026-12-31 and hold only the stats it shows; the 100 Round Drum's adsOut, strafe, fireMove and tacSprint were worked out from the AXION Warzone build's totals. Entries marked fromOwner were read from the owner's in-game Warzone Gunsmith video of 2026-12-31 and win over everything else; their range is the whole percent that gives the damage range steps shown in game. Barrels not in checkedBarrels may differ there. buildLeavesOut names parts that this project's Warzone build totals do not seem to include.",
+ "units": "Percent change, except ads, adsOut, stf, reload, raise and drop, which are milliseconds. In Warzone the page keeps time penalties as the same milliseconds, and ads, adsOut and stf savings as the same percentage of the gun's multiplayer time. mag is the new magazine size. Percentages were worked out from the source's rounded stats, so sway, gun bob and range can be a few points off.",
+ "warzone": "Corrections for Warzone. These were worked out from this project's Warzone builds or read from CODMunity screenshots. Entries marked fromApp were read from the owner's recording of the CODMunity app on 2026-12-31 and hold only the stats it shows; the AXION 100 Round Drum's adsOut, strafe, fireMove and tacSprint were worked out from the AXION Warzone build's totals. Entries marked fromOwner were read from the owner's in-game Warzone Gunsmith video of 2026-12-31 and win over everything else; their range is the whole percent that gives the damage range steps shown in game. Barrels not in checkedBarrels may differ there. buildLeavesOut names parts that this project's Warzone build totals do not seem to include.",
  "guns": {
   "apoc-338": {
    "name": "APOC-338",
@@ -946,7 +946,12 @@
      { "name": "11.5\" Shortline Barrel", "fromOwner": true, "effect": { "ads": -21, "adsOut": -22, "stf": -9, "move": 4, "adsMove": 4, "fireMove": 4, "strafe": 5, "crouch": 6, "sprint": 2, "tacSprint": 2, "velocity": -6, "horizRecoil": 8, "vertRecoil": 8, "horizKick": 8, "vertKick": 8, "hipHorizRecoil": 8, "hipVertRecoil": 8, "hipHorizKick": 8, "hipVertKick": 8, "range": -6 } },
      { "name": "18\" LE Crosswind", "fromOwner": true, "effect": { "ads": 25, "adsOut": 25, "stf": 15, "move": -2, "adsMove": -3, "fireMove": -2, "strafe": -3, "crouch": -3, "sprint": -1, "tacSprint": -1, "velocity": 15, "horizRecoil": -4, "vertRecoil": -4, "horizKick": -4, "vertKick": -4, "sway": 8, "hipSway": 8, "range": 15 } },
      { "name": "16\" Highmark Barrel", "fromOwner": true, "effect": { "ads": 30, "adsOut": 30, "move": -2, "adsMove": -3, "fireMove": -2, "strafe": -3, "crouch": -3, "sprint": -2, "tacSprint": -2, "velocity": 8, "horizRecoil": -10, "vertRecoil": -10, "horizKick": -10, "vertKick": -10, "hipHorizRecoil": -5, "hipVertRecoil": -5, "hipHorizKick": -5, "hipVertKick": -5 } },
-     { "name": "FT Cannonade 7\"", "fromOwner": true, "effect": { "ads": -7, "adsOut": -7, "stf": -16, "move": 2, "adsMove": 11, "fireMove": 2, "strafe": 2, "crouch": 3, "sprint": 1, "tacSprint": 1, "velocity": -13, "sway": -10, "bob": -7, "hipSway": -10, "range": -10 } }
+     { "name": "FT Cannonade 7\"", "fromOwner": true, "effect": { "ads": -7, "adsOut": -7, "stf": -16, "move": 2, "adsMove": 11, "fireMove": 2, "strafe": 2, "crouch": 3, "sprint": 1, "tacSprint": 1, "velocity": -13, "sway": -10, "bob": -7, "hipSway": -10, "range": -10 } },
+     { "name": "ZLR Reverb90", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "Corvus LVL-40", "fromApp": true, "effect": { "horizRecoil": -15 } },
+     { "name": "No Stock", "fromApp": true, "effect": { "adsMove": 15 } },
+     { "name": "ZLR ASP50 Stock", "fromApp": true, "effect": { "adsMove": 9 } },
+     { "name": "Demo HVR2 Stock", "fromApp": true, "effect": { "adsMove": -1 } }
     ]
    }
   },
