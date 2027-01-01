@@ -2,7 +2,7 @@
  "source": { "name": "COD Central", "url": "https://codcentral.net/mw4-weapons/", "readOn": "2026-12-30", "patch": "2026-12-14", "mode": "multiplayer" },
  "otherSource": { "name": "COD Loadout", "url": "https://codloadout.gitlab.io/mw4/", "readOn": "2026-12-31", "note": "Republishes CODMunity's multiplayer numbers from 2026-12-21. Used only for attachments marked with it." },
  "units": "Percent change, except ads, adsOut, stf, reload, raise and drop, which are milliseconds. In Warzone the page keeps time penalties as the same milliseconds, and ads, adsOut and stf savings as the same percentage of the gun's multiplayer time. mag is the new magazine size. Percentages were worked out from the source's rounded stats, so sway, gun bob and range can be a few points off.",
- "warzone": "Corrections for Warzone. These were worked out from this project's Warzone builds or read from CODMunity screenshots. Entries marked fromApp were read from the owner's recording of the CODMunity app on 2026-12-31 and hold only the stats it shows; the AXION 100 Round Drum's adsOut, strafe, fireMove and tacSprint were worked out from the AXION Warzone build's totals. Entries marked fromOwner were read from the owner's in-game Warzone Gunsmith video of 2026-12-31 and win over everything else; their range is the whole percent that gives the damage range steps shown in game. Barrels not in checkedBarrels may differ there. buildLeavesOut names parts that this project's Warzone build totals do not seem to include.",
+ "warzone": "Corrections for Warzone. These were worked out from this project's Warzone builds or read from CODMunity screenshots. Entries marked fromApp were read from the owner's recording of the CODMunity app on 2026-12-31 and hold only the stats it shows; the AXION 100 Round Drum's adsOut, strafe, fireMove and tacSprint, the HAN 86 60 Round Drum's adsOut and the KASTOV 75 Round Drum's adsOut were worked out from those guns' Warzone builds. Entries marked fromOwner were read from the owner's in-game Warzone Gunsmith video of 2026-12-31 and win over everything else; their range is the whole percent that gives the damage range steps shown in game. Barrels not in checkedBarrels may differ there. buildLeavesOut names parts that this project's Warzone build totals do not seem to include.",
  "guns": {
   "apoc-338": {
    "name": "APOC-338",
@@ -598,7 +598,10 @@
      { "name": "SA H86 465mm", "fromOwner": true, "effect": { "ads": 25, "adsOut": 25, "stf": 15, "move": -3, "adsMove": -3, "fireMove": -2, "strafe": -3, "crouch": -3, "sprint": -1, "tacSprint": -1, "velocity": 15, "horizRecoil": -4, "vertRecoil": -4, "horizKick": -4, "vertKick": -4, "sway": 8, "hipSway": 8, "range": 15 } },
      { "name": "Hanbit RK8 406mm", "fromOwner": true, "effect": { "ads": 30, "adsOut": 30, "move": -3, "adsMove": -4, "fireMove": -2, "strafe": -3, "crouch": -3, "sprint": -2, "tacSprint": -2, "velocity": 8, "horizRecoil": -10, "vertRecoil": -10, "horizKick": -10, "vertKick": -10, "hipHorizRecoil": -5, "hipVertRecoil": -5, "hipHorizKick": -5, "hipVertKick": -5 } },
      { "name": "Hanbit Lightning-7 465mm", "fromOwner": true, "effect": { "ads": 28, "adsOut": 34, "stf": 10, "move": -4, "adsMove": -5, "fireMove": -3, "strafe": -4, "crouch": -6, "sprint": -2, "tacSprint": -2, "velocity": 10, "horizRecoil": -10, "vertRecoil": -10, "horizKick": -10, "vertKick": -10, "sway": 8, "bob": 4, "hipHorizRecoil": -2, "hipVertRecoil": -2, "hipHorizKick": -2, "hipVertKick": -2, "hipSway": 8, "range": 10 } },
-     { "name": "HAN 86 Silenced 413mm", "fromOwner": true, "effect": { "ads": 22, "adsOut": 22, "velocity": 5, "horizRecoil": -7, "vertRecoil": -7, "horizKick": -7, "vertKick": -7, "sway": 5, "bob": 5, "hipSway": 5, "range": 10 } }
+     { "name": "HAN 86 Silenced 413mm", "fromOwner": true, "effect": { "ads": 22, "adsOut": 22, "velocity": 5, "horizRecoil": -7, "vertRecoil": -7, "horizKick": -7, "vertKick": -7, "sway": 5, "bob": 5, "hipSway": 5, "range": 10 } },
+     { "name": "ZLR Reverb90", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "Corvus LVL-40", "fromApp": true, "effect": { "horizRecoil": -15 } },
+     { "name": "60 Round Drum", "fromApp": true, "effect": { "ads": 22, "adsOut": 22, "crouch": -6 } }
     ]
    }
   },
@@ -848,7 +851,10 @@
      { "name": "TT 414-R Hightac", "fromOwner": true, "effect": { "ads": -14, "adsOut": -14, "stf": -5, "move": 3, "adsMove": 6, "fireMove": 3, "strafe": 4, "crouch": 8, "sprint": 3, "tacSprint": 2, "horizRecoil": 9, "vertRecoil": 9, "horizKick": 9, "vertKick": 9, "hipHorizRecoil": 9, "hipVertRecoil": 9, "hipHorizKick": 9, "hipVertKick": 9 } },
      { "name": "BCS-K 589mm Barrel", "fromOwner": true, "effect": { "ads": 25, "adsOut": 25, "stf": 15, "move": -3, "adsMove": -3, "fireMove": -3, "strafe": -3, "crouch": -4, "sprint": -1, "tacSprint": -1, "velocity": 15, "horizRecoil": -4, "vertRecoil": -4, "horizKick": -4, "vertKick": -4, "sway": 8, "hipSway": 8, "range": 15 } },
      { "name": "Haebang MT-414mm", "fromOwner": true, "effect": { "ads": 30, "adsOut": 30, "move": -3, "adsMove": -4, "fireMove": -3, "strafe": -3, "crouch": -4, "sprint": -2, "tacSprint": -2, "velocity": 8, "horizRecoil": -15, "vertRecoil": -15, "horizKick": -15, "vertKick": -15, "hipHorizRecoil": -5, "hipVertRecoil": -5, "hipHorizKick": -5, "hipVertKick": -5 } },
-     { "name": "FJX Ghostfire 16.3\"", "fromOwner": true, "effect": { "ads": 30, "adsOut": 25, "velocity": 7, "horizRecoil": -8, "vertRecoil": -8, "horizKick": -8, "vertKick": -8, "sway": 5, "bob": 5, "hipSway": 5, "range": 8 } }
+     { "name": "FJX Ghostfire 16.3\"", "fromOwner": true, "effect": { "ads": 30, "adsOut": 25, "velocity": 7, "horizRecoil": -8, "vertRecoil": -8, "horizKick": -8, "vertKick": -8, "sway": 5, "bob": 5, "hipSway": 5, "range": 8 } },
+     { "name": "EXP R3000-V", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "FT Hyperport 408", "fromApp": true, "effect": { "horizRecoil": -15 } },
+     { "name": "75 Round Drum Mag 7.62", "fromApp": true, "effect": { "ads": 27, "adsOut": 27, "sprint": -4, "crouch": -7 } }
     ]
    }
   },
@@ -1123,7 +1129,11 @@
      { "name": "EXP Undertow Gen. 2", "effect": { "velocity": 12, "range": 12 } },
      { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } },
      { "name": "FSS Tac90 Grip", "effect": { "sway": -30 } },
-     { "name": "SO 898F 19\"", "effect": { "vertRecoil": -18, "horizRecoil": -18, "vertKick": -18, "horizKick": -18, "velocity": 10, "range": 10 } }
+     { "name": "SO 898F 19\"", "effect": { "vertRecoil": -18, "horizRecoil": -18, "vertKick": -18, "horizKick": -18, "velocity": 10, "range": 10, "adsMove": -5 } },
+     { "name": "Octa-63 Comp", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "Bruen R12 Gen. 4", "fromApp": true, "effect": { "horizRecoil": -15 } },
+     { "name": "EXP Raid Tac 18.5\"", "fromApp": true, "effect": { "velocity": 18 } },
+     { "name": "EXP Haste 80L 14\"", "fromApp": true, "effect": { "adsMove": 6 } }
     ]
    }
   },
