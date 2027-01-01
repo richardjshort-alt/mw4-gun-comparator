@@ -4,10 +4,12 @@
   python3 check_warzone.py                read the 18 gun pages and list what differs; changes nothing
   python3 check_warzone.py --apply        also write GGRanked's numbers for everything listed
   python3 check_warzone.py --keep         instead remember everything listed as looked at, and keep our numbers
+  python3 check_warzone.py --builds       refresh the three most used builds per gun in data/popular_builds.json
+  python3 check_warzone.py --sprays       refresh the bare 30-shot sprays in data/recoil_sprays.json
   python3 check_warzone.py --only m4,oden limit any of these to some guns
   python3 check_warzone.py --pages DIR    use (or save) the pages in DIR, so a second run needs no download
 
-After --apply run: python3 sync_page.py
+After --apply, --builds or --sprays run: python3 sync_page.py
 Applied numbers go in "fromGGRanked" on the attachment, in data/attachments.dec2026.json. A difference that was kept is
 listed again only when GGRanked's number changes. Numbers from the owner's own game are never replaced. GGRanked's terms need permission for commercial use.
 """
@@ -21,6 +23,8 @@ import urllib.request
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
+POPULAR_PATH = BASE_DIR / "data" / "popular_builds.json"
+SPRAY_PATH = BASE_DIR / "data" / "recoil_sprays.json"
 ATT_PATH = BASE_DIR / "data" / "attachments.dec2026.json"
 WEAPON_PATH = BASE_DIR / "data" / "weapons.dec2026.json"
 URL = "https://ggranked.com/games/call-of-duty-warzone/meta/weapons/"
@@ -49,7 +53,7 @@ def tidy(value):
 
 
 def plain(name):
-    return re.sub(r"(BARREL|STOCK|GRIP|MAG|762)$", "", re.sub(r"[^A-Z0-9]", "", name.upper()))
+    return re.sub(r"(BARREL|ST0CK|GRIP|MAG|762)$", "", re.sub(r"[^A-Z0-9]", "", name.upper()).replace("O", "0"))
 
 
 def read_page(text, slug):
@@ -69,6 +73,48 @@ def read_page(text, slug):
     if len(found) < 15:
         sys.exit(f"{slug}: only {len(found)} attachments found. GGRanked's page layout has probably changed; nothing was written.")
     return found
+
+
+def read_builds(text, slug, gun, meta):
+    """The three most used builds this project can work out, best first, and why any were passed over."""
+    text = re.sub(r"\$R\[\d+\]=?", "", text)
+    names = {m[0]: (m[1], m[2].replace('\\"', '"')) for m in re.findall(r'\{id:"([^"]+)",slot:"([^"]+)",name:"((?:[^"\\]|\\.)*)"', text)}
+    found = re.search(r",builds:\[(.*?)\],attachments:\{computedAt:\d+,windowFrom:\d+,windowTo:(\d+)", text)
+    if not found:
+        sys.exit(f"{slug}: no build list found. GGRanked's page layout has probably changed; nothing was written.")
+    ours = {plain(a["name"]): a for a in gun["attachments"] if a.get("effect") is not None}
+    apex = next((a for a in meta if a["slot"] == "Apex"), None)
+    builds, skipped = [], []
+    for rank, ids, share in re.findall(r"\{rank:(\d+),attachments:\[([^\]]*)\],kills:[\d.]+,killShare:([\d.]+)", found[1]):
+        parts, unknown = [], []
+        for part in re.findall(r'"([^"]+)"', ids):
+            slot, name = names.get(part, ("?", part))
+            if slot == "apex" and apex and plain(name) == plain(apex["name"]):
+                parts.append({"slot": "Apex", "name": apex["name"]})
+            elif slot != "apex" and plain(name) in ours:
+                parts.append({"slot": ours[plain(name)]["slot"], "name": ours[plain(name)]["name"]})
+            else:
+                unknown.append(name)
+        if unknown:
+            skipped.append(f"#{rank} ({', '.join(unknown)})")
+        else:
+            builds.append({"rank": int(rank), "killSharePct": round(float(share) * 100, 1), "attachments": parts})
+        if len(builds) == 3:
+            break
+    return builds, skipped, int(found[2])
+
+
+def read_sprays(text, slug):
+    """Where the bare gun points at each of 30 shots, [right, up] in degrees from the first. Attachments aren't in it."""
+    text = re.sub(r"\$R\[\d+\]=?", "", text)
+    sprays = {}
+    for mode, key in (("mw4_wz", "baseSprayDmz"), ("mw4_mp", "baseSpray")):
+        found = re.search(r"[,{]" + key + r":(\[\[.*?\]\])", text)
+        spray = json.loads(re.sub(r"(?<![\d])\.", "0.", found[1])) if found else []
+        if len(spray) != 30 or spray[-1][1] < 2:
+            sys.exit(f"{slug}: no 30-shot spray found. GGRanked's page layout has probably changed; nothing was written.")
+        sprays[mode] = spray
+    return sprays
 
 
 def percent(value, stat, base):
@@ -137,12 +183,18 @@ def main():
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--apply", action="store_true")
     action.add_argument("--keep", action="store_true")
+    action.add_argument("--builds", action="store_true")
+    action.add_argument("--sprays", action="store_true")
     parser.add_argument("--only", default="")
     parser.add_argument("--pages", type=Path)
     args = parser.parse_args()
 
     doc = json.loads(ATT_PATH.read_text(encoding="utf-8"))
-    base = {(w["slug"], w["mode"]): w["base"] for w in json.loads(WEAPON_PATH.read_text(encoding="utf-8"))["weapons"]}
+    weapons = json.loads(WEAPON_PATH.read_text(encoding="utf-8"))["weapons"]
+    base = {(w["slug"], w["mode"]): w["base"] for w in weapons}
+    meta = {w["slug"]: w["loadout"]["attachments"] for w in weapons if w["mode"] == "mw4_wz"}
+    popular = json.loads(POPULAR_PATH.read_text(encoding="utf-8")) if POPULAR_PATH.exists() else {"guns": {}}
+    sprays = json.loads(SPRAY_PATH.read_text(encoding="utf-8"))["guns"] if SPRAY_PATH.exists() else {}
     only = [s for s in args.only.split(",") if s]
     unknown = [s for s in only if s not in doc["guns"]]
     if unknown:
@@ -165,7 +217,16 @@ def main():
             if saved:
                 saved.write_text(text, encoding="utf-8")
             time.sleep(PAUSE_S)
+        if args.sprays:
+            sprays[slug] = read_sprays(text, slug)
+            continue
         page, gun = read_page(text, slug), doc["guns"][slug]
+        if args.builds:
+            builds, skipped, until = read_builds(text, slug, gun, meta[slug])
+            popular["guns"][slug] = builds
+            popular["until"] = time.strftime("%Y-%m-%d", time.gmtime(until))
+            print(f"{slug:15} {len(builds)} builds" + (f", passed over {'; '.join(skipped)}" if skipped else ""))
+            continue
         wz_base, mp_base = base[slug, "mw4_wz"], base[slug, "mw4_mp"]
         changes = {c["name"]: c for c in gun["warzone"]["changes"]}
         kept = gun["warzone"].get("keptOverGGRanked", {})
@@ -209,6 +270,20 @@ def main():
         if missing:
             print(f"{slug:15} no Warzone numbers on GGRanked: {', '.join(missing)}")
 
+    if args.sprays:
+        rows = ",\n".join(f'  {json.dumps(slug)}: {{\n' + ",\n".join(f'   "{mode}": {json.dumps(spray)}' for mode, spray in modes.items()) + "\n  }" for slug, modes in sprays.items())
+        about = json.dumps("Bare gun, 30 shots, [right, up] in degrees from the first shot. Checked with validate_sprays.py.")
+        SPRAY_PATH.write_text(f'{{\n "source": {json.dumps(URL)},\n "about": {about},\n "readOn": "{time.strftime("%Y-%m-%d", time.gmtime())}",\n "guns": {{\n{rows}\n }}\n}}\n', encoding="utf-8")
+        print(f"{len(sprays)} guns written; now run python3 sync_page.py")
+        return
+    if args.builds:
+        popular = {"source": URL, "about": "Most used Warzone builds over the 7 days before 'until' (UTC). killSharePct is the share of that gun's kills.",
+                   "until": popular["until"], "guns": popular["guns"]}
+        text = json.dumps(popular, ensure_ascii=False, indent=1)
+        text = re.sub(r"\{\s+\"slot\": (.*?),\s+\"name\": (.*?)\s+\}", r'{ "slot": \1, "name": \2 }', text)
+        POPULAR_PATH.write_text(text + "\n", encoding="utf-8")
+        print("\nWritten; now run python3 sync_page.py")
+        return
     if args.apply or args.keep:
         write_json(doc)
     done = " Written; now run python3 sync_page.py" if args.apply else " Remembered." if args.keep else ""

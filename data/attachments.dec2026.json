@@ -2,7 +2,7 @@
  "source": { "name": "COD Central", "url": "https://codcentral.net/mw4-weapons/", "readOn": "2026-12-30", "patch": "2026-12-14", "mode": "multiplayer" },
  "otherSource": { "name": "COD Loadout", "url": "https://codloadout.gitlab.io/mw4/", "readOn": "2026-12-31", "note": "Republishes CODMunity's multiplayer numbers from 2026-12-21. Used only for attachments marked with it." },
  "units": "Percent change, except ads, adsOut, stf, reload, raise and drop, which are milliseconds. In Warzone the page keeps time penalties as the same milliseconds, and ads, adsOut and stf savings as the same percentage of the gun's multiplayer time. mag is the new magazine size. Percentages were worked out from the source's rounded stats, so sway, gun bob and range can be a few points off.",
- "warzone": "Corrections for Warzone. These were worked out from this project's Warzone builds or read from CODMunity screenshots. Entries marked fromApp were read from the owner's recording of the CODMunity app on 2026-12-31 and hold only the stats it shows; the AXION 100 Round Drum's adsOut, strafe, fireMove and tacSprint, the HAN 86 60 Round Drum's adsOut and the KASTOV 75 Round Drum's adsOut, the Hanbit Blitz V.9's gun kick, the strafe, fireMove and tacSprint of the CRONEN OSPREY 100 Round Drum, FINN 150 and TYPE 73 100 Round BOX Mags, the barrels' gun kick (except RV-B V2's and Chimmuk-INTR's vertical) and every later adsOut were worked out, not read. Entries marked fromOwner were read from the owner's in-game Warzone Gunsmith video of 2026-12-31 and win over everything else; their range is the whole percent that gives the damage range steps shown in game. Entries under fromGGRanked were read from ggranked.com's Warzone gun pages on 2027-01-01 by check_warzone.py and win over effect; keptOverGGRanked lists where GGRanked differs and our number was kept on purpose. Barrels not in checkedBarrels may differ there. buildLeavesOut names parts that this project's Warzone build totals do not seem to include.",
+ "warzone": "Corrections for Warzone. These were worked out from this project's Warzone builds or read from CODMunity screenshots. Entries marked fromApp were read from the owner's recording of the CODMunity app on 2026-12-31 and hold only the stats it shows; the AXION 100 Round Drum's adsOut, strafe, fireMove and tacSprint, the HAN 86 60 Round Drum's adsOut and the KASTOV 75 Round Drum's adsOut, the Hanbit Blitz V.9's gun kick, the strafe, fireMove and tacSprint of the CRONEN OSPREY 100 Round Drum, FINN 150 and TYPE 73 100 Round BOX Mags, the barrels' gun kick (except RV-B V2's and Chimmuk-INTR's vertical) and every later adsOut were worked out, not read. Entries marked fromOwner were read from the owner's in-game Warzone Gunsmith video of 2026-12-31 and win over everything else; their range is the whole percent that gives the damage range steps shown in game. Entries under fromGGRanked were read from ggranked.com's Warzone gun pages on 2027-01-01 by check_warzone.py and win over effect; keptOverGGRanked lists where GGRanked differs and our number was kept on purpose. Barrels not in checkedBarrels may differ there. buildUsesMultiplayer marks published Warzone builds whose totals only add up with multiplayer numbers. buildLeavesOut names parts that this project's Warzone build totals do not seem to include.",
  "guns": {
   "apoc-338": {
    "name": "APOC-338",
@@ -42,6 +42,7 @@
     { "slot": "Barrel", "name": "EXP .388 XL 24.5\"", "kind": "Long Barrel", "level": 11, "effect": { "velocity": 20, "horizRecoil": -4, "vertRecoil": -4, "horizKick": -4, "vertKick": -4, "sway": 8, "ads": 25, "stf": 15, "move": -3, "adsMove": -5, "range": 25, "adsOut": 25, "fireMove": -3, "strafe": -3, "crouch": -4, "sprint": -1.4, "tacSprint": -1.3, "hipSway": 8 } },
     { "slot": "Barrel", "name": "SA Trident 24.5\"", "kind": "Heavy Barrel", "level": 3, "effect": { "velocity": 8, "horizRecoil": -15, "vertRecoil": -15, "horizKick": -15, "vertKick": -15, "ads": 30, "move": -3, "adsMove": -7, "adsOut": 30, "fireMove": -3, "strafe": -3, "crouch": -4, "sprint": -2.3, "tacSprint": -2, "hipVertRecoil": -5, "hipHorizRecoil": -5, "hipVertKick": -5, "hipHorizKick": -3 } },
     { "slot": "Underbarrel", "name": "Bruen Renegade Grip", "kind": "Angled Grip", "level": 7, "effect": { "sway": -50, "bob": -44 } },
+    { "slot": "Underbarrel", "name": "AA54 V.3 Bipod", "kind": "Bipod", "effect": {} },
     { "slot": "Underbarrel", "name": "FTAC Combat Grip", "kind": "Vertical Grip", "level": 25, "effect": { "hipSway": -50, "hipBob": -40 } },
     { "slot": "Underbarrel", "name": "APOC Bipod", "kind": "Bipod", "level": 41, "effect": {} },
     { "slot": "Magazine", "name": "30 Round Belt", "kind": "", "level": 8, "effect": { "ads": -25, "stf": -23, "reload": -1967, "move": 1, "adsMove": 9, "adsOut": -32, "fireMove": 1.5, "strafe": 1, "crouch": 1, "sprint": 1, "tacSprint": 0.3 } },
@@ -1132,6 +1133,7 @@
     }
    ],
    "warzone": {
+    "buildUsesMultiplayer": true,
     "checkedBarrels": ["Rockfall-900 Barrel", "Stonewall-12 Barrel", "GL Block-12"],
     "keptOverGGRanked": { "Stonewall-12 Barrel": { "adsMove": 2.9 } },
     "changes": [
@@ -1405,7 +1407,8 @@
      { "name": "Assault-L5 Grip", "effect": {}, "fromGGRanked": { "vertRecoil": -7, "horizRecoil": -7, "vertKick": -7, "horizKick": -7 } },
      { "name": "No Stock", "effect": {}, "fromGGRanked": { "adsMove": 8.5 } },
      { "name": "ST V.1 Woodgrain", "effect": {}, "fromGGRanked": { "adsMove": -1.5 } },
-     { "name": "FJX EVR7", "effect": {}, "fromGGRanked": { "adsMove": 1.9 } }
+     { "name": "FJX EVR7", "effect": {}, "fromGGRanked": { "adsMove": 1.9 } },
+     { "name": "FTAC Rzro Stock", "effect": {}, "fromGGRanked": { "horizKick": 5 } }
     ]
    }
   },
@@ -1616,6 +1619,7 @@
    ],
    "conflicts": [],
    "warzone": {
+    "buildUsesMultiplayer": true,
     "checkedBarrels": ["Doksa 4F 305mm", "Mugi HYU-90 228mm", "LX3-V 409mm", "Eunmil 898 355mm"],
     "changes": [
      { "name": "FSS Fireline Grip", "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } },

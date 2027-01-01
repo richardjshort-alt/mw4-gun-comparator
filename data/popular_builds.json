@@ -1,0 +1,562 @@
+{
+ "source": "https://ggranked.com/games/call-of-duty-warzone/meta/weapons/",
+ "about": "Most used Warzone builds over the 7 days before 'until' (UTC). killSharePct is the share of that gun's kills.",
+ "until": "2027-01-01",
+ "guns": {
+  "apoc-338": [
+   {
+    "rank": 1,
+    "killSharePct": 67.1,
+    "attachments": [
+     { "slot": "Barrel", "name": "EXP .388 XL 24.5\"" },
+     { "slot": "Stock", "name": "EXP ARC-7 Stock" },
+     { "slot": "Rear Grip", "name": "FSS TCB-1 Grip" },
+     { "slot": "Optic", "name": "KV Corsac Holo" },
+     { "slot": "Muzzle", "name": "Schlager Operator-S70" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 3.9,
+    "attachments": [
+     { "slot": "Underbarrel", "name": "AA54 V.3 Bipod" },
+     { "slot": "Optic", "name": "Cronen R808" },
+     { "slot": "Barrel", "name": "EXP .388 XL 24.5\"" },
+     { "slot": "Rear Grip", "name": "FSS TCB-1 Grip" },
+     { "slot": "Muzzle", "name": "Matuzek Ironcall 31" }
+    ]
+   }
+  ],
+  "axion": [
+   {
+    "rank": 1,
+    "killSharePct": 34.5,
+    "attachments": [
+     { "slot": "Magazine", "name": "100 Round Drum" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" },
+     { "slot": "Barrel", "name": "SA DMN-L 30\"" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 9.5,
+    "attachments": [
+     { "slot": "Magazine", "name": "100 Round Drum" },
+     { "slot": "Barrel", "name": "Cronen DC-Forge 40" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" },
+     { "slot": "Stock", "name": "TA Harrow Stock" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 7.9,
+    "attachments": [
+     { "slot": "Magazine", "name": "100 Round Drum" },
+     { "slot": "Barrel", "name": "Cronen DC-Forge 40" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   }
+  ],
+  "cronen-osprey": [
+   {
+    "rank": 1,
+    "killSharePct": 7.5,
+    "attachments": [
+     { "slot": "Magazine", "name": "100 Round Drum" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Barrel", "name": "IO-556 Tac 18\"" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 7.1,
+    "attachments": [
+     { "slot": "Ammunition", "name": "5.56 NATO High Velocity" },
+     { "slot": "Magazine", "name": "60 Round Mag" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Barrel", "name": "IO-556 Tac 18\"" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 3.6,
+    "attachments": [
+     { "slot": "Magazine", "name": "100 Round Drum" },
+     { "slot": "Rear Grip", "name": "A56 Stout" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Barrel", "name": "IO-556 Tac 18\"" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   }
+  ],
+  "cronen-squall": [
+   {
+    "rank": 1,
+    "killSharePct": 14.0,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Drum" },
+     { "slot": "Muzzle", "name": "EXP Undertow Gen. 2" },
+     { "slot": "Barrel", "name": "FJX Sypher 27\"" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 10.3,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Drum" },
+     { "slot": "Barrel", "name": "Bryson Longhorn 20\"" },
+     { "slot": "Muzzle", "name": "EXP Undertow Gen. 2" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 2.5,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Drum" },
+     { "slot": "Ammunition", "name": "6.8 Wrath High Velocity" },
+     { "slot": "Muzzle", "name": "EXP Undertow Gen. 2" },
+     { "slot": "Barrel", "name": "FJX Sypher 27\"" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   }
+  ],
+  "csg-35": [
+   {
+    "rank": 1,
+    "killSharePct": 10.1,
+    "attachments": [
+     { "slot": "Magazine", "name": "40 Round Mag" },
+     { "slot": "Muzzle", "name": "EXP Forage-HVY" },
+     { "slot": "Underbarrel", "name": "IV-M Hand Stop" },
+     { "slot": "Rear Grip", "name": "Matuzek Fire-Pro" },
+     { "slot": "Stock", "name": "XRK Slight Stock" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 6.6,
+    "attachments": [
+     { "slot": "Magazine", "name": "40 Round Mag" },
+     { "slot": "Muzzle", "name": "EXP Forage-HVY" },
+     { "slot": "Rear Grip", "name": "Matuzek Fire-Pro" },
+     { "slot": "Laser", "name": "SA Laz-500" },
+     { "slot": "Stock", "name": "XRK Slight Stock" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 5.7,
+    "attachments": [
+     { "slot": "Magazine", "name": "40 Round Mag" },
+     { "slot": "Muzzle", "name": "EXP Forage-HVY" },
+     { "slot": "Underbarrel", "name": "IV-M Hand Stop" },
+     { "slot": "Stock", "name": "Rash-90 Heavy Stock" },
+     { "slot": "Rear Grip", "name": "Sakin Contour-7" }
+    ]
+   }
+  ],
+  "finn-lmg": [
+   {
+    "rank": 1,
+    "killSharePct": 6.5,
+    "attachments": [
+     { "slot": "Stock", "name": "EXP Bulldog-9" },
+     { "slot": "Optic", "name": "KV Corsac Holo" },
+     { "slot": "Muzzle", "name": "TA Lodestar 556" },
+     { "slot": "Barrel", "name": "TA N-VCX 18\"" },
+     { "slot": "Rear Grip", "name": "XRK Singularity-13" }
+    ]
+   }
+  ],
+  "han-86": [
+   {
+    "rank": 1,
+    "killSharePct": 10.5,
+    "attachments": [
+     { "slot": "Ammunition", "name": "5.56 NATO High Velocity" },
+     { "slot": "Magazine", "name": "60 Round Drum" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Barrel", "name": "Hanbit Lightning-7 465mm" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 6.7,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Drum" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Barrel", "name": "Hanbit Lightning-7 465mm" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 3.5,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Drum" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" },
+     { "slot": "Barrel", "name": "SA H86 465mm" }
+    ]
+   }
+  ],
+  "hyeon-burst": [
+   {
+    "rank": 1,
+    "killSharePct": 7.8,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Drum Mag" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Apex", "name": "Hyeon Auto" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" },
+     { "slot": "Barrel", "name": "Mugi Seungri-OP 609mm" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 3.4,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Drum Mag" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Apex", "name": "Hyeon Auto" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" },
+     { "slot": "Barrel", "name": "Mugi Ingoem 559mm" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 2.7,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Drum Mag" },
+     { "slot": "Ammunition", "name": "6.8x43mm High Velocity" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Apex", "name": "Hyeon Auto" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" },
+     { "slot": "Barrel", "name": "Mugi Seungri-OP 609mm" }
+    ]
+   }
+  ],
+  "iso-nightshade": [
+   {
+    "rank": 1,
+    "killSharePct": 1.9,
+    "attachments": [
+     { "slot": "Magazine", "name": "50 Round Drum Mag" },
+     { "slot": "Underbarrel", "name": "FSS Tac90 Grip" },
+     { "slot": "Barrel", "name": "RT Outride-X 8\"" },
+     { "slot": "Laser", "name": "Schlager Visiv-5" },
+     { "slot": "Muzzle", "name": "XRK Herder 40" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 1.6,
+    "attachments": [
+     { "slot": "Magazine", "name": "50 Round Drum Mag" },
+     { "slot": "Stock", "name": "GI-80 Milspec Stock" },
+     { "slot": "Muzzle", "name": "Haebang ORC70" },
+     { "slot": "Underbarrel", "name": "Mire-50 Tac Grip" },
+     { "slot": "Barrel", "name": "ZLR Carbon-900" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 1.6,
+    "attachments": [
+     { "slot": "Magazine", "name": "50 Round Drum Mag" },
+     { "slot": "Underbarrel", "name": "FSS Tac90 Grip" },
+     { "slot": "Barrel", "name": "RT Outride-X 8\"" },
+     { "slot": "Laser", "name": "XRK Clutch-LS" },
+     { "slot": "Muzzle", "name": "XRK Herder 40" }
+    ]
+   }
+  ],
+  "kastov-762": [
+   {
+    "rank": 2,
+    "killSharePct": 3.1,
+    "attachments": [
+     { "slot": "Magazine", "name": "45 Round Mag 7.62" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Muzzle", "name": "Gauge-12 Mono" },
+     { "slot": "Barrel", "name": "Haebang MT-414mm" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 3.0,
+    "attachments": [
+     { "slot": "Magazine", "name": "45 Round Mag 7.62" },
+     { "slot": "Muzzle", "name": "Gauge-12 Mono" },
+     { "slot": "Barrel", "name": "Haebang MT-414mm" },
+     { "slot": "Stock", "name": "Hanbit Blitz V.9" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   },
+   {
+    "rank": 4,
+    "killSharePct": 2.7,
+    "attachments": [
+     { "slot": "Magazine", "name": "45 Round Mag 7.62" },
+     { "slot": "Barrel", "name": "BCS-K 589mm Barrel" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Muzzle", "name": "Gauge-12 Mono" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   }
+  ],
+  "m4": [
+   {
+    "rank": 1,
+    "killSharePct": 18.6,
+    "attachments": [
+     { "slot": "Barrel", "name": "16\" Highmark Barrel" },
+     { "slot": "Magazine", "name": "60 Round Drum" },
+     { "slot": "Optic", "name": "Cronen R808" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Stock", "name": "PF1 Fixed Stock" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 9.7,
+    "attachments": [
+     { "slot": "Barrel", "name": "18\" LE Crosswind" },
+     { "slot": "Magazine", "name": "60 Round Drum" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 5.0,
+    "attachments": [
+     { "slot": "Barrel", "name": "16\" Highmark Barrel" },
+     { "slot": "Magazine", "name": "60 Round Drum" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Muzzle", "name": "FSS IS300" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   }
+  ],
+  "oden": [
+   {
+    "rank": 1,
+    "killSharePct": 20.1,
+    "attachments": [
+     { "slot": "Magazine", "name": "30 Round Mag" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" },
+     { "slot": "Barrel", "name": "Rockfall-900 Barrel" },
+     { "slot": "Muzzle", "name": "TV Multical-77" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 4.4,
+    "attachments": [
+     { "slot": "Magazine", "name": "30 Round Mag" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Barrel", "name": "GL Block-12" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" },
+     { "slot": "Muzzle", "name": "TV Multical-77" }
+    ]
+   }
+  ],
+  "patriot-xmr": [
+   {
+    "rank": 1,
+    "killSharePct": 19.0,
+    "attachments": [
+     { "slot": "Magazine", "name": "50 Round Drum Mag" },
+     { "slot": "Muzzle", "name": "EXP Undertow Gen. 2" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" },
+     { "slot": "Barrel", "name": "SO 898F 19\"" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 11.0,
+    "attachments": [
+     { "slot": "Magazine", "name": "50 Round Drum Mag" },
+     { "slot": "Ammunition", "name": "7.62 NATO High Velocity" },
+     { "slot": "Muzzle", "name": "EXP Undertow Gen. 2" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" },
+     { "slot": "Barrel", "name": "SO 898F 19\"" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 9.1,
+    "attachments": [
+     { "slot": "Magazine", "name": "50 Round Drum Mag" },
+     { "slot": "Barrel", "name": "EXP Raid Tac 18.5\"" },
+     { "slot": "Muzzle", "name": "EXP Undertow Gen. 2" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Optic", "name": "Locus PX3 Canted" }
+    ]
+   }
+  ],
+  "ppsh-41": [
+   {
+    "rank": 1,
+    "killSharePct": 14.0,
+    "attachments": [
+     { "slot": "Magazine", "name": "53 Round Mag" },
+     { "slot": "Muzzle", "name": "FTAC Silent Recon" },
+     { "slot": "Barrel", "name": "Hanbit RDR-Tiger 50-XL" },
+     { "slot": "Stock", "name": "MT-L5 Jinhwa" },
+     { "slot": "Laser", "name": "Schlager Visiv-5" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 11.4,
+    "attachments": [
+     { "slot": "Magazine", "name": "53 Round Mag" },
+     { "slot": "Muzzle", "name": "FTAC Silent Recon" },
+     { "slot": "Barrel", "name": "Hanbit RDR-Tiger 50" },
+     { "slot": "Stock", "name": "MT-L5 Jinhwa" },
+     { "slot": "Laser", "name": "Schlager Visiv-5" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 4.0,
+    "attachments": [
+     { "slot": "Magazine", "name": "53 Round Mag" },
+     { "slot": "Barrel", "name": "Hanbit Chimmuk-INTR" },
+     { "slot": "Underbarrel", "name": "Mire-50 Tac Grip" },
+     { "slot": "Stock", "name": "No Stock" },
+     { "slot": "Laser", "name": "QFL-S4.5" }
+    ]
+   }
+  ],
+  "type-73": [],
+  "vel-46": [
+   {
+    "rank": 1,
+    "killSharePct": 1.8,
+    "attachments": [
+     { "slot": "Ammunition", "name": "4.6x30mm High Velocity" },
+     { "slot": "Stock", "name": "EXP U-Turn Stock" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Barrel", "name": "RV-B V2 Barrel" },
+     { "slot": "Muzzle", "name": "TA Tacpro-56" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 1.7,
+    "attachments": [
+     { "slot": "Ammunition", "name": "4.6x30mm High Velocity" },
+     { "slot": "Magazine", "name": "60 Round Drum" },
+     { "slot": "Rear Grip", "name": "V46 R-Skel Grip" },
+     { "slot": "Barrel", "name": "VB-46 Series 11" },
+     { "slot": "Muzzle", "name": "XRK Herder 40" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 1.3,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Drum" },
+     { "slot": "Stock", "name": "EXP U-Turn Stock" },
+     { "slot": "Muzzle", "name": "FSS Crackdown" },
+     { "slot": "Laser", "name": "Schlager Visiv-5" },
+     { "slot": "Barrel", "name": "VB-46 Series 11" }
+    ]
+   }
+  ],
+  "wz55-striga": [
+   {
+    "rank": 1,
+    "killSharePct": 8.7,
+    "attachments": [
+     { "slot": "Magazine", "name": "50 Round Drum Mag" },
+     { "slot": "Muzzle", "name": "FTAC Silent Recon" },
+     { "slot": "Barrel", "name": "GW Sender 500" },
+     { "slot": "Optic", "name": "Slimline Elite" },
+     { "slot": "Stock", "name": "Wire Stock" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 4.1,
+    "attachments": [
+     { "slot": "Magazine", "name": "50 Round Drum Mag" },
+     { "slot": "Muzzle", "name": "FTAC Silent Recon" },
+     { "slot": "Barrel", "name": "GW Sender 500" },
+     { "slot": "Stock", "name": "Wire Stock" },
+     { "slot": "Optic", "name": "ZLR Type C" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 2.3,
+    "attachments": [
+     { "slot": "Magazine", "name": "50 Round Drum Mag" },
+     { "slot": "Stock", "name": "EXP Narrow-Lite" },
+     { "slot": "Barrel", "name": "GW Sender 500" },
+     { "slot": "Muzzle", "name": "RX-5 Overstrike" },
+     { "slot": "Laser", "name": "Schlager Visiv-5" }
+    ]
+   }
+  ],
+  "x-58-nyx": [
+   {
+    "rank": 1,
+    "killSharePct": 33.2,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Mag" },
+     { "slot": "Rear Grip", "name": "BOK-980" },
+     { "slot": "Barrel", "name": "Doksa 4F 305mm" },
+     { "slot": "Optic", "name": "Slimline Elite" },
+     { "slot": "Laser", "name": "XRK Clutch-LS" }
+    ]
+   },
+   {
+    "rank": 2,
+    "killSharePct": 1.4,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Mag" },
+     { "slot": "Rear Grip", "name": "BOK-980" },
+     { "slot": "Barrel", "name": "Doksa 4F 305mm" },
+     { "slot": "Underbarrel", "name": "Mire-50 Tac Grip" },
+     { "slot": "Stock", "name": "Mugi HUL-73.M Stock" }
+    ]
+   },
+   {
+    "rank": 3,
+    "killSharePct": 1.0,
+    "attachments": [
+     { "slot": "Magazine", "name": "60 Round Mag" },
+     { "slot": "Underbarrel", "name": "FSS Fireline Grip" },
+     { "slot": "Barrel", "name": "LX3-V 409mm" },
+     { "slot": "Rear Grip", "name": "Mugi 050-T Grip" },
+     { "slot": "Stock", "name": "Mugi HUL-73.M Stock" }
+    ]
+   }
+  ]
+ }
+}
