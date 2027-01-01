@@ -428,7 +428,11 @@
    "warzone": {
     "checkedBarrels": [],
     "changes": [
-     { "name": "EXP Forage-HVY", "effect": { "velocity": 12, "range": 12 } }
+     { "name": "EXP Forage-HVY", "effect": { "velocity": 12, "range": 12 } },
+     { "name": "NIL-Rise 90 Comp", "fromApp": true, "effect": { "vertRecoil": -10 } },
+     { "name": "ZLR TKO-35", "fromApp": true, "effect": { "horizRecoil": -15 } },
+     { "name": "Matuzek Fire-Pro", "fromApp": true, "effect": { "vertRecoil": -8, "horizRecoil": -8, "vertKick": -8, "horizKick": -8 } },
+     { "name": "Rash-90 Heavy Stock", "fromApp": true, "effect": { "adsMove": -1 } }
     ]
    }
   },
