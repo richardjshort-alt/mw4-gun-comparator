@@ -4,7 +4,7 @@
   python3 check_warzone.py                read the 18 gun pages and list what differs; changes nothing
   python3 check_warzone.py --apply        also write GGRanked's numbers for everything listed
   python3 check_warzone.py --keep         instead remember everything listed as looked at, and keep our numbers
-  python3 check_warzone.py --builds       refresh the three most used builds per gun in data/popular_builds.json
+  python3 check_warzone.py --builds       refresh the two most used builds per gun in data/popular_builds.json
   python3 check_warzone.py --sprays       refresh the bare 30-shot sprays in data/recoil_sprays.json
   python3 check_warzone.py --only m4,oden limit any of these to some guns
   python3 check_warzone.py --pages DIR    use (or save) the pages in DIR, so a second run needs no download
@@ -76,7 +76,7 @@ def read_page(text, slug):
 
 
 def read_builds(text, slug, gun, meta):
-    """The three most used builds this project can work out, best first, and why any were passed over."""
+    """The two most used builds this project can work out, best first, and why any were passed over."""
     text = re.sub(r"\$R\[\d+\]=?", "", text)
     names = {m[0]: (m[1], m[2].replace('\\"', '"')) for m in re.findall(r'\{id:"([^"]+)",slot:"([^"]+)",name:"((?:[^"\\]|\\.)*)"', text)}
     found = re.search(r",builds:\[(.*?)\],attachments:\{computedAt:\d+,windowFrom:\d+,windowTo:(\d+)", text)
@@ -99,7 +99,7 @@ def read_builds(text, slug, gun, meta):
             skipped.append(f"#{rank} ({', '.join(unknown)})")
         else:
             builds.append({"rank": int(rank), "killSharePct": round(float(share) * 100, 1), "attachments": parts})
-        if len(builds) == 3:
+        if len(builds) == 2:
             break
     return builds, skipped, int(found[2])
 
