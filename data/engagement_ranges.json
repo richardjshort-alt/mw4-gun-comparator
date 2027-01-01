@@ -1,0 +1,141 @@
+{
+ "note": "ESTIMATE. Nobody publishes Warzone kill distances. sync_page.py works out each gun's average kill distance from these inputs; METHOD.md explains how.",
+ "killShares": {
+  "source": "ggranked.com Warzone Battle Royale and Resurgence pages",
+  "window": "24 hours to 2027-01-01",
+  "meaning": "percent of all tracked kills in that mode; brKills is the tracked kill count behind the smaller sample"
+ },
+ "classMeanM": {
+  "AR": 26,
+  "SMG": 17,
+  "LMG": 31
+ },
+ "classMeanSource": "PUBG match records, as quoted by a search engine 2027-01-01 (sites not opened directly). pubg.army season 44: M416 31, AUG 34, Beryl 27, AKM 25, UMP45 21, MP5K 19, Vector 14, Micro UZI 12, M249 31. winnermeta.win June 2026: AUG 23.1, M416 21.6, Beryl 19.3, MP5K 16.1.",
+ "resurgenceScale": 0.92,
+ "resurgenceScaleSource": "winnermeta.win, M416 average: 28.2 m on Sanhok (small map) against 30.3 m on Erangel; 20 m on Sanhok against 22 m overall.",
+ "trustKills": 2000,
+ "classShares": {
+  "AR": {
+   "br": 62.406,
+   "resurgence": 56.534
+  },
+  "SMG": {
+   "br": 25.099,
+   "resurgence": 35.256
+  },
+  "LMG": {
+   "br": 1.03,
+   "resurgence": 1.142
+  }
+ },
+ "guns": {
+  "apoc-338": {
+   "class": "LMG",
+   "br": 0.522,
+   "resurgence": 0.593,
+   "brKills": 1597
+  },
+  "axion": {
+   "class": "AR",
+   "br": 40.896,
+   "resurgence": 38.564,
+   "brKills": 125087
+  },
+  "cronen-osprey": {
+   "class": "AR",
+   "br": 2.245,
+   "resurgence": 1.48,
+   "brKills": 6865
+  },
+  "cronen-squall": {
+   "class": "AR",
+   "br": 0.697,
+   "resurgence": 0.766,
+   "brKills": 2132
+  },
+  "csg-35": {
+   "class": "SMG",
+   "br": 12.27,
+   "resurgence": 17.448,
+   "brKills": 37531
+  },
+  "finn-lmg": {
+   "class": "LMG",
+   "br": 0.311,
+   "resurgence": 0.295,
+   "brKills": 952
+  },
+  "han-86": {
+   "class": "AR",
+   "br": 4.012,
+   "resurgence": 2.776,
+   "brKills": 12271
+  },
+  "hyeon-burst": {
+   "class": "AR",
+   "br": 0.912,
+   "resurgence": 0.668,
+   "brKills": 2788
+  },
+  "iso-nightshade": {
+   "class": "SMG",
+   "br": 1.916,
+   "resurgence": 2.516,
+   "brKills": 5861
+  },
+  "kastov-762": {
+   "class": "AR",
+   "br": 2.054,
+   "resurgence": 1.909,
+   "brKills": 6281
+  },
+  "m4": {
+   "class": "AR",
+   "br": 8.121,
+   "resurgence": 6.81,
+   "brKills": 24839
+  },
+  "oden": {
+   "class": "AR",
+   "br": 0.532,
+   "resurgence": 0.428,
+   "brKills": 1627
+  },
+  "patriot-xmr": {
+   "class": "AR",
+   "br": 2.938,
+   "resurgence": 3.134,
+   "brKills": 8988
+  },
+  "ppsh-41": {
+   "class": "SMG",
+   "br": 4.253,
+   "resurgence": 5.244,
+   "brKills": 13008
+  },
+  "type-73": {
+   "class": "LMG",
+   "br": 0.197,
+   "resurgence": 0.254,
+   "brKills": 602
+  },
+  "vel-46": {
+   "class": "SMG",
+   "br": 2.294,
+   "resurgence": 4.565,
+   "brKills": 7015
+  },
+  "wz55-striga": {
+   "class": "SMG",
+   "br": 2.272,
+   "resurgence": 3.047,
+   "brKills": 6950
+  },
+  "x-58-nyx": {
+   "class": "SMG",
+   "br": 2.094,
+   "resurgence": 2.437,
+   "brKills": 6405
+  }
+ }
+}

@@ -21,3 +21,18 @@ Same aim for all is the earlier version. Every gun gets identical shots inside t
 Recoil trajectories are GGRanked's sprays of the bare gun, turned into wall slats (1 slat = 1 horizontal wall groove; 0 = vertical wall seam) and multiplied by the vertical and horizontal recoil each build keeps. Checked against CODMunity's bare and meta recordings of 13 guns, this lands within about 8 points of the recorded change in climb on average (sideways drift: about 17). The spread band shrinks less than recoil does, as it does in those recordings. Untick GGRanked patterns to see your own five wall traces instead; the other guns then have no pattern.
 
 How the sprays were checked (`validate_sprays.py`): GGRanked measures in degrees and your wall in slats. Your five traces give 1.59 to 1.64 slats per degree, so one scale (1.62) fits them all. With that scale, six guns that played no part in setting it land within 5% of CODMunity's recorded climb on average (worst 10%) and 0.4 slats of its drift. Scaled by CODMunity's listed builds, they land within 10% of its recorded builds (worst 16%). Running your AXION and M4 on GGRanked's sprays instead of your traces gives the same kill time at 25 m to within 5 ms. HAN 86, PATRIOT XMR and KASTOV 762 differ by 39 to 67 ms, mostly because GGRanked also knows when each shot lands on the path.
+
+## Average TTK and the TTK score
+
+In Warzone, each gun's TTK is averaged over the distances that gun is used at, and the TTK score ranks those averages. The distances are an **estimate**. No site, and neither Raven nor Activision, was found to publish how far away Warzone kills happen (searched 2027-01-01).
+
+What the estimate uses (`data/engagement_ranges.json`):
+
+1. **Class averages from PUBG match records:** ARs about 26 m, SMGs 17 m, LMGs 31 m. It is another battle royale, so treat these as a stand-in.
+2. **GGRanked's Warzone kill shares:** a gun with a bigger share of kills in Battle Royale than in Resurgence is used further out. SMGs take 25% of Battle Royale kills and 35% of Resurgence kills. The two class averages turn that ratio into metres. Guns with few kills stay near their class average. It is one day of matches, and what a gun's players prefer can move it too.
+3. **Resurgence is 8% closer** than Battle Royale for the same gun, from PUBG's small map against its large one.
+4. Distances spread around the average with a long tail (gamma, shape 2), from 1 to 80 m.
+
+One check on classes that played no part in setting the scale: the method puts shotguns at 11 m, where PUBG measured 8 m. If every distance were 30% wrong, the five best guns would be almost the same, but SMG scores would move by up to about 20 points.
+
+Multiplayer has no such data and still uses 6 m (45%), 25 m (35%) and 47 m (20%).

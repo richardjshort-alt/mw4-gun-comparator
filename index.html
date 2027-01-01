@@ -117,6 +117,7 @@
           </div>
         </details>
       </div>
+      <div data-setting="fights"><label class="flex items-center gap-2"><span class="text-[var(--muted-foreground)] w-12 shrink-0">Fights</span><select id="fightsSelect" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-xs"><option value="resurgence">Resurgence</option><option value="br">Battle Royale</option></select></label></div>
       <div data-setting="timing"><div class="flex flex-wrap gap-x-5 gap-y-2"><label class="flex items-center gap-1.5 cursor-pointer select-none">
               <input id="chkIncludeAds" type="checkbox" class="rounded" />
               <span>Add ADS time</span>
@@ -190,14 +191,14 @@
           <h2 class="text-lg font-semibold tracking-tight">Overview</h2>
           <p class="text-sm text-[var(--muted-foreground)]">Who wins at what?</p>
         </div>
-      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-xs space-y-3"><div data-slot="health"></div><div data-slot="mix"></div></div>
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-xs space-y-3"><div data-slot="fights" class="empty:hidden"></div><div data-slot="health"></div><div data-slot="mix"></div></div>
       <div id="pillarWinners" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" aria-label="Category Leaders"></div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
         <div id="radarContainer" class="w-full flex items-center justify-center py-1"></div>
         <div class="space-y-3">
           <div class="flex items-baseline justify-between gap-2"><h3 class="text-sm font-semibold">Scores vs all 18 guns</h3><button id="btnFormulaInfo" type="button" class="text-xs text-[var(--link)] hover:underline">Weights</button></div>
           <div id="formulaBanner" class="hidden text-xs p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] space-y-1">
-          <div><strong class="text-[var(--foreground)]">TTK Speed:</strong> close 45%, mid 35%, long 20%</div>
+          <div><strong class="text-[var(--foreground)]">TTK Speed:</strong> <span id="ttkFormula"></span></div>
           <div><strong class="text-[var(--foreground)]">Mobility:</strong> movement 55%, handling 45%</div>
           <div><strong class="text-[var(--foreground)]">Accuracy:</strong> recoil 65%, velocity 28%, penetration 7%</div>
           <div><strong class="text-[var(--foreground)]">Damage/Clip:</strong> damage per mag 55%, sustained DPM 25%, total ammo 15%, flinch 5%</div>
@@ -610,6 +611,7 @@
       builds: null, // set while the build optimizer is open: the builds of one gun to compare instead of guns
       selectedIds: ['mw4-wz-axion', 'mw4-wz-m4', 'mw4-wz-kastov762', 'mw4-wz-han86', 'mw4-wz-patriot-xmr'],
       targetHp: 300,
+      fights: 'resurgence', // 'resurgence' | 'br': whose distances the average TTK uses (Warzone)
       includeAds: false,
       includeBv: false,
       hitMixKey: 'est_mix',
@@ -864,14 +866,34 @@
       return Math.round((computeEffectiveMagDamage(w) / cycleSec) * 60);
     }
 
+    const _FIGHT_RANGE = {"br":{"apoc-338":26.0,"axion":25.0,"cronen-osprey":33.0,"cronen-squall":23.6,"csg-35":16.8,"finn-lmg":28.9,"han-86":32.5,"hyeon-burst":29.3,"iso-nightshade":17.8,"kastov-762":25.5,"m4":27.9,"oden":27.4,"patriot-xmr":22.8,"ppsh-41":19.0,"type-73":27.5,"vel-46":13.1,"wz55-striga":17.6,"x-58-nyx":19.5},"resurgenceScale":0.92};
+    // end of fight ranges
+
+    // A gun's average kill distance in the chosen Warzone mode: an estimate (METHOD.md). Null in multiplayer.
+    const fightMeanM = w => (w.mode === 'mw4_wz' && _FIGHT_RANGE.br[w.slug] * (state.fights === 'br' ? 1 : _FIGHT_RANGE.resurgenceScale)) || null;
+
+    // How often a gun fights at 1, 2, 3… m: most near its usual distance, with a long tail (gamma, shape 2)
+    function fightWeights(w) {
+      const maxM = MODES[w.mode].maxRangeM, mean = fightMeanM(w);
+      if (!mean) return [[6, 0.45], [Math.round(maxM * 0.45), 0.35], [Math.round(maxM * 0.85), 0.20]];
+      const raw = Array.from({ length: maxM }, (_, i) => [i + 1, (i + 1) * Math.exp(-2 * (i + 1) / mean)]);
+      const sum = raw.reduce((a, r) => a + r[1], 0);
+      return raw.map(([d, p]) => [d, p / sum]);
+    }
+
+    // Average TTK over the distances the gun is used at
+    const _avgTtk = new WeakMap();
+    function averageTtk(w) {
+      const s = activeStats(w);
+      const key = [w.mode, w.slug, state.fights, state.targetHp, state.includeAds, state.includeBv, state.hitMixKey, state.headPct, state.chestPct, state.limbPct].join('|');
+      const hit = _avgTtk.get(s);
+      if (hit?.key === key) return hit.ms;
+      const ms = fightWeights(w).reduce((a, [d, p]) => a + p * computeTtkAtDistance(w, d, state.targetHp, state.includeAds, state.includeBv).ttkMs, 0);
+      _avgTtk.set(s, { key, ms });
+      return ms;
+    }
+
     function computePillarScores(w, pool) {
-      const maxM = MODES[w.mode].maxRangeM;
-      const weightedTtk = x => {
-        const c = computeTtkAtDistance(x, 6, state.targetHp, state.includeAds, state.includeBv).ttkMs;
-        const m = computeTtkAtDistance(x, Math.round(maxM * 0.45), state.targetHp, state.includeAds, state.includeBv).ttkMs;
-        const l = computeTtkAtDistance(x, Math.round(maxM * 0.85), state.targetHp, state.includeAds, state.includeBv).ttkMs;
-        return c * 0.45 + m * 0.35 + l * 0.20;
-      };
       // Primary recoil stability index: prioritizes user base wall pattern + attachment scaling (converted to °/s-equivalent scale) when available,
       // combined with Gunsmith sway/bob/flinch/hip stability; falls back to Gunsmith °/s for guns awaiting user base patterns.
       const recoilIndex = x => {
@@ -910,7 +932,7 @@
       const swapOf = sx => sx.swapMs ?? ((sx.raiseMs || 900) + (sx.dropMs || 650));
 
       const s = activeStats(w);
-      const ttks = pool.map(weightedTtk);
+      const ttks = pool.map(averageTtk);
       const sprints = pool.map(x => activeStats(x).sprintSpeedMps);
       const tacSprints = pool.map(x => valOr(activeStats(x), 'tacSprintSpeedMps', activeStats(x).sprintSpeedMps * 1.07));
       const moves = pool.map(x => valOr(activeStats(x), 'moveSpeedMps', activeStats(x).sprintSpeedMps * 0.68));
@@ -931,7 +953,7 @@
       const dpms = pool.map(computeSustainedDpm);
       const flinchOut = pool.map(x => valOr(activeStats(x), 'flinchInfliction', 0.71));
 
-      const ttkScore = Math.round(normLower(weightedTtk(w), Math.min(...ttks), Math.max(...ttks)));
+      const ttkScore = Math.round(normLower(averageTtk(w), Math.min(...ttks), Math.max(...ttks)));
       // Full 11-metric Gunsmith Mobility (55%) + Handling (45%) score
       const mobilityScore = Math.round(
         normHigher(s.sprintSpeedMps, Math.min(...sprints), Math.max(...sprints)) * 0.14 +
@@ -1139,6 +1161,10 @@
         btn.addEventListener('click', () => setMode(btn.dataset.mode));
       });
 
+      const wz = state.mode === 'mw4_wz';
+      document.querySelector('[data-setting="fights"]').classList.toggle('hidden', !wz);
+      document.getElementById('fightsSelect').value = state.fights;
+      document.getElementById('ttkFormula').textContent = wz ? 'average TTK over the distances each gun is used at (an estimate)' : 'close 45%, mid 35%, long 20%';
       const hpEl = document.getElementById('hpSelect');
       hpEl.innerHTML = cfg.hpOptions.map(opt =>
         `<option value="${opt.value}" ${opt.value === state.targetHp ? 'selected' : ''}>${opt.label}</option>`
@@ -1259,26 +1285,22 @@
         s: activeStats(w),
         color: cssColor(CHART_VARS[idx]),
         scores: computePillarScores(w, pool),
-        closeRes: computeTtkAtDistance(w, 6, state.targetHp, state.includeAds, state.includeBv),
+        avgTtk: averageTtk(w),
         effClip: computeEffectiveMagDamage(w)
       }));
 
-      const bestTtk = [...withIdx].sort((a, b) => a.closeRes.ttkMs - b.closeRes.ttkMs)[0];
+      const bestTtk = [...withIdx].sort((a, b) => a.avgTtk - b.avgTtk)[0];
       const bestMob = [...withIdx].sort((a, b) => b.scores.mobilityScore - a.scores.mobilityScore)[0];
       const bestAcc = [...withIdx].sort((a, b) => b.scores.accuracyScore - a.scores.accuracyScore)[0];
       const bestClip = [...withIdx].sort((a, b) => b.effClip - a.effClip)[0];
 
-      const mixTag = state.hitMixKey === 'one_head'
-        ? '1 Head+Chest'
-        : (state.hitMixKey === 'stomach_100' ? '100% Stomach' : (state.hitMixKey === 'est_mix' ? '8-Zone Mix' : `${state.headPct}H/${state.chestPct}C/${state.limbPct}L`));
-
       const cards = [
         {
-          pillar: `Fastest Close TTK (${mixTag})`,
+          pillar: 'Fastest Average TTK',
           winner: bestTtk.w.name,
           color: bestTtk.color,
-          stat: `${bestTtk.closeRes.ttkMs} ms`,
-          sub: `${bestTtk.closeRes.stk} shots @ ${bestTtk.s.rpm} RPM`
+          stat: `${Math.round(bestTtk.avgTtk)} ms`,
+          sub: fightMeanM(bestTtk.w) ? `Used at about ${Math.round(fightMeanM(bestTtk.w))} m · estimate` : `${bestTtk.s.rpm} RPM`
         },
         {
           pillar: 'Top Mobility',
@@ -1396,7 +1418,7 @@
           <div class="grid gap-1 text-xs items-center tabular" style="display:grid;grid-template-columns:minmax(0,2.4fr) repeat(4,minmax(0,1fr))">
             <span class="flex items-center gap-1.5 truncate font-medium">
               <span class="w-2 h-2 rounded-full shrink-0" style="background:${color}"></span>
-              <span class="truncate">${escapeHtml(w.name)}</span>
+              <span class="min-w-0"><span class="block truncate">${escapeHtml(w.name)}</span><span class="block truncate font-normal text-[var(--muted-foreground)]">${Math.round(averageTtk(w))} ms${fightMeanM(w) ? ` · ~${Math.round(fightMeanM(w))} m` : ''}</span></span>
             </span>
             <span class="text-right font-mono">${s.ttkScore}</span>
             <span class="text-right font-mono">${s.mobilityScore}</span>
@@ -1809,11 +1831,11 @@
       [RECOIL]: [['Climb', 'Climb', ' sl', 2], ['Drift', 'Drift', ' sl', 2], ['ADS vertical recoil', 'Recoil up', ' °/s', 1], ['ADS horizontal recoil', 'Recoil side', ' °/s', 1], ['ADS vertical gun kick', 'Kick up', ' °/s', 1],
         ['ADS horizontal gun kick', 'Kick side', ' °/s', 1], ['ADS Idle Sway', 'Sway', ' °/s', 2], ['ADS Gun Bob', 'Gun bob', '°', 2], ['Hip Vertical Recoil', 'Hip up', ' °/s', 1],
         ['Hip Horizontal Recoil', 'Hip side', ' °/s', 1], ['Flinch Received', 'Flinch', 'x', 2], ['Bullet velocity', 'Velocity', ' m/s', 0]],
-      [KILLTIME]: [['Close TTK (', 'Close TTK', ' ms', 0], ['Mid TTK', 'Mid TTK', ' ms', 0], ['Long TTK', 'Long TTK', ' ms', 0], ['Close TTK, stomach', 'Stomach TTK', ' ms', 0],
+      [KILLTIME]: [['Average TTK', 'Average TTK', ' ms', 0], ['Close TTK (', 'Close TTK', ' ms', 0], ['Mid TTK', 'Mid TTK', ' ms', 0], ['Long TTK', 'Long TTK', ' ms', 0], ['Close TTK, stomach', 'Stomach TTK', ' ms', 0],
         ['Close damage', 'Chest damage', '', 0], ['Fire Rate', 'Fire rate', ' RPM', 0], ['Bullet Penetration', 'Penetration', ' in', 0], ['Flinch Infliction', 'Flinch dealt', 'x', 2],
         ['Chest damage by range', 'Damage range', ' m', 1]]
     };
-    const RADAR_LEAD = { [MAGAZINE]: '', [MOBILITY]: 'Mobility', [RECOIL]: 'Accuracy', [KILLTIME]: 'Close TTK' }; // the first row, listed beside the chart
+    const RADAR_LEAD = { [MAGAZINE]: '', [MOBILITY]: 'Mobility', [RECOIL]: 'Accuracy', [KILLTIME]: 'Average TTK' }; // the first row, listed beside the chart
     function groupRadar(title, rows, selected, pool) {
       const narrow = window.innerWidth < 640;
       const W = narrow ? 360 : 560, H = narrow ? 252 : 420, cx = W / 2, cy = H / 2, radius = narrow ? 82 : 165;
@@ -1976,6 +1998,7 @@
         {
           title: KILLTIME,
           rows: [
+            { label: `Average TTK at its usual ranges${state.mode === 'mw4_wz' ? '' : ' (close to long)'}`, val: w => Math.round(averageTtk(w)), fmt: v => `${v} ms`, best: 'min' },
             { label: `Close TTK (Active Mix · ${state.targetHp} HP)`, val: w => computeTtkAtDistance(w, 6, state.targetHp, state.includeAds, state.includeBv).ttkMs, fmt: v => `${v} ms`, best: 'min' },
             { label: `Mid TTK (Active Mix · ${state.targetHp} HP)`, val: w => computeTtkAtDistance(w, Math.round(MODES[state.mode].maxRangeM * 0.45), state.targetHp, state.includeAds, state.includeBv).ttkMs, fmt: v => `${v} ms`, best: 'min' },
             { label: `Long TTK (Active Mix · ${state.targetHp} HP)`, val: w => computeTtkAtDistance(w, Math.round(MODES[state.mode].maxRangeM * 0.85), state.targetHp, state.includeAds, state.includeBv).ttkMs, fmt: v => `${v} ms`, best: 'min' },
@@ -2002,7 +2025,7 @@
           key === 'kill' ? '<p id="sharedSettingsNote" class="hidden text-[var(--muted-foreground)]">Health and where shots land are set under Magazine, above.</p>' : ''}</div>`;
         wrap.innerHTML = '<div id="matrixLegend"></div>' + groups.map(g => `<details data-group="${escapeHtml(g.title)}" class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3">
           <summary class="cursor-pointer select-none text-sm font-semibold">${escapeHtml(g.title)}</summary>${
-          g.title === MAGAZINE ? box('mag', ['landed', 'health']) : g.title === KILLTIME ? box('kill', ['health', 'timing']) : ''}<div data-groupbody></div></details>`).join('');
+          g.title === MAGAZINE ? box('mag', ['landed', 'health']) : g.title === KILLTIME ? box('kill', ['fights', 'health', 'timing']) : ''}<div data-groupbody></div></details>`).join('');
         frames().forEach(d => d.addEventListener('toggle', () => {
           state.openGroups[d.open ? 'add' : 'delete'](d.dataset.group);
           labelAll();
@@ -4499,6 +4522,10 @@
 
     // Events
     ['compare', 'optimizer'].forEach(p => document.getElementById(`${p}Tab`).addEventListener('click', () => showPage(p)));
+    document.getElementById('fightsSelect').addEventListener('change', e => {
+      state.fights = e.target.value;
+      renderAll();
+    });
     document.getElementById('hpSelect').addEventListener('change', e => {
       state.targetHp = Number(e.target.value);
       renderPillarWinners();
