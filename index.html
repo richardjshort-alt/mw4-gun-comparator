@@ -2441,7 +2441,7 @@
       // turns in the AXION's and the PATRIOT's curves. The same value is assumed for every gun.
       climbPower: 0.8,
       firstShotRefM: 50, // the "First-shot aim" setting is how far off the first shot is at this range
-      wanderShots: 5, // assumed: the hand wanders one way for about this many shots before it turns
+      wanderMs: 430, // assumed: the hand wanders one way for about this long before it turns. In time, not shots: the hand doesn't know the fire rate
       holdErrorDeg: 5, // each fight, the steady pull points up to this far either side of straight down
       steadyNoise: 0.25, // assumed: a stick held steadily in one place is this much as shaky as one making a correction
       handWanderSlats: 0.25, // assumed: the player's own unsteadiness, the same with every gun
@@ -2519,9 +2519,9 @@
       rp.spray = { source: 'ggranked', base: { bullets: knots.length, climbSlats, driftSlats, spreadRadiusSlats: own ? own.spreadRadiusSlats : full, knots } };
     });
 
-    // How far the player's own hand strays by shot k, in slats (one standard deviation). The same for every gun, so only
-    // their recoil sets guns apart. It builds up over the first shots.
-    const handWander = k => AIM_MODEL.handWanderSlats * Math.min(1, 0.3 + k / 8);
+    // How far the player's own hand strays by this time into the spray, in slats (one standard deviation). The same for
+    // every gun, so only their recoil sets guns apart. It builds up over the first 0.5 s.
+    const handWander = ms => AIM_MODEL.handWanderSlats * Math.min(1, 0.3 + ms / 690);
 
     // Half-width of a pattern's band at shot k (0 = first), in slats
     function traceWidth({ knots, bullets, spreadRadiusSlats }) {
@@ -2629,15 +2629,14 @@
 
       // Recoil position on the time grid, straight part and wobble apart
       const pullX = new Float64Array(steps + 1), pullY = new Float64Array(steps + 1);
-      const shotPos = new Float64Array(steps + 1), size = new Float64Array(steps + 1);
+      const size = new Float64Array(steps + 1);
       const swings = path.wobbles.map(() => ({ x: new Float64Array(steps + 1), y: new Float64Array(steps + 1) }));
       for (let j = 0, k = 0; j <= steps; j++) {
         const time = Math.min(j * dt, shotAt[n - 1]);
         while (k < n - 2 && shotAt[k + 1] <= time) k++;
         const at = n > 1 ? k + (time - shotAt[k]) / (shotAt[k + 1] - shotAt[k]) : 0;
         [pullX[j], pullY[j]] = path.pull(at);
-        shotPos[j] = at;
-        size[j] = wander(at);
+        size[j] = wander(time);
         path.wobbles.forEach((wobble, v) => { [swings[v].x[j], swings[v].y[j]] = wobble(at); });
       }
       // The hold opposes the gun's climb as it changes: a harder pull at the start, easing off with the gun
@@ -2716,9 +2715,9 @@
       const g = [new Float32Array(steps + 1), new Float32Array(steps + 1)];
       const newWander = () => {
         const phase = rng();
-        const nodes = Array.from({ length: Math.ceil(n / AIM_MODEL.wanderShots) + 3 }, () => [normal(), normal()]);
+        const nodes = Array.from({ length: Math.ceil((steps * dt) / AIM_MODEL.wanderMs) + 3 }, () => [normal(), normal()]);
         for (let j = 0; j <= steps; j++) {
-          const f = shotPos[j] / AIM_MODEL.wanderShots + phase, a = Math.floor(f), b = f - a;
+          const f = (j * dt) / AIM_MODEL.wanderMs + phase, a = Math.floor(f), b = f - a;
           const scale = size[j] / Math.sqrt((1 - b) * (1 - b) + b * b);
           g[0][j] = (nodes[a][0] * (1 - b) + nodes[a + 1][0] * b) * scale;
           g[1][j] = (nodes[a][1] * (1 - b) + nodes[a + 1][1] * b) * scale;
@@ -2739,7 +2738,7 @@
           errors[o + 1] = ey[shotStep[k]];
         }
       }
-      const res = { errors, wobbles, wander: wander(10) };
+      const res = { errors, wobbles, wander: wander(1000) };
       if (_aimPathCache.size >= 24) _aimPathCache.clear();
       _aimPathCache.set(key, res);
       return res;
