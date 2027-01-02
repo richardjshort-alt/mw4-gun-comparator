@@ -26,7 +26,9 @@ How the sprays were checked (`validate_sprays.py`): GGRanked measures in degrees
 
 **Actual TTK** is the simulated kill time, misses and reloads included, averaged over the usual distances for its type. Every AR is tested at the same distances, and so is every SMG and every LMG (the owner's choice, 2027-01-01). Each Warzone gun runs 400 fights at 7 distances. A fight longer than 2 seconds counts as 2 seconds, because by then someone has usually got away or joined in. Without that limit, a few hopeless long-range fights decide an SMG's average.
 
-Skill, health and aim settings carry over from the other pages. The page used to turn this and the other stats into 0–100 scores; they were removed on 2027-01-02, because they hid the real numbers behind made-up weights.
+Skill, health and aim settings carry over from the other pages. 
+
+The Overview scores each gun from 0 to 100 on four things, against all 18 guns: actual TTK, mobility, accuracy and damage per clip. They are never added into one overall score, because there is no right way to weigh them against each other.
 
 ### How far away fights happen
 
