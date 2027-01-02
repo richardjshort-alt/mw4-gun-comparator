@@ -240,7 +240,7 @@
         <div id="mcRangeContainer" class="lg:col-span-8 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2 overflow-x-auto"></div>
         <div id="aimRecoilBox" class="lg:col-span-12 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
           <h3 class="text-sm font-semibold">Accuracy through the magazine</h3>
-          <p class="text-xs text-[var(--muted-foreground)]">Left: rounds fired. Right: shots that hit since the mark below. Line: recoil before you control it, dotted where estimated.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Left: rounds fired. Right: shots that hit in that section. Line: recoil before you control it, dotted where estimated.</p>
           <div id="aimRecoil"></div>
         </div>
       </div>
@@ -1837,12 +1837,20 @@
         const marks = accuracy ? (shots.length ? accuracy[idx].map(a => a.to) : []) : shots.map((_, i) => i + 1).filter(n => n % 30 === 0);
         if (!marks.length && shots.length) marks.push(shots.length);
         const value = n => accuracy ? `${Math.round(accuracy[idx].find(a => a.to === n).pct)}%` : damageFromRounds(w, n, state.mcDistM).toLocaleString();
-        let below = Infinity; // labels go up from the lowest, pushed apart where the gun barely climbs
-        return marks.map(n => ({ n, x: shots[n - 1][0], y: yOf(shots[n - 1][1]) })).sort((a, b) => b.y - a.y).map(({ n, x, y }) => {
-          const labelY = below = Math.min(y + 4, below - 12);
-          const text = (tx, anchor, v) => `<text x="${tx}" y="${labelY.toFixed(1)}" text-anchor="${anchor}" fill="var(--foreground)" font-size="12" font-weight="700" class="tabular">${v}</text>`;
-          return `<g data-round="${n}"><line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${cssColor(CHART_VARS[idx])}" stroke-width="1.2" stroke-opacity="0.75" /><circle cx="${xOf(x).toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${cssColor(CHART_VARS[idx])}" stroke="var(--card)" stroke-width="1.2" />${text(padL - 5, 'end', n)}${text(W - padR + 4, 'start', value(n))}</g>`;
-        }).join('');
+        // Damage is a running total, so it sits on its line. Accuracy belongs to a section, so it sits halfway up it.
+        const rows = marks.map((n, i) => {
+          const y = yOf(shots[n - 1][1]);
+          return { n, x: shots[n - 1][0], y, valueY: accuracy ? (y + (i ? yOf(shots[marks[i - 1] - 1][1]) : originY)) / 2 : y };
+        });
+        const spread = (from, to) => { // labels go up from the lowest, pushed apart where the gun barely climbs
+          let below = Infinity;
+          [...rows].sort((a, b) => b[from] - a[from]).forEach(row => { row[to] = below = Math.min(row[from] + 4, below - 12); });
+        };
+        spread('y', 'roundLabel');
+        spread('valueY', 'valueLabel');
+        const color = cssColor(CHART_VARS[idx]);
+        const text = (x, y, anchor, v) => `<text x="${x}" y="${y.toFixed(1)}" text-anchor="${anchor}" fill="var(--foreground)" font-size="12" font-weight="700" class="tabular">${v}</text>`;
+        return rows.map(({ n, x, y, roundLabel, valueLabel }) => `<g data-round="${n}"><line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${color}" stroke-width="1.2" stroke-opacity="0.75" /><circle cx="${xOf(x).toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${color}" stroke="var(--card)" stroke-width="1.2" />${text(padL - 5, roundLabel, 'end', n)}${text(W - padR + 4, valueLabel, 'start', value(n))}</g>`).join('');
       };
       const pastSpray = (w, idx) => {
         const rest = magPath(w).slice(29);
