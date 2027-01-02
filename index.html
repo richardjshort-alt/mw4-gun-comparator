@@ -238,6 +238,11 @@
           <div id="mcDistributionContainer"></div>
         </div>
         <div id="mcRangeContainer" class="lg:col-span-8 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2 overflow-x-auto"></div>
+        <div id="aimRecoilBox" class="lg:col-span-12 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+          <h3 class="text-sm font-semibold">Accuracy through the magazine</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Left: rounds fired. Right: shots that hit since the mark below. Line: recoil before you control it, dotted where estimated.</p>
+          <div id="aimRecoil"></div>
+        </div>
       </div>
       <p class="text-xs text-[var(--muted-foreground)]">Model, not measured. Assumes a still target and no aim assist.</p>
     </section>
@@ -1758,12 +1763,17 @@
 
       // Firing-Range Corrugated Wall-Grid Trajectory Plot (1 unit = 1 horizontal wall slat; 0 = vertical wall seam)
       ghostWrap.classList.remove('hidden');
-      // Builds of one gun already include the bare gun, so ghosts would only draw it again
-      const showGhost = state.recoilGhost && !state.builds;
       document.getElementById('ghostLabel').parentElement.classList.toggle('hidden', Boolean(state.builds));
       const split = state.recoilTab === 'split';
       subNote.textContent = split ? 'Left: rounds fired. Right: total damage by then. Dotted: estimated past round 30.' : 'Dots: rounds 10, 20, 30. Scale in wall slats.';
+      drawRecoil(container, selected, split);
+    }
 
+    // Recoil paths on the wall, one small graph per gun (split) or all on one. With `accuracy` (a list of { to, pct } per
+    // gun) the graphs are the Aim Sim's: a mark where each section of the magazine ends, and how much of it hit.
+    function drawRecoil(container, selected, split, accuracy = null) {
+      // Builds of one gun already include the bare gun, so ghosts would only draw it again
+      const showGhost = state.recoilGhost && !state.builds && !accuracy;
       const W = split ? 200 : 430;
       const H = split ? 290 : 265;
       const padT = split ? 8 : 16;
@@ -1785,7 +1795,7 @@
       if (split) { // as wide as it is high per slat, and big enough for every gun of the classes shown, so a gun looks the same beside any other of its class
         const reach = (state.builds ? selected : [...new Set([...getModeWeapons().filter(w => selected.some(s => s.category === w.category)), ...selected])]).flatMap(w => {
           const wt = getWallTraceForWeapon(w);
-          return wt ? [...[wt.base, wt.loadout].filter(Boolean).flatMap(tr => tr.knots), ...magPath(w).map(([x, y]) => [x, y, 0.4])] : [];
+          return wt ? [...(accuracy ? [] : [wt.base, wt.loadout]).filter(Boolean).flatMap(tr => tr.knots), ...magPath(w).map(([x, y]) => [x, y, 0.4])] : [];
         });
         const left = Math.min(-1, ...reach.map(([x, , r]) => x - r)), right = Math.max(1, ...reach.map(([x, , r]) => x + r));
         maxClimbSl = Math.max(5, Math.ceil(1.05 * Math.max(...reach.map(([, y]) => y), 0)), ((right - left) * 1.05 * plotH) / plotW);
@@ -1820,16 +1830,18 @@
         `;
       });
 
-      // A line every 30 rounds (or at the last round of a smaller magazine), with the damage done by then across from it
+      // A line every 30 rounds (or at the last round of a smaller magazine), with the damage done by then across from it.
+      // On the Aim Sim: one where each section ends, with that section's accuracy
       const roundMarks = (w, idx) => {
         const shots = magPath(w);
-        const marks = shots.map((_, i) => i + 1).filter(n => n % 30 === 0);
+        const marks = accuracy ? (shots.length ? accuracy[idx].map(a => a.to) : []) : shots.map((_, i) => i + 1).filter(n => n % 30 === 0);
         if (!marks.length && shots.length) marks.push(shots.length);
+        const value = n => accuracy ? `${Math.round(accuracy[idx].find(a => a.to === n).pct)}%` : damageFromRounds(w, n, state.mcDistM).toLocaleString();
         let below = Infinity; // labels go up from the lowest, pushed apart where the gun barely climbs
         return marks.map(n => ({ n, x: shots[n - 1][0], y: yOf(shots[n - 1][1]) })).sort((a, b) => b.y - a.y).map(({ n, x, y }) => {
           const labelY = below = Math.min(y + 4, below - 12);
           const text = (tx, anchor, v) => `<text x="${tx}" y="${labelY.toFixed(1)}" text-anchor="${anchor}" fill="var(--foreground)" font-size="12" font-weight="700" class="tabular">${v}</text>`;
-          return `<g data-round="${n}"><line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${cssColor(CHART_VARS[idx])}" stroke-width="1.2" stroke-opacity="0.75" /><circle cx="${xOf(x).toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${cssColor(CHART_VARS[idx])}" stroke="var(--card)" stroke-width="1.2" />${text(padL - 5, 'end', n)}${text(W - padR + 4, 'start', damageFromRounds(w, n, state.mcDistM).toLocaleString())}</g>`;
+          return `<g data-round="${n}"><line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${cssColor(CHART_VARS[idx])}" stroke-width="1.2" stroke-opacity="0.75" /><circle cx="${xOf(x).toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${cssColor(CHART_VARS[idx])}" stroke="var(--card)" stroke-width="1.2" />${text(padL - 5, 'end', n)}${text(W - padR + 4, 'start', value(n))}</g>`;
         }).join('');
       };
       const pastSpray = (w, idx) => {
@@ -1906,21 +1918,21 @@
             const drift = wall && (Math.abs(wall.driftSlats) < 0.05 ? '0' : `${wall.driftSlats < 0 ? '←' : '→'} ${Math.abs(wall.driftSlats).toFixed(1)}`);
             const cell = (label, v) => `<span class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">${label}</span><strong>${v}</strong></span>`;
             return `
-              <div data-recoilgun="${escapeHtml(w.id)}" class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 space-y-1 text-xs min-w-0">
+              <div ${accuracy ? 'data-aimrecoil' : 'data-recoilgun'}="${escapeHtml(w.id)}" class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 space-y-1 text-xs min-w-0">
                 <h3 class="flex items-center gap-1.5 font-medium"><span class="w-2 h-2 shrink-0 rounded-full" style="background:${cssColor(CHART_VARS[idx])}"></span><span class="truncate">${escapeHtml(w.name)}</span></h3>
                 <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Recoil path of ${escapeHtml(w.name)} on the wall">
                   ${gridSvg}
                   <line x1="${padL}" y1="${originY}" x2="${W - padR}" y2="${originY}" stroke="var(--border)" stroke-width="1.2" />
                   <circle cx="${seamX.toFixed(1)}" cy="${originY}" r="3.4" fill="#ffffff" stroke="var(--foreground)" stroke-width="1" />
                   <text x="${padL - 5}" y="${originY + 15}" text-anchor="end" fill="var(--muted-foreground)" font-size="10">Rds</text>
-                  <text x="${W - padR + 4}" y="${originY + 15}" fill="var(--muted-foreground)" font-size="10">Dmg</text>
+                  <text x="${W - padR + 4}" y="${originY + 15}" fill="var(--muted-foreground)" font-size="10">${accuracy ? 'Hit' : 'Dmg'}</text>
                   ${pastSpray(w, idx)}
                   ${vectors[idx]}
                   ${roundMarks(w, idx)}
                 </svg>
-                <div class="tabular">${wall ? cell('Climb', wall.climbSlats.toFixed(1)) + cell('Drift', drift) + cell('Spread', `±${spread.toFixed(1)}`) : ''}</div>
+                ${accuracy ? (wall ? '' : `<p class="text-[11px] text-[var(--muted-foreground)]">${escapeHtml(noWallRecoilNote(w))}</p>`) : `<div class="tabular">${wall ? cell('Climb', wall.climbSlats.toFixed(1)) + cell('Drift', drift) + cell('Spread', `±${spread.toFixed(1)}`) : ''}</div>
                 ${(c => c && `<div data-buildchange class="tabular border-t border-[var(--border)] pt-1"><p class="font-medium">Build changes</p>${c}</div>`)(changes(w))}
-                <p class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(wall ? wall.label : noWallRecoilNote(w))}</p>
+                <p class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(wall ? wall.label : noWallRecoilNote(w))}</p>`}
               </div>`;
           }).join('')}</div>`;
         return;
@@ -3299,6 +3311,27 @@
       document.getElementById('byDistViews').innerHTML = [['spread', 'Spread'], ['kill', 'Kill time'], ['gap', 'Gap to fastest']].map(([k, label]) => `<button type="button" data-distview="${k}" aria-pressed="${k === view}" class="px-2.5 py-1 rounded-md font-medium transition ${k === view ? 'bg-[var(--accent)] text-[var(--accent-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${label}</button>`).join('');
     }
 
+    // Share of shots that hit in each 15-round section of a full magazine, if the player keeps firing at a target that stays up
+    const SECTION_ROUNDS = 15;
+    function accuracyBySection(w, sim) {
+      const s = activeStats(w), dist = state.mcDistM, n = s.magSize;
+      const { errors } = simulateAimPaths(w, s, sim.path, FIGHTS, dist, aimHalfWidth(sim.aimAt)); // the fights just simulated, from its cache
+      const toCircle = (AIM_MODEL.metresPerSlat * dist) / AIM_MODEL.bodyRadiusM;
+      const fights = Math.min(FIGHTS, 2000);
+      const sections = [];
+      for (let from = 0; from < n; from += SECTION_ROUNDS) {
+        const to = Math.min(n, from + SECTION_ROUNDS);
+        let hits = 0;
+        for (let i = 0; i < fights; i++) {
+          for (let k = from, e = (i * n + from) * 2; k < to; k++, e += 2) {
+            if (classifyBodyZone(sim.aimAt.u + errors[e] * toCircle, sim.aimAt.v - errors[e + 1] * toCircle) !== 'miss') hits++;
+          }
+        }
+        sections.push({ from: from + 1, to, pct: (hits / (fights * (to - from))) * 100 });
+      }
+      return sections;
+    }
+
     let _rangeTimer = 0;
     function renderRangeTable(results, rows = []) {
       const ranges = [10, 20, 30, 40, 50];
@@ -3355,6 +3388,7 @@
       }));
       document.querySelectorAll('.mc-player').forEach(el => el.classList.toggle('hidden', !perGun));
       document.getElementById('mcRangeContainer').classList.toggle('hidden', !perGun);
+      document.getElementById('aimRecoilBox').classList.toggle('hidden', !perGun);
       document.getElementById('mcByDistance').classList.toggle('hidden', !perGun);
       document.getElementById('killListBox').classList.toggle('lg:col-span-4', perGun);
       document.getElementById('killListBox').classList.toggle('lg:col-span-12', !perGun);
@@ -3391,6 +3425,7 @@
             meanMs: sim.meanMs, p10Ms: sim.p10Ms, p90Ms: sim.p90Ms, unfinishedPct: sim.unfinishedPct, buckets: sim.buckets };
         });
         renderGunTarget(targetEl, results);
+        drawRecoil(document.getElementById('aimRecoil'), selected, true, results.map(x => accuracyBySection(x.w, x.sim)));
         renderKillTimeChart(distEl, results);
         clearTimeout(_rangeTimer);
         renderByDistance(selected);
