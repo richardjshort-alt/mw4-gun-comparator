@@ -2446,7 +2446,9 @@
       trustReactions: 1, // assumed: how many reaction times it takes to believe the gun has changed direction
       ongoingShare: 0.65, // corrections to a movement already under way come sooner than a cold reaction (studies: 100-150 ms against about 190)
       burstReactions: 1.5, // assumed: people correct in bursts, at most one every this many reaction times (studies: 250-350 ms)
-      carryShare: 0.5, // assumed: how much of the movement they see players expect to continue. More overshoots when a gun turns back
+      // Assumed: how much of the movement they see players expect to continue. A steady drift is then easy to cancel, and a
+      // change of direction costs shots. At 0.5 smooth guns missed almost as much as jumpy ones; over 0.9 favours them too much.
+      carryShare: 0.8,
       chestHalfWidth: 0.38, // of the aiming circle's radius, as drawn. Smaller errors are left alone
       headHalfWidth: 0.23, // the same, when aiming at the head
       // Past round 30 guns mostly drift steadily. CODMunity's full-magazine captures of the AXION (100) and PATRIOT XMR (50)
