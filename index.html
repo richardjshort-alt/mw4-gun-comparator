@@ -2449,6 +2449,9 @@
       carryShare: 0.5, // assumed: how much of the movement they see players expect to continue. More overshoots when a gun turns back
       chestHalfWidth: 0.38, // of the aiming circle's radius, as drawn. Smaller errors are left alone
       headHalfWidth: 0.23, // the same, when aiming at the head
+      // Past round 30 guns mostly drift steadily. CODMunity's full-magazine captures of the AXION (100) and PATRIOT XMR (50)
+      // change direction there 0.36 and 0.43 times as sharply as the first 30 rounds repeated would.
+      lateSwing: 0.4,
       sprayShots: 30, // the range table scores every gun on a spray this long (or a full magazine, if shorter)
       stepMs: 10
     };
@@ -2564,9 +2567,10 @@
         const [px, py] = pull(k);
         return [knots[i][0] + (knots[i + 1][0] - knots[i][0]) * g - px, knots[i][1] + (knots[i + 1][1] - knots[i][1]) * g - py];
       };
-      const swing = k => { // past the last known shot it carries on turned around, as in getSwing
+      const swing = k => { // past the last known shot it carries on turned around, as in getSwing, but calmer
+        if (k <= span) return around(k);
         const c = k % (2 * span);
-        return c <= span ? around(c) : around(2 * span - c).map(v => -v);
+        return (c <= span ? around(c) : around(2 * span - c).map(v => -v)).map(v => v * AIM_MODEL.lateSwing);
       };
       return { pull, swing };
     }
