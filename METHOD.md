@@ -22,16 +22,11 @@ Recoil trajectories are GGRanked's sprays of the bare gun, turned into wall slat
 
 How the sprays were checked (`validate_sprays.py`): GGRanked measures in degrees and your wall in slats. Your five traces give 1.59 to 1.64 slats per degree, so one scale (1.62) fits them all. With that scale, six guns that played no part in setting it land within 5% of CODMunity's recorded climb on average (worst 10%) and 0.4 slats of its drift. Scaled by CODMunity's listed builds, they land within 10% of its recorded builds (worst 16%). Running your AXION and M4 on GGRanked's sprays instead of your traces gives the same kill time at 25 m to within 5 ms. HAN 86, PATRIOT XMR and KASTOV 762 differ by 39 to 67 ms, mostly because GGRanked also knows when each shot lands on the path.
 
-## Actual TTK and the main score
+## Actual TTK
 
 **Actual TTK** is the simulated kill time, misses and reloads included, averaged over the usual distances for its type. Every AR is tested at the same distances, and so is every SMG and every LMG (the owner's choice, 2027-01-01). Each Warzone gun runs 400 fights at 7 distances. A fight longer than 2 seconds counts as 2 seconds, because by then someone has usually got away or joined in. Without that limit, a few hopeless long-range fights decide an SMG's average.
 
-The main score (the owner's weights, 2027-01-01):
-
-- **AR and LMG:** actual TTK alone. Accuracy already counts inside it.
-- **SMG:** actual TTK 70%, mobility 20%, damage per clip 5%, accuracy 5%.
-
-TTK is scored against all 18 guns. Skill, health and aim settings carry over from the other pages.
+Skill, health and aim settings carry over from the other pages. The page used to turn this and the other stats into 0–100 scores; they were removed on 2027-01-02, because they hid the real numbers behind made-up weights.
 
 ### How far away fights happen
 
