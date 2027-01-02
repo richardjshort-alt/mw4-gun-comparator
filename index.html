@@ -2446,9 +2446,11 @@
       steadyNoise: 0.25, // assumed: a stick held steadily in one place is this much as shaky as one making a correction
       handWanderSlats: 0.25, // assumed: the player's own unsteadiness, the same with every gun
       correctionMs: 100, // assumed time constant of a corrective stick movement, after the reaction time
-      driftMs: 60, // assumed: how long the player watches the gun drift to judge its direction and speed
+      // Players follow a gun's overall drift and don't chase a quick wobble: chasing anything faster than about one swing a
+      // second only adds to it, so people back off (tracking studies call this crossover regression). Both values assumed.
+      driftMs: 150, // how long the player watches the gun to judge its direction and speed
       reactionVaries: 0.2, // assumed: a fight's reaction time is up to this share faster or slower
-      trustReactions: 1, // assumed: how many reaction times it takes to believe the gun has changed direction
+      trustReactions: 2, // assumed: how many reaction times it takes to believe the gun has changed direction
       ongoingShare: 0.65, // corrections to a movement already under way come sooner than a cold reaction (studies: 100-150 ms against about 190)
       burstReactions: 1.5, // assumed: people correct in bursts, at most one every this many reaction times (studies: 250-350 ms)
       // Assumed: how much of the movement they see players expect to continue. A steady drift is then easy to cancel, and a

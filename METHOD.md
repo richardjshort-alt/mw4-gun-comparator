@@ -12,7 +12,7 @@ That means 100% recoil control still leaves some error, and a winding path costs
 
 Aim point. Middle is the middle of the chest, Upper torso is just below the neck, Low is the stomach and Head is the centre of the head. Best for each gun tries about 45 points on 400 of the simulated fights and keeps the one with the fastest average kill. It picks again for every gun, distance, health and setting. It often lands low, or to one side, because the gun climbs and drifts away from where you start. You correct your aim once the sights leave the part you aim at, so aiming at the head means correcting smaller errors.
 
-A steady drift is easy: once noticed, the player cancels most of it. A change of direction costs shots, because the player still expects the old one. It only shows when the turn is big enough to leave the body at that distance.
+A steady drift is easy: once noticed, the player cancels most of it. The player judges the drift over about 0.4 seconds (two reaction times), so they follow where the gun is heading and don't chase a quick wobble. Tracking studies show people do the same: chasing something faster than they can follow only makes it worse. A change of direction costs shots, because the player still expects the old one. It only shows when the turn is big enough to leave the body at that distance.
 
 Recoil past round 30 is an estimate: the climb carries on along its curve and the side-to-side continues at 40% strength, which matches two full-magazine captures (AXION, PATRIOT XMR).
 
