@@ -101,10 +101,10 @@
           <div class="pt-3 space-y-3">
             <div class="flex flex-wrap items-center gap-2"><div id="mcModelToggle" class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5" role="group" aria-label="Aim model"></div></div>
             <div class="grid gap-x-6 gap-y-3 lg:grid-cols-2">
-            <label class="mc-player flex items-center gap-2" title="Vertical pull vs the gun's climb"><span class="text-[var(--muted-foreground)] w-28 shrink-0">Recoil control</span><input id="mcControlSlider" type="range" min="0" max="100" step="5" value="80" class="flex-1 min-w-0" /><span id="mcControlLabel" class="tabular font-semibold tabular w-14 text-right">80%</span></label>
+            <label class="mc-player flex items-center gap-2" title="Vertical pull vs the gun's climb"><span class="text-[var(--muted-foreground)] w-28 shrink-0">Recoil control</span><input id="mcControlSlider" type="range" min="0" max="100" step="5" value="95" class="flex-1 min-w-0" /><span id="mcControlLabel" class="tabular font-semibold tabular w-14 text-right">95%</span></label>
             <label class="mc-player flex items-center gap-2" title="Time to first correction"><span class="text-[var(--muted-foreground)] w-28 shrink-0">Reaction</span><input id="mcReactionSlider" type="range" min="100" max="400" step="10" value="200" class="flex-1 min-w-0" /><span id="mcReactionLabel" class="tabular font-semibold tabular w-14 text-right">200 ms</span></label>
             <label class="mc-player flex items-center gap-2" title="How clean each correction is"><span class="text-[var(--muted-foreground)] w-28 shrink-0">Precision</span><input id="mcPrecisionSlider" type="range" min="50" max="100" step="5" value="80" class="flex-1 min-w-0" /><span id="mcPrecisionLabel" class="tabular font-semibold tabular w-14 text-right">80%</span></label>
-            <label class="mc-player flex items-center gap-2" title="How much of the side-to-side you've learned"><span class="text-[var(--muted-foreground)] w-28 shrink-0">Pattern knowledge</span><input id="mcKnowSlider" type="range" min="0" max="100" step="5" value="40" class="flex-1 min-w-0" /><span id="mcKnowLabel" class="tabular font-semibold tabular w-14 text-right">40%</span></label>
+            <label class="mc-player flex items-center gap-2" title="How much of the side-to-side you've learned"><span class="text-[var(--muted-foreground)] w-28 shrink-0">Pattern knowledge</span><input id="mcKnowSlider" type="range" min="0" max="100" step="5" value="0" class="flex-1 min-w-0" /><span id="mcKnowLabel" class="tabular font-semibold tabular w-14 text-right">0%</span></label>
             <label class="flex flex-wrap items-center gap-2"><span id="mcSpreadLabel" class="text-[var(--muted-foreground)] w-28 shrink-0">Aim spread:</span><select id="mcSpreadSelect" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular text-xs">
               <option value="0.30">Tight (σ = 0.30R)</option>
               <option value="0.45" selected>Standard (σ = 0.45R)</option>
@@ -637,10 +637,10 @@
       hoverDistM: 25,
       mcDistM: 25,
       mcModel: 'gun', // 'gun' (Stage 2: each gun's own spread + recoil path) | 'same' (Stage 1: identical aim for all)
-      mcControl: 0.8, // how fast the player pulls against the average recoil, as a share of the exact rate
+      mcControl: 0.95, // how fast the player pulls against the average recoil, as a share of the exact rate
       mcReactionMs: 200, // delay before the player answers what they see
       mcPrecision: 0.8, // how cleanly the stick follows the player's intent
-      mcKnow: 0.4, // share of the gun's sideways pattern the player counters from memory
+      mcKnow: 0, // share of the gun's sideways pattern the player counters from memory
       openGuns: new Set(), // gun rows showing their details
       openGroups: new Set(['Magazine, ammo and reload']), // stat groups that are open
       tab: 'guns', // the page being shown
@@ -2386,11 +2386,13 @@
       // turns in the AXION's and the PATRIOT's curves. The same value is assumed for every gun.
       climbPower: 0.8,
       firstShotRefM: 50, // the "First-shot aim" setting is how far off the first shot is at this range
-      bandToSigma: 1.1, // a wall band covers 4–5 sprays, and its half-width is about 1.1 standard deviations
-      wanderShots: 5, // assumed: a spray wanders one way for about this many shots before it turns
-      holdErrorDeg: 15, // each fight, the steady pull points up to this far either side of straight down
+      wanderShots: 5, // assumed: the hand wanders one way for about this many shots before it turns
+      holdErrorDeg: 5, // each fight, the steady pull points up to this far either side of straight down
+      steadyNoise: 0.25, // assumed: a stick held steadily in one place is this much as shaky as one making a correction
+      handWanderSlats: 0.25, // assumed: the player's own unsteadiness, the same with every gun
       correctionMs: 100, // assumed time constant of a corrective stick movement, after the reaction time
       driftMs: 60, // assumed: how long the player watches the gun drift to judge its direction and speed
+      reactionVaries: 0.2, // assumed: a fight's reaction time is up to this share faster or slower
       trustReactions: 1, // assumed: how many reaction times it takes to believe the gun has changed direction
       ongoingShare: 0.65, // corrections to a movement already under way come sooner than a cold reaction (studies: 100-150 ms against about 190)
       burstReactions: 1.5, // assumed: people correct in bursts, at most one every this many reaction times (studies: 250-350 ms)
@@ -2457,19 +2459,9 @@
       rp.spray = { source: 'ggranked', base: { bullets: knots.length, climbSlats, driftSlats, spreadRadiusSlats: own ? own.spreadRadiusSlats : full, knots } };
     });
 
-    // How far one spray strays from the gun's usual pattern at shot k, in slats (one standard deviation). It comes from the
-    // width of the band that several sprays left on the wall, which is nearly zero at the first shot.
-    function getWander(w) {
-      const wt = getWallTraceForWeapon(w);
-      if (!wt) {
-        const full = predictedSpreadPct(activeStats(w)) / 2 / SLAT_TO_PCT / AIM_MODEL.bandToSigma;
-        return k => full * Math.min(k / 2, 1) * Math.min(1, 0.65 + (0.35 * k) / 30);
-      }
-      const raw = bareTrace(w);
-      const scale = wanderScale(activeStats(w), raw.donorBase || w.base) / AIM_MODEL.bandToSigma;
-      const width = traceWidth(raw.base);
-      return k => width(k) * scale;
-    }
+    // How far the player's own hand strays by shot k, in slats (one standard deviation). The same for every gun, so only
+    // their recoil sets guns apart. It builds up over the first shots.
+    const handWander = k => AIM_MODEL.handWanderSlats * Math.min(1, 0.3 + k / 8);
 
     // Half-width of a pattern's band at shot k (0 = first), in slats
     function traceWidth({ knots, bullets, spreadRadiusSlats }) {
@@ -2553,27 +2545,25 @@
     }
 
     // How the player fights recoil, in slats at each shot, for every fight. Three jobs run at once:
-    // 1. Hold: from the first shot, a pull straight down, at `mcControl` of the gun's climb rate as it changes, up to 15°
+    // 1. Hold: from the first shot, a pull straight down, at `mcControl` of the gun's climb rate as it changes, up to 5°
     //    off line (a new error each fight).
     // 2. Memory: `mcKnow` of the gun's sideways pattern is countered as it happens.
     // 3. React, in bursts: when the sights are off the chest, or will be before the next chance to correct, the player
     //    pushes them back and changes the hold to match the movement they last saw. The first burst comes one reaction
     //    after the first shot. What they see is `ongoingShare` of a reaction old, and they allow for their own corrections.
-    // The stick is imprecise in proportion to how far it is pushed, so noise grows with the recoil being fought.
+    // A steady pull is the easy part and a sudden sideways jump the hard one (owner, 2027-01-02). Nothing can counter a
+    // jump until the player has seen it, and correcting is shakier than holding.
     const FIGHTS = 5000;
     const _aimPathCache = new Map();
     function simulateAimPaths(w, s, path, fights = FIGHTS, dist = state.mcDistM, halfWidth = AIM_MODEL.chestHalfWidth) {
       const { mcControl: control, mcReactionMs: reaction, mcPrecision: precision, mcKnow: known, mcSeed: seed } = state;
-      const wander = getWander(w);
+      const wander = handWander;
       const key = [w.id, state.statView, path.source, path.swing, control, reaction, precision, known, seed, fights, state.mcSigma, dist, halfWidth].join('|');
       if (_aimPathCache.has(key)) return _aimPathCache.get(key);
       const n = s.magSize;
       const dt = AIM_MODEL.stepMs;
       const shotAt = Float64Array.from({ length: n }, (_, k) => shotTimeMs(s, k + 1) - shotTimeMs(s, 1));
       const steps = Math.ceil(shotAt[n - 1] / dt) + 1;
-      const coldLag = Math.max(1, Math.round(reaction / dt)); // before the first correction
-      const lag = Math.max(1, Math.round((reaction * AIM_MODEL.ongoingShare) / dt)); // once they are tracking the gun
-      const between = Math.max(1, Math.round((reaction * AIM_MODEL.burstReactions) / dt));
       const fine = (halfWidth * AIM_MODEL.bodyRadiusM) / (dist * AIM_MODEL.metresPerSlat); // sights still on the part aimed at
 
       // Recoil position on the time grid, straight part and wobble apart
@@ -2601,7 +2591,12 @@
       const still = new Float32Array(steps + 1);
       const block = Math.round(AIM_MODEL.correctionMs / dt);
       const noise = getAimNoise(seed + 1), noiseLength = noise.length;
-      const run = (rx, ry, gx, gy, holdX, holdY, at, fuzz) => {
+      const steady = AIM_MODEL.steadyNoise;
+      const run = (rx, ry, gx, gy, holdX, holdY, at, fuzz, pace = 1) => {
+        const react = (reaction * pace) / dt;
+        const coldLag = Math.max(1, Math.round(react)); // before the first correction
+        const lag = Math.max(1, Math.round(react * AIM_MODEL.ongoingShare)); // once they are tracking the gun
+        const between = Math.max(1, Math.round(react * AIM_MODEL.burstReactions));
         let driftX = 0, driftY = 0; // how the player thinks the gun is moving, per step, apart from their own corrections
         let steerX = 0, steerY = 0; // the change to the hold that they carry until the next correction
         let pushX = 0, pushY = 0, pushEnd = 0; // the quick push back towards the aim point
@@ -2631,10 +2626,11 @@
           const cx = steerX + (j < pushEnd ? pushX : 0), cy = steerY + (j < pushEnd ? pushY : 0);
           ix[j + 1] = ix[j] + cx;
           iy[j + 1] = iy[j] + cy;
-          const sx = holdX * climb[j] - known * (rx[j + 1] - rx[j]) + cx, sy = holdY * climb[j] + cy;
+          const hx = holdX * climb[j], hy = holdY * climb[j];
+          const sx = hx - known * (rx[j + 1] - rx[j]) + cx, sy = hy + cy;
           let nx = 0, ny = 0;
           if (fuzz > 0) {
-            const size = Math.sqrt(sx * sx + sy * sy) * fuzz;
+            const size = (Math.sqrt(cx * cx + cy * cy) + steady * Math.sqrt(hx * hx + hy * hy)) * fuzz; // Math.hypot doubles the run time
             if (j > 0 && j % block === 0) q = (q + 2) % noiseLength;
             nx = size * noise[q];
             ny = size * noise[q + 1];
@@ -2676,7 +2672,7 @@
         newWander();
         ex[0] = normal() * firstShot;
         ey[0] = normal() * firstShot;
-        run(raw.x, raw.y, g[0], g[1], d, -c, i * 128, 1 - precision);
+        run(raw.x, raw.y, g[0], g[1], d, -c, i * 128, 1 - precision, 1 + (2 * rng() - 1) * AIM_MODEL.reactionVaries);
         for (let k = 0, o = i * n * 2; k < n; k++, o += 2) {
           errors[o] = ex[shotStep[k]];
           errors[o + 1] = ey[shotStep[k]];
@@ -3070,10 +3066,10 @@
 
     // Estimates, not measurements. Good is the starting setting.
     const SKILLS = {
-      Untrained: { mcControl: 0.5, mcReactionMs: 280, mcPrecision: 0.6, mcKnow: 0, mcSigma: 0.62 },
-      Average: { mcControl: 0.65, mcReactionMs: 250, mcPrecision: 0.7, mcKnow: 0.2, mcSigma: 0.62 },
-      Good: { mcControl: 0.8, mcReactionMs: 200, mcPrecision: 0.8, mcKnow: 0.4, mcSigma: 0.45 },
-      Pro: { mcControl: 0.95, mcReactionMs: 160, mcPrecision: 0.9, mcKnow: 0.6, mcSigma: 0.3 }
+      Untrained: { mcControl: 0.8, mcReactionMs: 280, mcPrecision: 0.6, mcKnow: 0, mcSigma: 0.62 },
+      Average: { mcControl: 0.9, mcReactionMs: 250, mcPrecision: 0.7, mcKnow: 0, mcSigma: 0.62 },
+      Good: { mcControl: 0.95, mcReactionMs: 200, mcPrecision: 0.8, mcKnow: 0, mcSigma: 0.45 },
+      Pro: { mcControl: 1, mcReactionMs: 160, mcPrecision: 0.9, mcKnow: 0.2, mcSigma: 0.3 }
     };
 
     // ---- Kill time by distance: every gun at every distance, worked out in the background
