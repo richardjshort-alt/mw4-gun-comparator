@@ -1340,7 +1340,7 @@
           : '<div class="text-[11px] text-[var(--muted-foreground)]">No attachments</div>';
 
         const tier = w.provenance?.dataTier;
-        const source = state.statView === 'base' ? 'Bare gun' : w.popularShare ? 'Popular 1' : w.popular ? w.popular.name : isSavedBuild(w) ? 'Your build' : w.provenance ? 'CODMunity build' : 'Entered by hand';
+        const source = state.statView === 'base' ? 'Bare gun' : w.popularShare ? 'Popular 1' : w.popular ? w.popular.name : tempBuilds[w.id] ? (tempBuilds[w.id].bare ? 'Bare gun' : 'Not saved') : isSavedBuild(w) ? 'Your build' : w.provenance ? 'CODMunity build' : 'Entered by hand';
         const share = w.mode === 'mw4_wz' && killShare(w);
         const sourceLine = source + (share ? ` · ${share.toFixed(1)}% of all kills` : '');
         return `
@@ -3693,6 +3693,7 @@
 
     const opt = { gunId: 'mw4-wz-axion', picked: {}, name: '', message: '', search: null, goal: 'kill', saveState: '', compareView: null, mine: false, customId: '', partsOpen: false, editId: '', adding: false, allStats: false, hidden: new Set(['popular-2']), openDetails: new Set(['draft']) };
     const savedBuilds = {}; // id -> { id, gunId, name, atts: [{slot, name}] }
+    const tempBuilds = {}; // the same, for bare guns and unnamed builds: kept until the page closes, never stored
 
     const attKey = (gunId, slot, name) => `${gunId}|${slot}|${name.toUpperCase()}`;
     const isSavedBuild = w => Boolean(w.savedBuildId); // saved by the user, or a popular build
@@ -3700,7 +3701,7 @@
       { id: `pop-${w.slug}-${rank}`, gunId: w.id, rank, share, name: `Popular ${i + 1}`, atts: atts.map(([slot, name]) => ({ slot, name })) }));
     const popularBuilds = w => allPopular(w).slice(w.anchor ? 1 : 0); // the first one is the gun's own build
     const stdLabel = w => (WEAPONS.find(x => x.id === (buildById(w.id)?.gunId || w.id)) || w).anchor ? 'Popular 1' : 'Meta build';
-    const buildById = id => savedBuilds[id] || WEAPONS.find(w => w.id === id)?.popular;
+    const buildById = id => savedBuilds[id] || tempBuilds[id] || WEAPONS.find(w => w.id === id)?.popular;
     const optGun = () => WEAPONS.find(w => w.id === opt.gunId);
     const metaAtts = w => (w.loadout?.attachments || []).map(a => ({ slot: a.slot, name: a.name }));
     // The finished build whose totals were published: what other builds are worked out from, never shown itself in Warzone
@@ -4040,11 +4041,11 @@
     // Rebuild every saved build's gun entry, so a change in the data reaches the comparison too
     function syncSavedBuilds() {
       const made = [];
-      [...WEAPONS.filter(w => !isSavedBuild(w)).flatMap(popularBuilds), ...Object.values(savedBuilds)].forEach(b => {
+      [...WEAPONS.filter(w => !isSavedBuild(w)).flatMap(popularBuilds), ...Object.values(savedBuilds), ...Object.values(tempBuilds)].forEach(b => {
         const w = WEAPONS.find(x => x.id === b.gunId && !isSavedBuild(x));
-        const res = w && computeBuildStats(w, b.atts);
-        if (!res?.stats) return;
-        const gun = { ...makeBuildWeapon(w, res.stats, b.atts, b.id, `${w.name} · ${b.name}`), savedBuildId: b.id };
+        const stats = w && (b.bare ? w.base : computeBuildStats(w, b.atts).stats);
+        if (!stats) return;
+        const gun = { ...makeBuildWeapon(w, stats, b.atts, b.id, `${w.name} · ${b.name}`), savedBuildId: b.id, popularShare: null };
         made.push(b.rank ? { ...gun, popular: b, classRank: 'POPULAR', tier: `${b.share}% of its kills`, role: 'Popular Warzone build', loadout: { ...gun.loadout, playstyle: b.name } } : gun);
       });
       WEAPONS = [...WEAPONS.filter(w => !isSavedBuild(w)), ...made];
@@ -4096,8 +4097,7 @@
 
     // What an unnamed build is called on the Guns page
     function defaultName(w) {
-      if (!pickedAtts().length) return 'Bare gun';
-      const taken = Object.values(savedBuilds).filter(b => b.gunId === w.id).map(b => b.name);
+      const taken = [...Object.values(savedBuilds), ...Object.values(tempBuilds)].filter(b => b.gunId === w.id).map(b => b.name);
       let n = 1;
       while (taken.includes(`Build ${n}`)) n++;
       return `Build ${n}`;
@@ -4106,23 +4106,28 @@
     async function saveBuild() {
       const w = optGun();
       const atts = pickedAtts();
-      const name = opt.name.trim() || (onOptimizer() ? '' : defaultName(w));
+      const typed = opt.name.trim();
+      const comparing = !onOptimizer();
       const res = computeBuildStats(w, atts);
       if (!res.stats) return;
-      if (!name) { opt.message = 'Give the build a name first.'; renderDraft(); document.getElementById('optName').focus(); return; }
-      const same = Object.values(savedBuilds).find(b => b.gunId === w.id && b.name.toLowerCase() === name.toLowerCase());
-      const id = same ? same.id : `my-${docId(w.id)}-${Date.now()}`;
-      savedBuilds[id] = { id, gunId: w.id, name, atts };
+      if (!typed && !comparing) { opt.message = 'Give the build a name first.'; renderDraft(); document.getElementById('optName').focus(); return; }
+      // A named build is stored. Without a name it lasts until the page closes, and saving it again changes the same one.
+      const editing = comparing && !tempBuilds[opt.editId]?.bare && tempBuilds[opt.editId];
+      const same = typed ? Object.values(savedBuilds).find(b => b.gunId === w.id && b.name.toLowerCase() === typed.toLowerCase()) : editing;
+      const name = typed || (same ? same.name : defaultName(w));
+      const id = same ? same.id : `${typed ? 'my' : 'temp'}-${docId(w.id)}-${Date.now()}`;
+      const store = () => typed ? persist(docId(id), savedBuilds[id]) : null;
+      (typed ? savedBuilds : tempBuilds)[id] = { id, gunId: w.id, name, atts };
       syncSavedBuilds();
       let dropped = '';
-      const comparing = !onOptimizer();
       if (comparing && opt.editId && !state.selectedIds.includes(id)) state.selectedIds = state.selectedIds.map(x => (x === opt.editId ? id : x));
       if (comparing && opt.editId) opt.editId = id;
+      if (typed && editing && !state.selectedIds.includes(editing.id)) { delete tempBuilds[editing.id]; syncSavedBuilds(); } // it has a name now
+      opt.name = typed && name;
       if (comparing && !state.selectedIds.includes(id) && state.selectedIds.length >= 6) {
-        opt.name = name;
         opt.message = 'Saved. Remove a gun, then press Add to comparison.'; // the guns are in view, so don't swap one out unasked
         renderAll();
-        await persist(docId(id), savedBuilds[id]);
+        await store();
         return;
       }
       if (comparing) state.statView = 'build';
@@ -4131,11 +4136,12 @@
         state.selectedIds.push(id);
       }
       if (!comparing) opt.compareView = 'build';
-      opt.name = name;
       opt.justSaved = true;
-      opt.message = `${same ? 'Updated' : 'Saved'}. ${w.name} · ${name} is in the comparison${dropped ? `, in place of ${dropped} (6 guns is the limit)` : ''}.`;
+      opt.message = typed
+        ? `${same ? 'Updated' : 'Saved'}. ${w.name} · ${name} is in the comparison${dropped ? `, in place of ${dropped} (6 guns is the limit)` : ''}.`
+        : `${w.name} · ${name} is in the comparison until you close the page.`;
       renderAll();
-      await persist(docId(id), savedBuilds[id]);
+      await store();
     }
 
     // ---- Optimize: try every combination that could win
@@ -4404,21 +4410,30 @@
     const myBuilds = () => Object.values(savedBuilds).filter(b => WEAPONS.some(w => w.id === b.id && w.mode === state.mode));
     const customGuns = () => getModeWeapons().filter(w => !isSavedBuild(w) && !w.slug); // stats entered by hand
     const customPick = () => opt.mine && !onOptimizer() ? customGuns().find(w => w.id === opt.customId) : null;
-    // Every ready-made build of a gun. `id` is its entry in the comparison; the bare gun has none until it is saved.
+    const bareId = w => `bare-${w.id}`;
+    // The bare gun only becomes an entry of its own once it is picked
+    function makeBare(id) {
+      const w = WEAPONS.find(x => bareId(x) === id);
+      if (!w || tempBuilds[id]) return;
+      tempBuilds[id] = { id, gunId: w.id, name: 'Bare', atts: [], bare: true };
+      syncSavedBuilds();
+    }
+    // Every ready-made build of a gun. `id` is its entry in the comparison.
     function readyBuilds(w) {
       const meta = { key: 'meta', label: w.anchor ? 'Popular 1' : 'Meta', id: w.id, ids: [w.id], atts: metaAtts(w), title: w.popularShare ? `${w.popularShare}% of this gun's kills on GGRanked, 7 days to ${_POPULAR.until}` : '' };
       const popular = popularBuilds(w).map(b => ({ key: b.id, label: b.name, id: b.id, ids: [b.id], atts: b.atts, title: `${b.share}% of this gun's kills on GGRanked, 7 days to ${_POPULAR.until}` }));
       // A popular build with the meta's parts is the meta build, so the two share a button
       const same = popular.filter(b => sameParts(w, b.atts, meta.atts));
       same.forEach(b => { meta.label += ` · ${b.label}`; meta.title = b.title; meta.ids.push(b.id); });
-      return [meta, ...popular.filter(b => !same.includes(b)), { key: 'bare', label: 'Bare', id: null, ids: [], atts: [] },
-        ...myBuilds().filter(b => b.gunId === w.id).map(b => ({ key: b.id, label: b.name, id: b.id, ids: [b.id], atts: b.atts, own: true }))];
+      return [meta, ...popular.filter(b => !same.includes(b)), { key: 'bare', label: 'Bare', id: bareId(w), ids: [bareId(w)], atts: [] },
+        ...myBuilds().filter(b => b.gunId === w.id).map(b => ({ key: b.id, label: b.name, id: b.id, ids: [b.id], atts: b.atts, own: true })),
+        ...Object.values(tempBuilds).filter(b => b.gunId === w.id && !b.bare).map(b => ({ key: b.id, label: b.name, id: b.id, ids: [b.id], atts: b.atts, temp: true }))];
     }
 
     // The ready-made build the draft matches. A saved one wins when its name is in the name box.
     function draftBuild(w) {
       const match = readyBuilds(w).filter(b => sameParts(w, b.atts, pickedAtts()));
-      return match.find(b => b.own && b.label === opt.name) || match.find(b => b.id) || match[0];
+      return match.find(b => b.ids.includes(opt.editId)) || match.find(b => b.own && b.label === opt.name) || match[0];
     }
 
     function gunChooserHtml(w, buildsOnly = false) {
@@ -4493,7 +4508,9 @@
     // ---- Add a gun, on the Guns page
     // The gun being edited takes this build, in its own place in the comparison
     function useInPlace(id) {
-      if (!opt.editId || !id || (id !== opt.editId && state.selectedIds.includes(id))) return false;
+      if (!opt.editId) return false;
+      if (id !== opt.editId && state.selectedIds.includes(id)) { opt.message = 'This build is already in the comparison.'; return false; }
+      makeBare(id);
       state.selectedIds = state.selectedIds.map(x => (x === opt.editId ? id : x));
       opt.editId = id;
       state.statView = 'build';
@@ -4517,13 +4534,14 @@
       if (!w) return;
       opt.search = null;
       opt.mine = false;
-      pickBuild(w, b ? b.atts : state.statView === 'base' ? [] : metaAtts(w), b && !b.rank ? b.name : '');
+      pickBuild(w, b ? b.atts : state.statView === 'base' ? [] : metaAtts(w), savedBuilds[id] ? b.name : '');
       opt.editId = id;
       done();
     }
 
     function addToComparison(id) {
       if (state.selectedIds.includes(id) || state.selectedIds.length >= 6) return;
+      makeBare(id);
       state.selectedIds.push(id);
       if (buildById(id)) state.statView = 'build';
       opt.message = '';
@@ -4578,10 +4596,11 @@
             <button type="button" id="openOptimizer" class="${UI.btn} text-xs">Open in optimizer</button>
           </div>
         </details>`}
-        ${custom || stats ? '' : `<p class="text-xs text-[var(--warning)]">${blocked ? "This Apex can't be changed here. Pick a ready-made build." : `No numbers yet for ${missing.map(a => escapeHtml(a.name)).join(', ')}. Pick another part.`}</p>`}
-        <div class="flex flex-wrap items-center gap-2 text-xs">${ready?.id
-          ? editor ? '' : `<button type="button" id="addGun" class="${UI.main}" ${added || full ? 'disabled' : ''}>${added ? 'In the comparison' : 'Add to comparison'}</button>${full && !added ? '<span class="text-[var(--muted-foreground)]">6 is the limit. Remove a gun first.</span>' : ''}`
-          : `<input id="optName" maxlength="40" placeholder="${escapeHtml(defaultName(w))}" aria-label="Build name" value="${escapeHtml(opt.name)}" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] w-40" />
+        ${custom || stats || ready ? '' : `<p class="text-xs text-[var(--warning)]">${blocked ? "This Apex can't be changed here. Pick a ready-made build." : `No numbers yet for ${missing.map(a => escapeHtml(a.name)).join(', ')}. Pick another part.`}</p>`}
+        <div class="flex flex-wrap items-center gap-2 text-xs">${ready && !editor
+          ? `<button type="button" id="addGun" class="${UI.main}" ${added || full ? 'disabled' : ''}>${added ? 'In the comparison' : 'Add to comparison'}</button>${full && !added ? '<span class="text-[var(--muted-foreground)]">6 is the limit. Remove a gun first.</span>' : ''}`
+          : ready && !ready.temp ? ''
+          : `<input id="optName" maxlength="40" placeholder="Name it to keep it" aria-label="Build name, optional" value="${escapeHtml(opt.name)}" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] w-40" />
           <button type="button" id="optSave" class="${UI.main}" ${stats && pickedCount() <= MAX_ATTACHMENTS ? '' : 'disabled'}>${editor ? 'Save' : full ? 'Save build' : 'Save and add'}</button>`}
           ${editor ? '<button type="button" id="openOptimizer" class="ml-auto text-[var(--link)] hover:underline">Open in optimizer</button>' : ''}
         </div>
