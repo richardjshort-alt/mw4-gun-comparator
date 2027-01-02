@@ -258,7 +258,7 @@
       <div id="recoilControlsRow" class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div id="ghostToggleWrap" class="flex flex-wrap items-center gap-3">
             <label class="flex items-center gap-1.5 cursor-pointer select-none text-[var(--muted-foreground)]">
-              <input id="chkRecoilGhost" type="checkbox" checked class="rounded" />
+              <input id="chkRecoilGhost" type="checkbox" class="rounded" />
               <span id="ghostLabel">Bare gun (dashed)</span>
             </label>
             <label class="flex items-center gap-1.5 cursor-pointer select-none text-[var(--muted-foreground)]" title="Off: your five wall traces, and no pattern for the other guns">
@@ -619,7 +619,7 @@
       radarGun: null, // gun picked out on the radars
       matrixView: 'radar', // 'radar' | 'bars' | 'table' (raw numbers)
       recoilTab: 'split', // 'wall' (every gun on one wall) | 'split' (a small wall per gun, same scale) | 'gunsmith' (°/s bars)
-      recoilGhost: true,
+      recoilGhost: false,
       showExternalFallback: true, // GGRanked's sprays for every gun; off shows the user's own traces (see bareTrace)
       builds: null, // set while the build optimizer is open: the builds of one gun to compare instead of guns
       selectedIds: ['mw4-wz-axion', 'mw4-wz-m4', 'mw4-wz-kastov762', 'mw4-wz-han86', 'mw4-wz-patriot-xmr'],
@@ -1765,7 +1765,7 @@
       ghostWrap.classList.remove('hidden');
       document.getElementById('ghostLabel').parentElement.classList.toggle('hidden', Boolean(state.builds));
       const split = state.recoilTab === 'split';
-      subNote.textContent = split ? 'Left: rounds fired. Right: total damage by then. Dotted: estimated past round 30.' : 'Dots: rounds 10, 20, 30. Scale in wall slats.';
+      subNote.textContent = split ? `${state.statView === 'base' ? 'Bare gun' : 'With attachments'}. Left: rounds fired. Right: total damage by then. Dotted: estimated past round 30.` : 'Dots: rounds 10, 20, 30. Scale in wall slats.';
       drawRecoil(container, selected, split);
     }
 
@@ -1795,7 +1795,7 @@
       if (split) { // as wide as it is high per slat, and big enough for every gun of the classes shown, so a gun looks the same beside any other of its class
         const reach = (state.builds ? selected : [...new Set([...getModeWeapons().filter(w => selected.some(s => s.category === w.category)), ...selected])]).flatMap(w => {
           const wt = getWallTraceForWeapon(w);
-          return wt ? [...(accuracy ? [] : [wt.base, wt.loadout]).filter(Boolean).flatMap(tr => tr.knots), ...magPath(w).map(([x, y]) => [x, y, 0.4])] : [];
+          return wt ? [...(accuracy ? [] : showGhost ? [wt.base, wt.loadout] : [state.statView === 'base' ? wt.base : wt.loadout]).filter(Boolean).flatMap(tr => tr.knots), ...magPath(w).map(([x, y]) => [x, y, 0.4])] : [];
         });
         const left = Math.min(-1, ...reach.map(([x, , r]) => x - r)), right = Math.max(1, ...reach.map(([x, , r]) => x + r));
         maxClimbSl = Math.max(5, Math.ceil(1.05 * Math.max(...reach.map(([, y]) => y), 0)), ((right - left) * 1.05 * plotH) / plotW);
