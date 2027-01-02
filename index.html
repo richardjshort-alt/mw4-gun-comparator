@@ -107,6 +107,7 @@
             <label class="mc-player flex items-center gap-2" title="Time to first correction"><span class="text-[var(--muted-foreground)] w-28 shrink-0">Reaction</span><input id="mcReactionSlider" type="range" min="100" max="400" step="10" value="200" class="flex-1 min-w-0" /><span id="mcReactionLabel" class="tabular font-semibold tabular w-14 text-right">200 ms</span></label>
             <label class="mc-player flex items-center gap-2" title="How clean each correction is"><span class="text-[var(--muted-foreground)] w-28 shrink-0">Precision</span><input id="mcPrecisionSlider" type="range" min="50" max="100" step="5" value="80" class="flex-1 min-w-0" /><span id="mcPrecisionLabel" class="tabular font-semibold tabular w-14 text-right">80%</span></label>
             <label class="mc-player flex items-center gap-2" title="How much of the side-to-side you've learned"><span class="text-[var(--muted-foreground)] w-28 shrink-0">Pattern knowledge</span><input id="mcKnowSlider" type="range" min="0" max="100" step="5" value="0" class="flex-1 min-w-0" /><span id="mcKnowLabel" class="tabular font-semibold tabular w-14 text-right">0%</span></label>
+            <label class="mc-player flex items-center gap-2" title="Share of every gun's recoil it takes off at 5 m or closer. Fades to nothing at 35 m. Use 0% for a mouse"><span class="text-[var(--muted-foreground)] w-28 shrink-0">Aim assist</span><input id="mcAssistSlider" type="range" min="0" max="100" step="5" value="60" class="flex-1 min-w-0" /><span id="mcAssistLabel" class="tabular font-semibold tabular w-14 text-right">60%</span></label>
             <label class="flex flex-wrap items-center gap-2"><span id="mcSpreadLabel" class="text-[var(--muted-foreground)] w-28 shrink-0">Aim spread:</span><select id="mcSpreadSelect" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] tabular text-xs">
               <option value="0.30">Tight (σ = 0.30R)</option>
               <option value="0.45" selected>Standard (σ = 0.45R)</option>
@@ -640,6 +641,7 @@
       mcControl: 0.95, // how fast the player pulls against the average recoil, as a share of the exact rate
       mcReactionMs: 200, // delay before the player answers what they see
       mcPrecision: 0.8, // how cleanly the stick follows the player's intent
+      mcAssist: 0.6, // share of every gun's recoil that aim assist takes off at close range (see assistAt). Assumed
       mcKnow: 0, // share of the gun's sideways pattern the player counters from memory
       openGuns: new Set(), // gun rows showing their details
       openGroups: new Set(['Magazine, ammo and reload']), // stat groups that are open
@@ -1188,7 +1190,7 @@
     function renderFightSummary() {
       const pc = v => `${Math.round(v * 100)}%`;
       document.getElementById('fightSummary').textContent = [...(state.mcModel === 'gun'
-        ? [`${pc(state.mcControl)} control`, `${state.mcReactionMs} ms reaction`, `${pc(state.mcPrecision)} precision`, `${pc(state.mcKnow)} pattern knowledge`]
+        ? [`${pc(state.mcControl)} control`, `${state.mcReactionMs} ms reaction`, `${pc(state.mcPrecision)} precision`, `${pc(state.mcKnow)} pattern knowledge`, `${pc(state.mcAssist)} aim assist`]
         : ['Same aim for all'])].join(' · ');
       document.getElementById('mixNote').textContent = mixText();
     }
@@ -2445,6 +2447,10 @@
       holdErrorDeg: 5, // each fight, the steady pull points up to this far either side of straight down
       steadyNoise: 0.25, // assumed: a stick held steadily in one place is this much as shaky as one making a correction
       handWanderSlats: 0.25, // assumed: the player's own unsteadiness, the same with every gun
+      // Aim assist is at full strength up to this range, then fades evenly to nothing. From Infinity Ward: extra help under
+      // about 5 m, tuned for 5-15 m, "dialed off" at longer ranges. The 35 m end is assumed.
+      assistFullM: 5,
+      assistEndM: 35,
       correctionMs: 100, // assumed time constant of a corrective stick movement, after the reaction time
       // Players follow a gun's overall drift and don't chase a quick wobble: chasing anything faster than about one swing a
       // second only adds to it, so people back off (tracking studies call this crossover regression). Both values assumed.
@@ -2607,6 +2613,10 @@
       return { source, label, pull, wobbles: [swing ? getSwing(knots, bullets) : still], swing };
     }
 
+    // Share of the recoil that aim assist takes off at this range, up-and-down and side-to-side alike, the same for every gun
+    // (owner, 2027-01-02)
+    const assistAt = dist => state.mcAssist * clamp((AIM_MODEL.assistEndM - dist) / (AIM_MODEL.assistEndM - AIM_MODEL.assistFullM), 0, 1);
+
     // How the player fights recoil, in slats at each shot, for every fight. Three jobs run at once:
     // 1. Hold: from the first shot, a pull straight down, at `mcControl` of the gun's climb rate as it changes, up to 5°
     //    off line (a new error each fight).
@@ -2621,7 +2631,7 @@
     function simulateAimPaths(w, s, path, fights = FIGHTS, dist = state.mcDistM, halfWidth = AIM_MODEL.chestHalfWidth) {
       const { mcControl: control, mcReactionMs: reaction, mcPrecision: precision, mcKnow: known, mcSeed: seed } = state;
       const wander = handWander;
-      const key = [w.id, state.statView, path.source, path.swing, control, reaction, precision, known, seed, fights, state.mcSigma, dist, halfWidth].join('|');
+      const key = [w.id, state.statView, path.source, path.swing, control, reaction, precision, known, seed, fights, state.mcSigma, state.mcAssist, dist, halfWidth].join('|');
       if (_aimPathCache.has(key)) return _aimPathCache.get(key);
       const n = s.magSize;
       const dt = AIM_MODEL.stepMs;
@@ -2629,7 +2639,9 @@
       const steps = Math.ceil(shotAt[n - 1] / dt) + 1;
       const fine = (halfWidth * AIM_MODEL.bodyRadiusM) / (dist * AIM_MODEL.metresPerSlat); // sights still on the part aimed at
 
-      // Recoil position on the time grid, straight part and wobble apart
+      // Recoil position on the time grid, straight part and wobble apart, less what aim assist takes off
+      const felt = 1 - assistAt(dist);
+      const feel = ([x, y]) => [x * felt, y * felt];
       const pullX = new Float64Array(steps + 1), pullY = new Float64Array(steps + 1);
       const size = new Float64Array(steps + 1);
       const swings = path.wobbles.map(() => ({ x: new Float64Array(steps + 1), y: new Float64Array(steps + 1) }));
@@ -2637,9 +2649,9 @@
         const time = Math.min(j * dt, shotAt[n - 1]);
         while (k < n - 2 && shotAt[k + 1] <= time) k++;
         const at = n > 1 ? k + (time - shotAt[k]) / (shotAt[k + 1] - shotAt[k]) : 0;
-        [pullX[j], pullY[j]] = path.pull(at);
+        [pullX[j], pullY[j]] = feel(path.pull(at));
         size[j] = wander(time);
-        path.wobbles.forEach((wobble, v) => { [swings[v].x[j], swings[v].y[j]] = wobble(at); });
+        path.wobbles.forEach((wobble, v) => { [swings[v].x[j], swings[v].y[j]] = feel(wobble(at)); });
       }
       // The hold opposes the gun's climb as it changes: a harder pull at the start, easing off with the gun
       const climb = Float64Array.from({ length: steps }, (_, j) => pullY[j + 1] - pullY[j]);
@@ -2875,7 +2887,7 @@
     // Everything a simulated fight depends on
     function simKey(w, withPath, dist, trials, path, aimAt) {
       const hp = Math.max(1, Math.round(state.targetHp));
-      return [w.id, state.statView, trials, dist, hp, state.mcSigma, withPath ? [withPath, state.mcControl, state.mcReactionMs, state.mcPrecision, state.mcKnow, path.source] : 'nopath',
+      return [w.id, state.statView, trials, dist, hp, state.mcSigma, withPath ? [withPath, state.mcControl, state.mcReactionMs, state.mcPrecision, state.mcKnow, state.mcAssist, path.source] : 'nopath',
         state.mcSeed, state.includeAds, state.includeBv, aimAt.u, aimAt.v, state.mcParts === 'mix' ? [state.hitMixKey, state.headPct, state.chestPct, state.limbPct] : ''].join('|');
     }
 
@@ -3461,6 +3473,8 @@
       document.getElementById('mcPrecisionLabel').textContent = `${Math.round(state.mcPrecision * 100)}%`;
       document.getElementById('mcKnowSlider').value = String(Math.round(state.mcKnow * 100));
       document.getElementById('mcKnowLabel').textContent = `${Math.round(state.mcKnow * 100)}%`;
+      document.getElementById('mcAssistSlider').value = String(Math.round(state.mcAssist * 100));
+      document.getElementById('mcAssistLabel').textContent = `${Math.round(state.mcAssist * 100)}%`;
       document.getElementById('mcControlSlider').value = String(Math.round(state.mcControl * 100));
       document.getElementById('mcControlLabel').textContent = `${Math.round(state.mcControl * 100)}%`;
 
@@ -5147,7 +5161,7 @@
 
     // Each player setting re-runs every fight, so wait for a short pause while dragging
     let playerTimer = 0;
-    [['mcControl', 100, '%'], ['mcReaction', 1, ' ms'], ['mcPrecision', 100, '%'], ['mcKnow', 100, '%']].forEach(([name, scale, unit]) => {
+    [['mcControl', 100, '%'], ['mcReaction', 1, ' ms'], ['mcPrecision', 100, '%'], ['mcKnow', 100, '%'], ['mcAssist', 100, '%']].forEach(([name, scale, unit]) => {
       document.getElementById(`${name}Slider`).addEventListener('input', e => {
         state[name === 'mcReaction' ? 'mcReactionMs' : name] = Number(e.target.value) / scale;
         document.getElementById(`${name}Label`).textContent = `${e.target.value}${unit}`;
